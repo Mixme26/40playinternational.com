@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>40 Play International — 40 Games, One Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#08080a; --bg2:#101013; --card:#141418; --card2:#1b1b21;
+        --gold:#d9a92c; --gold2:#f4cd5a; --gold-dim:#8a6d1f;
+        --ink:#f5efe0; --muted:#b8b0a0; --line:#2a2a30;
+        --good:#57c96b; --bad:#e5534b; --radius:16px;
+      }
+      html{ scroll-behavior:smooth; }
+      body{ margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing:antialiased; }
+      .wrap{ max-width:1180px; margin:0 auto; padding:0 16px 48px; }
+
+      /* ---------- Hero ---------- */
+      .hero{ text-align:center; padding:38px 12px 10px; position:relative; overflow:hidden; }
+      .hero::before{ content:""; position:absolute; inset:-40% -10% auto; height:340px;
+        background:radial-gradient(ellipse at 50% 0%, rgba(217,169,44,.20), transparent 65%); pointer-events:none; }
+      .hero .fort{ font-family:"Cinzel", serif; font-weight:800; font-size:clamp(64px,14vw,118px);
+        line-height:.95; margin:0; color:var(--gold2);
+        text-shadow:0 2px 0 #7a5c10, 0 10px 34px rgba(217,169,44,.35); letter-spacing:.01em; }
+      .hero h1{ font-family:"Cinzel", serif; font-weight:800; font-size:clamp(26px,5.6vw,44px);
+        margin:2px 0 6px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink); }
+      .hero p.tag{ margin:0 auto 18px; max-width:560px; color:var(--muted); font-size:17px; }
+      .hero p.tag b{ color:var(--gold2); }
+      .hero-cta{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:20px; }
+      .btn{ appearance:none; border:1px solid var(--gold-dim); background:var(--card2); color:var(--ink);
+        font:inherit; font-weight:800; border-radius:999px; padding:10px 20px; cursor:pointer;
+        min-height:44px; display:inline-flex; align-items:center; gap:8px; }
+      .btn:active{ transform:scale(.97); }
+      .btn.gold{ background:linear-gradient(180deg, var(--gold2), var(--gold)); color:#241a02; border-color:#7a5c10;
+        box-shadow:0 6px 22px rgba(217,169,44,.35); }
+      .btn.ghost{ background:transparent; }
+      .btn:disabled{ opacity:.45; cursor:default; }
+      .stats{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+      .stat{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 16px; min-width:104px; }
+      .stat .v{ font-size:22px; font-weight:900; color:var(--gold2); line-height:1.1; }
+      .stat .k{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+
+      /* ---------- AdSense slots (placeholders until the owner's code is pasted in) ---------- */
+      .ad-slot{ border:1.5px dashed #4a4020; background:#0d0d08; border-radius:10px; color:#8d8265;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+        text-align:center; padding:10px; margin:18px auto; width:100%; overflow:hidden; }
+      .ad-slot .ad-k{ font-size:10px; letter-spacing:.22em; text-transform:uppercase; }
+      .ad-slot .ad-t{ font-size:13px; font-weight:700; }
+      .ad-slot.leaderboard{ max-width:970px; height:110px; }
+      .ad-slot.infeed{ height:110px; margin:0; }
+      .ad-slot.gameview{ height:100px; margin:10px 0; }
+      @media (max-width:560px){ .ad-slot.leaderboard{ height:100px; } }
+
+      /* ---------- Toolbar ---------- */
+      .toolbar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:8px 0 16px; }
+      .toolbar input[type="search"]{ flex:1 1 200px; background:var(--card); border:1px solid var(--line);
+        color:var(--ink); border-radius:999px; padding:10px 18px; font:inherit; min-height:44px; }
+      .chips{ display:flex; gap:8px; flex-wrap:wrap; }
+      .chip{ border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:999px;
+        padding:8px 16px; font:inherit; font-weight:800; cursor:pointer; min-height:40px; }
+      .chip.on{ background:var(--gold); color:#241a02; border-color:#7a5c10; }
+
+      /* ---------- Featured ---------- */
+      .featured{ display:flex; gap:18px; align-items:center; background:linear-gradient(120deg,#1c1808,var(--card) 55%);
+        border:1px solid var(--gold-dim); border-radius:var(--radius); padding:18px 20px; margin-bottom:20px; flex-wrap:wrap; }
+      .featured .fd-num{ font-family:"Cinzel",serif; font-size:52px; font-weight:800; color:var(--gold); line-height:1; }
+      .featured h2{ margin:0 0 4px; font-size:24px; }
+      .featured p{ margin:0; color:var(--muted); }
+      .featured .spacer{ flex:1; }
+      .fd-label{ font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold2); font-weight:900; }
+
+      /* ---------- Grid ---------- */
+      .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(248px,1fr)); gap:14px; }
+      .gcard{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+        padding:16px; display:flex; flex-direction:column; gap:8px; }
+      .gcard:hover{ border-color:var(--gold-dim); }
+      .gcard .top{ display:flex; justify-content:space-between; align-items:flex-start; }
+      .gnum{ font-family:"Cinzel",serif; font-weight:800; font-size:30px; color:var(--gold); line-height:1; }
+      .gcat{ font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#0d0d0d; background:var(--gold2);
+        border-radius:999px; padding:3px 9px; font-weight:900; }
+      .gcard h3{ margin:0; font-size:19px; line-height:1.2; }
+      .gcard .hook{ margin:0; color:var(--muted); font-size:14px; flex:1; }
+      .gmeta{ display:flex; gap:6px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+      .gmeta span{ border:1px solid var(--line); border-radius:999px; padding:2px 9px; }
+      .thrill{ height:6px; background:#26262c; border-radius:99px; overflow:hidden; }
+      .thrill i{ display:block; height:100%; background:linear-gradient(90deg,var(--gold-dim),var(--gold2)); }
+      .thrill-k{ font-size:11px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
+      .play-btn{ width:100%; justify-content:center; font-size:16px; }
+      .empty{ text-align:center; color:var(--muted); padding:40px 0; grid-column:1/-1; }
+
+      /* ---------- Activity panel ---------- */
+      .activity{ background:var(--card); border:1px solid var(--gold-dim); border-radius:var(--radius); padding:18px 20px; margin:20px 0 4px; text-align:left; }
+      .activity h2{ margin:0 0 6px; font-size:21px; color:var(--ink); }
+      .activity h2 span{ color:var(--gold2); }
+      .act-note{ margin:0 0 14px; color:var(--muted); font-size:14.5px; line-height:1.55; max-width:720px; }
+      .act-note b{ color:var(--ink); }
+      .act-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+      @media (max-width:640px){ .act-grid{ grid-template-columns:1fr 1fr; } }
+      .act-stat{ background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:12px 10px; text-align:center; }
+      .act-stat .v{ font-size:26px; font-weight:900; color:var(--gold2); line-height:1.1; }
+      .act-stat .k{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-top:2px; line-height:1.4; }
+      .act-status{ margin:12px 0 0; font-size:13.5px; color:var(--muted); }
+      .act-status.live{ color:var(--good); font-weight:700; }
+      .act-status.down{ color:#e8a13a; font-weight:700; }
+      .act-top{ margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+      .act-top h3{ margin:0 0 8px; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold2); }
+      .act-top ol{ margin:0; padding-left:22px; color:var(--ink); font-size:15px; line-height:1.7; }
+      .act-top p{ margin:0; color:var(--muted); font-size:14.5px; }
+
+      footer{ margin-top:36px; text-align:center; color:var(--muted); font-size:13px; line-height:1.7; }
+      footer b{ color:var(--gold2); }
+
+      /* ---------- Game view ---------- */
+      .gview{ position:fixed; inset:0; background:rgba(4,4,6,.92); z-index:50; display:none;
+        overflow-y:auto; padding:14px 12px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .gview.open{ display:block; }
+      .gview-inner{ max-width:680px; margin:0 auto; background:var(--bg2); border:1px solid var(--gold-dim);
+        border-radius:20px; padding:18px; }
+      .gv-head{ display:flex; align-items:center; gap:10px; }
+      .gv-head h2{ margin:0; font-size:22px; flex:1; line-height:1.2; }
+      .gv-head .gnum{ font-size:24px; }
+      .x-btn{ width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:var(--card2);
+        color:var(--ink); font-size:20px; cursor:pointer; flex:none; }
+      .hud{ display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+      .hud .h{ flex:1 1 90px; background:var(--card); border:1px solid var(--line); border-radius:10px;
+        padding:6px 10px; text-align:center; }
+      .hud .h .v{ font-weight:900; font-size:19px; color:var(--gold2); }
+      .hud .h .k{ font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+      .hud .h.danger .v{ color:var(--bad); }
+      .stage{ background:#0b0b0e; border:1px solid var(--line); border-radius:14px; min-height:320px;
+        position:relative; overflow:hidden; padding:16px; }
+      .stage.center{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:12px; }
+      .q-text{ font-size:21px; font-weight:800; line-height:1.35; margin:0; }
+      .opts{ display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; }
+      @media (max-width:480px){ .opts{ grid-template-columns:1fr; } }
+      .opt{ background:var(--card2); border:1px solid var(--line); color:var(--ink); border-radius:12px;
+        padding:14px; font:inherit; font-weight:700; font-size:16px; cursor:pointer; min-height:52px; text-align:left; }
+      .opt.right{ background:#173d1e; border-color:var(--good); }
+      .opt.wrong{ background:#3d1714; border-color:var(--bad); }
+      .msg{ min-height:24px; font-weight:800; text-align:center; margin-top:10px; }
+      .msg.good{ color:var(--good); } .msg.bad{ color:var(--bad); } .msg.gold{ color:var(--gold2); }
+      .gv-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+      .gv-actions .btn{ flex:1 1 150px; justify-content:center; }
+      .tbar{ height:8px; background:#26262c; border-radius:99px; overflow:hidden; margin-top:10px; }
+      .tbar i{ display:block; height:100%; background:var(--gold2); transition:width .2s linear; }
+      .tbar.low i{ background:var(--bad); }
+
+      /* word game */
+      .built{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; min-height:52px; align-items:center; }
+      .slot-l{ width:40px; height:48px; border-bottom:3px solid var(--gold-dim); display:flex; align-items:center;
+        justify-content:center; font-size:26px; font-weight:900; color:var(--gold2); }
+      .tiles{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+      .tile{ width:48px; height:54px; border-radius:10px; border:1px solid #7a5c10; cursor:pointer;
+        background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#241a02; font-size:24px; font-weight:900; }
+      .tile.used{ opacity:.18; pointer-events:none; }
+      .clue{ color:var(--muted); font-size:15px; }
+
+      /* tap game */
+      .arena{ position:absolute; inset:0; }
+      .target{ position:absolute; width:58px; height:58px; border-radius:50%; border:2px solid rgba(255,255,255,.25);
+        font-size:32px; display:flex; align-items:center; justify-content:center; cursor:pointer;
+        background:#223; padding:0; animation:pop .18s ease-out; }
+      .target.golden{ background:radial-gradient(circle at 35% 35%, #ffe98a, var(--gold)); border-color:#fff2b0;
+        box-shadow:0 0 18px rgba(244,205,90,.8); }
+      .target.bad{ background:#2a1214; border-color:var(--bad); }
+      .target.bubble{ background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.85), rgba(140,200,255,.35) 55%, rgba(90,150,255,.25));
+        border-color:rgba(180,220,255,.7); }
+      @keyframes pop{ from{ transform:scale(.4);} to{ transform:scale(1);} }
+
+      /* dodge game */
+      .road{ position:absolute; inset:0; background:repeating-linear-gradient(180deg,#101014 0 46px,#17171c 46px 92px); }
+      .lane-line{ position:absolute; top:0; bottom:0; width:2px; background:repeating-linear-gradient(180deg,#3d3d33 0 18px,transparent 18px 36px); }
+      .player{ position:absolute; bottom:14px; width:54px; height:54px; font-size:38px; display:flex; align-items:center;
+        justify-content:center; transform:translateX(-50%); transition:left .12s; z-index:3; }
+      .obst{ position:absolute; width:52px; height:52px; font-size:36px; display:flex; align-items:center;
+        justify-content:center; transform:translateX(-50%); z-index:2; }
+      .coinp{ position:absolute; width:30px; height:30px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#ffe98a,var(--gold));
+        color:#5c4303; font-weight:900; font-size:15px; display:flex; align-items:center; justify-content:center;
+        transform:translateX(-50%); z-index:2; }
+      .lane-btns{ display:flex; gap:10px; margin-top:12px; }
+      .lane-btns .btn{ flex:1; justify-content:center; min-height:52px; font-size:18px; }
+
+      /* snake / canvas */
+      canvas.game{ display:block; margin:0 auto; background:#0a0f0a; border:1px solid var(--line); border-radius:10px;
+        max-width:100%; height:auto; touch-action:none; }
+      .dpad{ display:grid; grid-template-columns:repeat(3,56px); gap:6px; justify-content:center; margin-top:12px; }
+      .dpad button{ height:52px; border-radius:12px; border:1px solid var(--line); background:var(--card2);
+        color:var(--ink); font-size:20px; cursor:pointer; }
+      .dpad .blank{ visibility:hidden; }
+
+      /* memory */
+      .mem-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:420px; margin:0 auto; width:100%; }
+      .mem-card{ aspect-ratio:1; border-radius:12px; border:1px solid var(--gold-dim); cursor:pointer;
+        background:linear-gradient(160deg,#26262e,#17171c); color:var(--gold2); font-size:30px; font-weight:900;
+        display:flex; align-items:center; justify-content:center; min-height:56px; }
+      .mem-card.up{ background:linear-gradient(160deg,#3a2f08,#241c02); }
+      .mem-card.done{ opacity:.45; border-color:var(--good); }
+
+      /* race board */
+      .track{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; width:100%; }
+      .cell{ aspect-ratio:1; border:1px solid var(--line); border-radius:8px; background:var(--card);
+        display:flex; align-items:center; justify-content:center; font-size:19px; position:relative; min-height:44px; }
+      .cell.goldc{ background:#2b2307; border-color:var(--gold-dim); }
+      .cell .n{ position:absolute; top:2px; left:5px; font-size:9px; color:var(--muted); }
+      .dice{ font-size:56px; line-height:1; }
+
+      /* domino */
+      .dom-row{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+      .dom{ background:#f3ecd9; color:#191919; border-radius:10px; border:2px solid #c9bd97; cursor:pointer;
+        font-weight:900; font-size:19px; padding:12px 14px; min-width:74px; min-height:56px; }
+      .dom:disabled{ opacity:.4; cursor:default; }
+      .dom-end{ font-size:44px; font-weight:900; color:var(--gold2); }
+
+      /* block drop */
+      .block-grid{ display:grid; grid-template-columns:repeat(8,1fr); gap:3px; max-width:360px; margin:0 auto; width:100%; }
+      .bcell{ aspect-ratio:1; border-radius:4px; background:#191920; }
+      .bcell.f1{ background:linear-gradient(160deg,var(--gold2),var(--gold)); }
+      .bcell.f2{ background:linear-gradient(160deg,#e8e3d5,#b9b2a0); }
+      .bcell.f3{ background:linear-gradient(160deg,#7fc8f8,#3a7fc1); }
+      .col-btns{ display:grid; grid-template-columns:repeat(8,1fr); gap:3px; max-width:360px; margin:8px auto 0; width:100%; }
+      .col-btns button{ min-height:44px; border-radius:8px; border:1px solid var(--gold-dim); background:var(--card2);
+        color:var(--gold2); font-weight:900; cursor:pointer; }
+
+      /* result */
+      .stars{ font-size:42px; letter-spacing:6px; color:var(--gold2); text-shadow:0 0 18px rgba(244,205,90,.5); }
+      .stars .off{ color:#3a3a40; text-shadow:none; }
+      .result-coins{ font-size:20px; font-weight:900; }
+
+      /* rewarded ad overlay */
+      .ad-overlay{ position:fixed; inset:0; background:rgba(0,0,0,.94); z-index:80; display:none;
+        align-items:center; justify-content:center; padding:16px; }
+      .ad-overlay.open{ display:flex; }
+      .ad-box{ max-width:420px; width:100%; background:#101014; border:1.5px dashed #4a4020; border-radius:16px;
+        padding:28px 22px; text-align:center; }
+      .ad-box .big{ font-size:44px; font-weight:900; color:var(--gold2); }
+      .confetti{ position:absolute; width:9px; height:14px; top:-16px; z-index:5; border-radius:2px; pointer-events:none; }
+      @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <p class="fort">40</p>
+        <h1>Play International</h1>
+        <p class="tag">Forty premium games in one hub — riddles, words, action, puzzles and board classics. <b>Every game is free to play, right here.</b> Pick one and jump in.</p>
+        <div class="hero-cta">
+          <button class="btn gold" id="btnFeatured">Play Featured Game</button>
+          <button class="btn" id="btnSurprise">Surprise Me</button>
+          <button class="btn" id="btnBonus">Daily Bonus +25</button>
+          <button class="btn ghost" id="btnSound" aria-label="Toggle sound">Sound: On</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="v" id="stCoins">100</div><div class="k">Coins</div></div>
+          <div class="stat"><div class="v" id="stPlayed">0</div><div class="k">Played</div></div>
+          <div class="stat"><div class="v" id="stWins">0</div><div class="k">Wins</div></div>
+          <div class="stat"><div class="v" id="stStreak">0</div><div class="k">Win Streak</div></div>
+        </div>
+      </header>
+
+      <section class="activity" id="activityPanel" aria-label="Activity on this page">
+        <h2>Activity on this page <span>— who&rsquo;s playing</span></h2>
+        <p class="act-note">Want to know if anyone tried the games? This counter tells you. <b>It starts counting from today</b> — it can only show visits and plays from now on, not anyone who played before it was added. The big totals are everyone, everywhere. The smaller numbers are just you, on this device, during this visit.</p>
+        <div class="act-grid">
+          <div class="act-stat"><div class="v" id="actVisits">&hellip;</div><div class="k">Total visits<br />everyone</div></div>
+          <div class="act-stat"><div class="v" id="actPlays">&hellip;</div><div class="k">Total games played<br />everyone</div></div>
+          <div class="act-stat"><div class="v" id="actMyVisits">1</div><div class="k">Your visits<br />this session</div></div>
+          <div class="act-stat"><div class="v" id="actMyPlays">0</div><div class="k">Your plays<br />this session</div></div>
+        </div>
+        <p class="act-status" id="actStatus">Connecting to the counter&hellip;</p>
+        <div class="act-top">
+          <h3>Most played so far</h3>
+          <div id="actTopList"><p>No plays counted yet — be the first to tap Play on a game below.</p></div>
+        </div>
+      </section>
+
+      <!-- AdSense leaderboard slot: fixed height so the layout never shifts when an ad loads. -->
+      <div class="ad-slot leaderboard" data-ad-slot="leaderboard" role="complementary" aria-label="Advertisement space">
+        <span class="ad-k">Advertisement</span>
+        <span class="ad-t">AdSense Leaderboard · 970 × 90</span>
+      </div>
+
+      <section class="featured" id="featuredCard"></section>
+
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Search 40 games…" aria-label="Search games" />
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <main class="grid" id="grid"></main>
+
+      <footer>
+        <p><b>40 Play International</b> — 40 games, 1 hub, free for everyone to play.<br />
+        Coins, streaks and scores are kept for this visit and reset when you leave the page.</p>
+      </footer>
+    </div>
+
+    <!-- Game view -->
+    <div class="gview" id="gview" role="dialog" aria-modal="true">
+      <div class="gview-inner">
+        <div class="gv-head">
+          <span class="gnum" id="gvNum">1</span>
+          <h2 id="gvTitle">Game</h2>
+          <button class="x-btn" id="gvClose" aria-label="Close game">✕</button>
+        </div>
+        <!-- AdSense slot on the play view: fixed height, no layout shift. -->
+        <div class="ad-slot gameview" data-ad-slot="game-view" role="complementary" aria-label="Advertisement space">
+          <span class="ad-k">Advertisement</span>
+          <span class="ad-t">AdSense · In-Game Banner</span>
+        </div>
+        <div class="hud" id="gvHud"></div>
+        <div class="stage" id="gvStage"></div>
+        <div class="msg" id="gvMsg"></div>
+        <div class="gv-actions">
+          <button class="btn" id="gvReward">Watch Ad · +20 Coins</button>
+          <button class="btn ghost" id="gvQuit">Back to Games</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rewarded ad placeholder overlay -->
+    <div class="ad-overlay" id="adOverlay">
+      <div class="ad-box">
+        <div class="ad-k" style="font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#8d8265;">Rewarded Advertisement</div>
+        <p style="color:var(--muted);margin:10px 0 4px;">Your rewarded ad plays in this space.<br />Thanks for supporting 40 Play International.</p>
+        <div class="big" id="adCount">5</div>
+        <p style="color:var(--muted);margin:4px 0 0;">Your +20 coins land when the ad finishes.</p>
+      </div>
+    </div>
+
+    <script>
+      /* ============================================================
+         ADSENSE — OWNER SETUP (one place only)
+         Paste your Google AdSense publisher ID below, e.g. "ca-pub-1234567890123456".
+         While it is empty, the ad areas on this page stay as clearly marked
+         empty slots with fixed heights, so nothing shifts when real ads load.
+         ============================================================ */
+      const ADSENSE_PUBLISHER_ID = "";
+      if (ADSENSE_PUBLISHER_ID) {
+        const s = document.createElement("script");
+        s.async = true; s.crossOrigin = "anonymous";
+        s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADSENSE_PUBLISHER_ID;
+        document.head.appendChild(s);
+      }
+
+      /* ---------- Session state (this visit only, nothing is stored) ---------- */
+      const S = { coins: 100, played: 0, wins: 0, streak: 0, bonus: false, sound: true, filter: "All", query: "" };
+
+      /* ---------- Tiny synth sounds (touch keys, coins, wins) ---------- */
+      let AC = null;
+      function beep(freq, dur, type, vol) {
+        if (!S.sound) return;
+        try {
+          AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+          if (AC.state === "suspended") AC.resume();
+          const o = AC.createOscillator(), g = AC.createGain();
+          o.type = type || "sine"; o.frequency.value = freq;
+          g.gain.setValueAtTime(vol || 0.08, AC.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + (dur || 0.12));
+          o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + (dur || 0.12));
+        } catch (e) {}
+      }
+      const sndTap = () => beep(660, 0.06, "square", 0.05);
+      const sndCoin = () => { beep(990, 0.09, "sine", 0.09); setTimeout(() => beep(1320, 0.14, "sine", 0.09), 70); };
+      const sndBad = () => beep(160, 0.2, "sawtooth", 0.07);
+      const sndWin = () => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.16, "triangle", 0.1), i * 110)); };
+
+      const $ = (id) => document.getElementById(id);
+      function syncStats() {
+        $("stCoins").textContent = S.coins; $("stPlayed").textContent = S.played;
+        $("stWins").textContent = S.wins; $("stStreak").textContent = S.streak;
+      }
+      function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+      function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+      /* ---------- Shared classic riddle pool (real riddles, real answers) ---------- */
+      const RIDDLES = [
+        ["I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?", ["An echo", "A shadow", "A river", "A mirror"], 0],
+        ["What has keys but can't open a single lock?", ["A piano", "A map", "A toolbox", "A door"], 0],
+        ["The more of me you take, the more you leave behind. What am I?", ["Footsteps", "Photos", "Coins", "Breath"], 0],
+        ["What runs but never walks, has a mouth but never talks, has a bed but never sleeps?", ["A river", "A train", "A clock", "A road"], 0],
+        ["What has a head and a tail but no body?", ["A coin", "A snake", "A comet", "A pin"], 0],
+        ["What gets wetter the more it dries?", ["A towel", "A sponge", "Rain", "Soap"], 0],
+        ["I'm tall when I'm young and short when I'm old. What am I?", ["A candle", "A tree", "A shadow", "A pencil"], 0],
+        ["What has many teeth but can't bite?", ["A comb", "A zipper", "A saw", "A gear"], 0],
+        ["What belongs to you, but everyone else uses it more than you do?", ["Your name", "Your car", "Your phone", "Your shadow"], 0],
+        ["What has one eye but can't see?", ["A needle", "A storm", "A potato", "A camera"], 0],
+        ["What can you catch, but never throw?", ["A cold", "A ball", "A fish", "A train"], 0],
+        ["What goes up but never comes back down?", ["Your age", "A balloon", "Smoke", "A kite"], 0],
+        ["What has hands but can't clap?", ["A clock", "A statue", "A glove", "A robot"], 0],
+        ["What is full of holes but still holds water?", ["A sponge", "A net", "A bucket", "A strainer"], 0],
+        ["The person who makes me has no need of me; the person who buys me has no use for me; the person who uses me can neither feel nor see me. What am I?", ["A coffin", "A mirror", "A candle", "A boat"], 0],
+        ["What word is spelled incorrectly in every dictionary?", ["Incorrectly", "Wrong", "Misspelled", "Error"], 0]
+      ];
+
+      /* ---------- The 40 games ---------- */
+      /* eng: quiz | word | tap | dodge | snake | memory | race | domino | block */
+      const GAMES = [
+        { n:1, name:"Block Gold Rush", cat:"Puzzle", diff:"Easy", len:"2 min", thrill:82, eng:"block",
+          hook:"Drop gold blocks, fill a row, and watch it burst into coins." },
+        { n:2, name:"Word Gold Rush", cat:"Words", diff:"Easy", len:"1 min", thrill:78, eng:"word",
+          hook:"Unscramble gold-letter words against the clock.",
+          words:[["GOLD","Shiny yellow metal everyone wants"],["RUSH","Hurry! Move fast"],["COIN","Round money you collect"],["PLAY","What you're doing right now"],["STAR","It twinkles in the night sky"],["WINNER","The person who comes first"]] },
+        { n:3, name:"Sink or Spell", cat:"Words", diff:"Medium", len:"1 min", thrill:74, eng:"quiz",
+          hook:"Spell it right or sink — pick the correct spelling before the sand wins.",
+          t:[["Which spelling is correct?",["Necesary","Necessary","Neccessary","Necessery"],1],
+             ["Which spelling is correct?",["Occured","Ocurred","Occurred","Occurrred"],2],
+             ["Which spelling is correct?",["Seperate","Separate","Seprate","Separete"],1]] },
+        { n:4, name:"Rope Rush Riddles", cat:"Riddles", diff:"Medium", len:"2 min", thrill:85, eng:"quiz",
+          hook:"Solve riddles to climb the rope — wrong answers slip you down.",
+          t:[["What can fill a room but takes up no space?",["Light","Furniture","Smoke","Sound"],0],
+             ["What has a neck but no head?",["A bottle","A shirt","A guitar","A river"],0]] },
+        { n:5, name:"Gold Rush Hunt", cat:"Riddles", diff:"Medium", len:"2 min", thrill:80, eng:"quiz",
+          hook:"Follow riddle clues through ruins and dig up the missing gold.",
+          t:[["Miners in the 1849 California Gold Rush were called…",["Forty-niners","Gold diggers","Prospectors only","Rushers"],0],
+             ["Which tool did gold miners use to wash gravel and catch gold flakes?",["A gold pan","A sieve net","A magnet","A bucket"],0]] },
+        { n:6, name:"Midnight Detective", cat:"Riddles", diff:"Hard", len:"3 min", thrill:88, eng:"quiz",
+          hook:"Read the clues, name the hiding spot, and crack the case before midnight.",
+          t:[["A detective finds muddy footprints that stop at a bookshelf. The culprit most likely…",["Used a hidden passage","Flew away","Vanished","Dug a tunnel"],0],
+             ["Which clue proves someone was in the room recently?",["A still-warm cup of tea","Dusty shelves","A locked window","An old newspaper"],0]] },
+        { n:7, name:"Traffic Rush Jump", cat:"Action", diff:"Hard", len:"1 min", thrill:92, eng:"dodge",
+          hook:"Dart across five lanes of traffic and grab gold on the way.",
+          you:"🏃", obs:["🚗","🚙","🚚","🚌"] },
+        { n:8, name:"Skyfall Riddles", cat:"Riddles", diff:"Medium", len:"2 min", thrill:90, eng:"quiz",
+          hook:"You're falling from 13,000 feet — every right answer slows the fall.",
+          t:[["Skydivers usually open their parachute at about…",["3,000 feet","12,500 feet","500 feet","13,000 feet"],0],
+             ["What is the falling position skydivers learn first?",["Belly-to-earth arch","Head-down dive","Tucked ball","Flat spin"],0]] },
+        { n:9, name:"Domino Clash", cat:"Board", diff:"Medium", len:"3 min", thrill:76, eng:"domino",
+          hook:"Match the open end, chain your tiles, and empty your hand." },
+        { n:10, name:"Duck Blast Swamp", cat:"Action", diff:"Medium", len:"1 min", thrill:89, eng:"tap",
+          hook:"Blast ducks over the misty swamp — golden ducks pay triple.",
+          items:[["🦆",10],["🦆",10],["🦢",15]], bad:"🦅", secs:45 },
+        { n:11, name:"Blaze Rescue Hero", cat:"Riddles", diff:"Hard", len:"2 min", thrill:91, eng:"quiz",
+          hook:"Read the radio riddle, find the trapped dog's room, beat the flames.",
+          t:[["If a room is full of smoke, a rescuer should…",["Crawl low where the air is cleaner","Run in standing tall","Open every window first","Spray water at the ceiling only"],0],
+             ["What number do you call for the fire department in the US?",["911","411","112 only","999 only"],0]] },
+        { n:12, name:"Night Paws Rescue", cat:"Riddles", diff:"Medium", len:"2 min", thrill:84, eng:"quiz",
+          hook:"Follow the glowing paw prints through the dark and find Biscuit.",
+          t:[["Dogs see better in the dark than people mainly because of…",["A reflective layer in their eyes","Bigger pupils only","Night-vision fur","Whisker radar"],0],
+             ["A scared dog hiding after thunder is most comforted by…",["A calm, quiet voice","Loud calling","Chasing it fast","Bright flashing lights"],0]] },
+        { n:13, name:"Vine Swing Rush", cat:"Riddles", diff:"Medium", len:"2 min", thrill:83, eng:"quiz",
+          hook:"Swing vine to vine through the jungle, one riddle per swing.",
+          t:[["Which jungle animal is famous for swinging through trees by its arms?",["Gibbon","Sloth","Tapir","Capybara"],0],
+             ["Vines that hang from rainforest trees are often called…",["Lianas","Creepers only","Ropes","Ladders"],0]] },
+        { n:14, name:"No Rope Rush", cat:"Riddles", diff:"Hard", len:"2 min", thrill:86, eng:"quiz",
+          hook:"No rope, no ladder — just your brain between you and the top.",
+          t:[["A climber's carabiner is mainly used to…",["Clip rope to anchors quickly","Cut rope","Measure height","Mark the trail"],0],
+             ["Which knot is famous as the 'king of knots' for rescue loops?",["Bowline","Square knot","Granny knot","Slip knot"],0]] },
+        { n:15, name:"Tight Fit Rush", cat:"Puzzle", diff:"Medium", len:"2 min", thrill:77, eng:"quiz",
+          hook:"Squeeze through the gap — solve fast or get stuck.",
+          t:[["A cat can squeeze through any gap that fits which part of its body?",["Its head","Its tail","One paw","Its folded ears"],0],
+             ["A standard doorway is about how tall?",["About 2 metres","About 1 metre","About 3 metres","About 5 metres"],0]] },
+        { n:16, name:"Deep Treasure Dive", cat:"Riddles", diff:"Medium", len:"2 min", thrill:87, eng:"quiz",
+          hook:"Dive the wreck, solve the sea-chest riddles, surface with treasure.",
+          t:[["What do divers call the sickness caused by surfacing too fast?",["The bends","The spins","Sea fever","The drops"],0],
+             ["Which sea creature guards treasure in many sailor tales?",["The kraken","The seahorse","The clownfish","The plankton"],0]] },
+        { n:17, name:"Pop Word Rush", cat:"Words", diff:"Easy", len:"1 min", thrill:75, eng:"word",
+          hook:"Pop the letters in order and spell the word before time pops you.",
+          words:[["POP","It goes with a bang"],["BALLOON","It floats at parties"],["BUBBLE","Blow one with soap"],["SPARK","A tiny flying fire bit"],["PARTY","Balloons love this event"],["MUSIC","Tunes you dance to"]] },
+        { n:18, name:"Rocket Word Blast", cat:"Words", diff:"Medium", len:"1 min", thrill:81, eng:"word",
+          hook:"Spell the word to fuel the rocket — every letter is lift-off.",
+          words:[["ROCKET","It blasts into space"],["SPACE","Where the stars live"],["ORBIT","Path around a planet"],["LUNAR","To do with the Moon"],["ASTRO","Prefix meaning 'star'"],["COMET","Icy space visitor with a tail"]] },
+        { n:19, name:"Bridge Rush", cat:"Riddles", diff:"Medium", len:"2 min", thrill:79, eng:"quiz",
+          hook:"One riddle per plank — cross the gorge before the bridge gives out.",
+          t:[["The Golden Gate Bridge is painted in which colour?",["International Orange","Pure gold","Sky blue","Emerald green"],0],
+             ["What do you call a bridge that lifts up to let ships pass?",["A drawbridge","A skybridge","A toll bridge","A footbridge"],0]] },
+        { n:20, name:"Fruit Catch Rush", cat:"Action", diff:"Easy", len:"1 min", thrill:80, eng:"tap",
+          hook:"Tap the falling fruit, dodge the bombs, fill the basket.",
+          items:[["🍎",10],["🍊",10],["🍇",15],["🍓",15]], bad:"💣", secs:45 },
+        { n:21, name:"Snake Gold Rush", cat:"Action", diff:"Medium", len:"2 min", thrill:85, eng:"snake",
+          hook:"Classic snake, gold nuggets — grow long, don't bite yourself." },
+        { n:22, name:"Bubble Pop Rush", cat:"Action", diff:"Easy", len:"1 min", thrill:76, eng:"tap",
+          hook:"Pop the bubbles as they float up — golden bubbles are jackpots.",
+          items:[["",10],["",10],["",15]], bad:"🪨", bubble:true, secs:45 },
+        { n:23, name:"Memory Flip Gold", cat:"Puzzle", diff:"Easy", len:"2 min", thrill:73, eng:"memory",
+          hook:"Flip the cards and match the golden pairs from memory.",
+          syms:["🪙","💎","👑","⭐","🔑","🏆"] },
+        { n:24, name:"Kart Dash Rush", cat:"Action", diff:"Hard", len:"1 min", thrill:93, eng:"dodge",
+          hook:"Weave your kart through traffic and scoop up the gold.",
+          you:"🏎️", obs:["🚗","🚐","🚛","🛵"] },
+        { n:25, name:"Fishing Reel Rush", cat:"Action", diff:"Easy", len:"1 min", thrill:74, eng:"tap",
+          hook:"Tap the fish as they leap — the golden koi is worth a fortune.",
+          items:[["🐟",10],["🐠",12],["🐡",15]], bad:"🦈", secs:45 },
+        { n:26, name:"Lava Leap Riddles", cat:"Riddles", diff:"Hard", len:"2 min", thrill:89, eng:"quiz",
+          hook:"Leap the lava stones — a right answer is the only safe footing.",
+          t:[["Lava is called magma when it is…",["Still underground","Cooled into rock","Under water","Mixed with ash"],0],
+             ["Which famous volcano buried the city of Pompeii?",["Mount Vesuvius","Mount Etna","Krakatoa","Mount Fuji"],0]] },
+        { n:27, name:"Pirate Quiz Cannon", cat:"Quiz", diff:"Medium", len:"2 min", thrill:84, eng:"quiz",
+          hook:"Answer right and your cannon fires — miss and you take water.",
+          t:[["What did pirates call their flag?",["The Jolly Roger","The Black Banner","The Skull Standard","The Cross Sail"],0],
+             ["A pirate's 'doubloon' was a…",["Gold coin","Type of cannon","Rum barrel","Treasure map"],0]] },
+        { n:28, name:"Quiz Chef Rush", cat:"Quiz", diff:"Easy", len:"2 min", thrill:78, eng:"quiz",
+          hook:"Serve the right answers hot — the kitchen is watching the clock.",
+          t:[["Which of these is a herb, not a spice made from a seed?",["Basil","Cumin","Nutmeg","Cardamom"],0],
+             ["Water boils at what temperature at sea level?",["100°C","90°C","80°C","120°C"],0]] },
+        { n:29, name:"Dragon Quiz Duel", cat:"Quiz", diff:"Hard", len:"2 min", thrill:90, eng:"quiz",
+          hook:"Duel the dragon with your wits — every right answer is a sword strike.",
+          t:[["In many tales, a dragon's one weak spot is often…",["A missing scale over its heart","Its left wing","Its tail tip","Its horns"],0],
+             ["Which legendary sword was pulled from a stone?",["Excalibur","Durandal","Gram","Joyeuse"],0]] },
+        { n:30, name:"Maze Riddle Run", cat:"Riddles", diff:"Medium", len:"2 min", thrill:82, eng:"quiz",
+          hook:"Every junction is a riddle — wrong turns are dead ends.",
+          t:[["In the Greek myth, who gave Theseus the thread to escape the Labyrinth?",["Ariadne","Athena","Helen","Circe"],0],
+             ["A maze cut into a field of corn is called a…",["Corn maze","Hay puzzle","Crop circle","Field labyrinth"],0]] },
+        { n:31, name:"Jewel Match Riddles", cat:"Puzzle", diff:"Easy", len:"2 min", thrill:77, eng:"memory",
+          hook:"Match the jewel pairs hidden under the vault cards.",
+          syms:["💎","🔷","🔶","💜","❤️","💚"] },
+        { n:32, name:"Taxi Quiz City", cat:"Quiz", diff:"Medium", len:"2 min", thrill:79, eng:"quiz",
+          hook:"City trivia is your fare — answer to keep the cab rolling.",
+          t:[["Which city are the famous yellow cabs most associated with?",["New York City","London","Tokyo","Paris"],0],
+             ["London's black cab drivers must pass a famous test called…",["The Knowledge","The Streets","The Fare Exam","The City Run"],0]] },
+        { n:33, name:"Ski Quiz Slopes", cat:"Quiz", diff:"Medium", len:"2 min", thrill:83, eng:"quiz",
+          hook:"Quiz gates all the way down the mountain — miss one and you tumble.",
+          t:[["On a ski map, which colour usually marks the easiest runs in North America?",["Green","Blue","Black","Red"],0],
+             ["What is a 'mogul' on a ski slope?",["A bump of packed snow","A ski lift type","A racing gate","A snow machine"],0]] },
+        { n:34, name:"Farm Riddle Harvest", cat:"Riddles", diff:"Easy", len:"2 min", thrill:75, eng:"quiz",
+          hook:"Harvest riddles from the farm — gather a full barn of right answers.",
+          t:[["Which farm animal gives us wool?",["Sheep","Goat","Pig","Donkey"],0],
+             ["What do you call a baby horse?",["A foal","A calf","A lamb","A kid"],0]] },
+        { n:35, name:"Golf Quiz Greens", cat:"Quiz", diff:"Medium", len:"2 min", thrill:76, eng:"quiz",
+          hook:"Eighteen holes of golf knowledge — play under par to win.",
+          t:[["In golf, one stroke under par on a hole is called a…",["Birdie","Bogey","Eagle","Mulligan"],0],
+             ["How many holes are played in a standard round of golf?",["18","9","12","24"],0]] },
+        { n:36, name:"Bowling Word Strike", cat:"Words", diff:"Medium", len:"1 min", thrill:79, eng:"word",
+          hook:"Spell the word to roll your strike — gutter balls are misspellings.",
+          words:[["STRIKE","Knock all ten pins down at once"],["SPARE","All pins down in two rolls"],["LANE","The long wooden path the ball rolls"],["PINS","Ten of them stand at the end"],["BOWL","Roll the ball — also a soup dish"],["SCORE","Points you rack up"]] },
+        { n:37, name:"Piano Quiz Keys", cat:"Quiz", diff:"Medium", len:"2 min", thrill:77, eng:"quiz",
+          hook:"Eighty-eight keys of music trivia — play the right answers.",
+          t:[["How many keys does a standard piano have?",["88","76","96","84"],0],
+             ["Which composer wrote the 'Moonlight' Sonata?",["Beethoven","Bach","Chopin","Mozart"],0]] },
+        { n:38, name:"Checkers Rush", cat:"Board", diff:"Medium", len:"3 min", thrill:78, eng:"race",
+          hook:"Race your checkers home — dice, gold squares and a rival on your tail.",
+          you:"🔴", ai:"⚫", label:"checkers" },
+        { n:39, name:"Chess Clash", cat:"Board", diff:"Hard", len:"3 min", thrill:86, eng:"race",
+          hook:"A grandmaster's race across the board — out-roll and out-think the rival king.",
+          you:"♔", ai:"♚", label:"kings" },
+        { n:40, name:"Ludo Race", cat:"Board", diff:"Easy", len:"3 min", thrill:80, eng:"race",
+          hook:"Roll, race and send rivals back — first token home takes the pot.",
+          you:"🟡", ai:"🔵", label:"tokens" }
+      ];
+    </script>
+    <script>
+      /* ---------- Hub rendering ---------- */
+      const CATS = ["All", "Riddles", "Words", "Action", "Puzzle", "Board", "Quiz"];
+      const dayIdx = Math.floor(Date.now() / 86400000);
+      const featured = GAMES[dayIdx % GAMES.length];
+
+      function renderChips() {
+        $("chips").innerHTML = CATS.map(c =>
+          `<button class="chip ${S.filter === c ? "on" : ""}" data-cat="${c}">${c}</button>`).join("");
+        document.querySelectorAll("#chips .chip").forEach(b => b.onclick = () => { sndTap(); S.filter = b.dataset.cat; renderChips(); renderGrid(); });
+      }
+      function renderFeatured() {
+        $("featuredCard").innerHTML = `
+          <div class="fd-num">${featured.n}</div>
+          <div><div class="fd-label">Featured today</div>
+          <h2>${featured.name}</h2><p>${featured.hook}</p></div>
+          <div class="spacer"></div>
+          <button class="btn gold" onclick="openGame(${featured.n})">Play Now</button>`;
+        $("btnFeatured").onclick = () => { sndTap(); openGame(featured.n); };
+      }
+      function adInfeed() {
+        const d = document.createElement("div");
+        d.className = "ad-slot infeed"; d.setAttribute("role", "complementary"); d.setAttribute("aria-label", "Advertisement space");
+        d.innerHTML = `<span class="ad-k">Advertisement</span><span class="ad-t">AdSense · In-Feed</span>`;
+        return d;
+      }
+      function renderGrid() {
+        const grid = $("grid"); grid.innerHTML = "";
+        const list = GAMES.filter(g =>
+          (S.filter === "All" || g.cat === S.filter) &&
+          g.name.toLowerCase().includes(S.query));
+        if (!list.length) { grid.innerHTML = `<div class="empty">No games match that search yet — try another word.</div>`; return; }
+        list.forEach((g, i) => {
+          const card = document.createElement("article"); card.className = "gcard";
+          card.innerHTML = `
+            <div class="top"><span class="gnum">${g.n}</span><span class="gcat">${g.cat}</span></div>
+            <h3>${g.name}</h3><p class="hook">${g.hook}</p>
+            <div><div class="thrill-k">Thrill meter · ${g.thrill}%</div>
+            <div class="thrill"><i style="width:${g.thrill}%"></i></div></div>
+            <div class="gmeta"><span>${g.diff}</span><span>${g.len}</span><span>Free to play</span><span data-plays-for="${g.n}">Plays: —</span></div>
+            <button class="btn gold play-btn">Play</button>`;
+          card.querySelector(".play-btn").onclick = () => { sndTap(); openGame(g.n); };
+          grid.appendChild(card);
+          if ((i + 1) % 8 === 0 && i < list.length - 1) grid.appendChild(adInfeed());
+        });
+      }
+      $("search").addEventListener("input", e => { S.query = e.target.value.trim().toLowerCase(); renderGrid(); });
+      $("btnSurprise").onclick = () => { sndTap(); openGame(pick(GAMES).n); };
+      $("btnBonus").onclick = () => {
+        if (S.bonus) return;
+        S.bonus = true; S.coins += 25; syncStats(); sndCoin();
+        $("btnBonus").textContent = "Bonus Claimed ✓"; $("btnBonus").disabled = true;
+      };
+      $("btnSound").onclick = () => { S.sound = !S.sound; $("btnSound").textContent = "Sound: " + (S.sound ? "On" : "Off"); if (S.sound) sndTap(); };
+
+      /* ---------- Game framework ---------- */
+      let G = null; // active game session
+      function clearTimers() { if (!G) return; G.timers.forEach(t => { clearInterval(t); clearTimeout(t); }); G.timers = []; if (G.raf) cancelAnimationFrame(G.raf); }
+      function every(ms, fn) { const id = setInterval(fn, ms); G.timers.push(id); return id; }
+      function later(ms, fn) { const id = setTimeout(fn, ms); G.timers.push(id); return id; }
+      function hud(items) {
+        $("gvHud").innerHTML = items.map(([k, v, id, danger]) =>
+          `<div class="h ${danger ? "danger" : ""}"><div class="v" id="${id}">${v}</div><div class="k">${k}</div></div>`).join("");
+      }
+      function setH(id, v) { const el = $(id); if (el) el.textContent = v; }
+      function msg(text, cls) { const m = $("gvMsg"); m.textContent = text || ""; m.className = "msg " + (cls || ""); }
+      function stageCenter(html) { const st = $("gvStage"); st.className = "stage center"; st.innerHTML = html; }
+      function confetti() {
+        const st = $("gvStage"); const colors = ["#f4cd5a", "#d9a92c", "#fff2b0", "#e8e3d5"];
+        for (let i = 0; i < 26; i++) {
+          const c = document.createElement("div"); c.className = "confetti";
+          c.style.left = Math.random() * 100 + "%"; c.style.background = pick(colors);
+          st.appendChild(c);
+          c.animate([{ transform: "translateY(0) rotate(0)", opacity: 1 },
+                     { transform: `translateY(${300 + Math.random() * 120}px) rotate(${Math.random() * 540 - 270}deg)`, opacity: 0 }],
+                    { duration: 1200 + Math.random() * 900, easing: "ease-out" }).onfinish = () => c.remove();
+        }
+      }
+      function finishGame(score, won, note) {
+        clearTimers();
+        const stars = won ? (score >= G.star3 ? 3 : score >= G.star2 ? 2 : 1) : 0;
+        const earned = Math.max(0, Math.floor(score / 2)) + (won ? 25 : 0);
+        S.played++; if (won) { S.wins++; S.streak++; } else S.streak = 0;
+        S.coins += earned; syncStats();
+        if (won) { sndWin(); confetti(); } else sndBad();
+        stageCenter(`
+          <div class="stars">${[1, 2, 3].map(i => `<span class="${i <= stars ? "" : "off"}">★</span>`).join("")}</div>
+          <p class="q-text">${won ? "You win!" : "Round over"}</p>
+          <p class="clue">${note || ""}</p>
+          <p class="result-coins">Score ${score} · +${earned} coins</p>
+          <div class="gv-actions" style="width:100%">
+            <button class="btn gold" id="againBtn">Play Again</button>
+            <button class="btn" id="backBtn">All 40 Games</button>
+          </div>`);
+        $("againBtn").onclick = () => { sndTap(); startGame(G.def); };
+        $("backBtn").onclick = () => { sndTap(); closeGame(); };
+      }
+      function openGame(n) {
+        const def = GAMES.find(g => g.n === n);
+        $("gvNum").textContent = def.n; $("gvTitle").textContent = def.name;
+        $("gview").classList.add("open"); document.body.style.overflow = "hidden";
+        startGame(def);
+      }
+      function closeGame() { clearTimers(); G = null; $("gview").classList.remove("open"); document.body.style.overflow = ""; msg(""); }
+      $("gvClose").onclick = closeGame; $("gvQuit").onclick = closeGame;
+      $("gvReward").onclick = () => {
+        if (!G || G.rewardUsed) { if (G) msg("Reward already claimed this round.", "gold"); return; }
+        G.rewardUsed = true; let left = 5;
+        $("adCount").textContent = left; $("adOverlay").classList.add("open");
+        const iv = setInterval(() => {
+          left--; $("adCount").textContent = Math.max(left, 0);
+          if (left <= 0) {
+            clearInterval(iv); $("adOverlay").classList.remove("open");
+            S.coins += 20; syncStats(); sndCoin();
+            if (G) msg("+20 coins — thanks for watching!", "gold");
+          }
+        }, 1000);
+      };
+      function startGame(def) {
+        if (G && G.keyFn) document.removeEventListener("keydown", G.keyFn);
+        clearTimers();
+        G = { def, timers: [], score: 0, rewardUsed: false, star2: 60, star3: 100 };
+        msg(""); const stg = $("gvStage"); stg.className = "stage"; stg.removeAttribute("style"); stg.innerHTML = "";
+        ({ quiz: engQuiz, word: engWord, tap: engTap, dodge: engDodge, snake: engSnake,
+           memory: engMemory, race: engRace, domino: engDomino, block: engBlock })[def.eng](def);
+      }
+
+      /* ---------- QUIZ / RIDDLE engine ---------- */
+      function engQuiz(def) {
+        const qs = shuffle((def.t || []).concat(shuffle(RIDDLES).slice(0, 4))).slice(0, 6)
+          .map(([q, opts, a]) => ({ q, opts: shuffle(opts.map((t, i) => ({ t, ok: i === a }))) }));
+        let idx = 0, left = 15, combo = 0, correct = 0;
+        G.star2 = 50; G.star3 = 85;
+        hud([["Score", 0, "hScore"], ["Time", left, "hTime"], ["Question", "1/" + qs.length, "hQ"], ["Combo", "×1", "hCombo"]]);
+        function draw() {
+          if (idx >= qs.length) return finishGame(G.score, correct >= 4, `${correct} of ${qs.length} right. Four or more wins the round.`);
+          const cur = qs[idx]; left = 15;
+          setH("hQ", (idx + 1) + "/" + qs.length); setH("hTime", left);
+          const st = $("gvStage"); st.className = "stage center";
+          st.innerHTML = `<p class="q-text">${cur.q}</p><div class="opts"></div><div class="tbar" style="width:100%"><i id="tfill" style="width:100%"></i></div>`;
+          const box = st.querySelector(".opts");
+          cur.opts.forEach(o => {
+            const b = document.createElement("button"); b.className = "opt"; b.textContent = o.t;
+            b.onclick = () => {
+              clearTimers();
+              if (o.ok) {
+                combo++; correct++; const pts = 10 * Math.min(combo, 3) + Math.ceil(left / 3);
+                G.score += pts; b.classList.add("right"); sndCoin();
+                msg(`Correct! +${pts} points`, "good");
+              } else {
+                combo = 0; b.classList.add("wrong"); sndBad();
+                box.querySelectorAll(".opt").forEach(x => { if (cur.opts[[...box.children].indexOf(x)].ok) x.classList.add("right"); });
+                msg("Not that one — the gold answer is lit up.", "bad");
+              }
+              setH("hScore", G.score); setH("hCombo", "×" + Math.max(1, Math.min(combo, 3)));
+              box.querySelectorAll(".opt").forEach(x => x.disabled = true);
+              idx++; later(1300, () => { msg(""); draw(); armTimer(); });
+            };
+            box.appendChild(b);
+          });
+        }
+        function armTimer() {
+          const iv = every(200, () => {
+            left = Math.max(0, left - 0.2); setH("hTime", Math.ceil(left));
+            const f = $("tfill"); if (f) { f.style.width = (left / 15 * 100) + "%"; f.parentElement.classList.toggle("low", left <= 5); }
+            if (left <= 0) {
+              clearTimers(); combo = 0; sndBad(); msg("Time's up on that one!", "bad");
+              idx++; later(900, () => { msg(""); draw(); armTimer(); });
+            }
+          });
+        }
+        draw(); armTimer();
+      }
+
+      /* ---------- WORD engine ---------- */
+      function engWord(def) {
+        const words = shuffle(def.words); let wi = 0, left = 60, solved = 0, built = "";
+        G.star2 = 45; G.star3 = 80;
+        hud([["Score", 0, "hScore"], ["Time", left, "hTime"], ["Solved", 0, "hSolved"]]);
+        function draw() {
+          if (wi >= words.length) return finishGame(G.score, solved >= 3, `You solved ${solved} of ${words.length} words.`);
+          const [word, clue] = words[wi]; built = "";
+          const st = $("gvStage"); st.className = "stage center";
+          st.innerHTML = `<p class="clue">${clue}</p>
+            <div class="built">${word.split("").map(() => `<div class="slot-l"></div>`).join("")}</div>
+            <div class="tiles"></div>
+            <button class="btn ghost" id="clearBtn">Clear</button>`;
+          const tiles = st.querySelector(".tiles");
+          shuffle(word.split("")).forEach(ch => {
+            const t = document.createElement("button"); t.className = "tile"; t.textContent = ch;
+            t.onclick = () => {
+              sndTap(); t.classList.add("used"); built += ch;
+              const slots = st.querySelectorAll(".slot-l");
+              slots[built.length - 1].textContent = ch;
+              if (built.length === word.length) {
+                if (built === word) {
+                  solved++; G.score += 15 + Math.ceil(left / 6); setH("hScore", G.score); setH("hSolved", solved);
+                  sndCoin(); msg(`"${word}" — solved!`, "good"); wi++;
+                  later(800, () => { msg(""); draw(); });
+                } else { msg("That's not the word — clearing the tiles.", "bad"); sndBad(); later(700, () => { msg(""); draw(); }); }
+              }
+            };
+            tiles.appendChild(t);
+          });
+          $("clearBtn").onclick = () => { sndTap(); draw(); };
+        }
+        draw();
+        every(1000, () => { left--; setH("hTime", left); if (left <= 0) finishGame(G.score, solved >= 3, `Time! You solved ${solved} of ${words.length} words.`); });
+      }
+
+      /* ---------- TAP engine (ducks, fruit, bubbles, fish) ---------- */
+      function engTap(def) {
+        let left = def.secs || 45, lives = 3;
+        G.star2 = 90; G.star3 = 160;
+        hud([["Score", 0, "hScore"], ["Time", left, "hTime"], ["Lives", "♥♥♥", "hLives"]]);
+        const st = $("gvStage"); st.className = "stage"; st.innerHTML = `<div class="arena" id="arena"></div>`;
+        const arena = $("arena");
+        function spawn() {
+          if (!document.body.contains(arena)) return;
+          const roll = Math.random();
+          const el = document.createElement("button"); el.className = "target"; el.setAttribute("aria-label", "target");
+          let pts, kind;
+          if (roll < 0.10) { kind = "golden"; pts = 30; el.classList.add("golden"); el.textContent = def.bubble ? "" : pick(def.items)[0]; }
+          else if (roll < 0.22) { kind = "bad"; pts = 0; el.classList.add("bad"); el.textContent = def.bad; }
+          else { const it = pick(def.items); pts = it[1]; el.textContent = it[0]; if (def.bubble) el.classList.add("bubble"); kind = "norm"; }
+          el.style.left = (4 + Math.random() * 84) + "%"; el.style.top = (4 + Math.random() * 78) + "%";
+          el.onclick = () => {
+            if (kind === "bad") { lives--; sndBad(); setH("hLives", "♥".repeat(lives) || "—"); msg("Careful! That one costs a life.", "bad"); if (lives <= 0) return finishGame(G.score, G.score >= 90, "Out of lives — the good targets were the paying ones."); }
+            else { G.score += pts; setH("hScore", G.score); sndCoin(); if (kind === "golden") msg("Golden! +30", "gold"); }
+            el.remove();
+          };
+          arena.appendChild(el);
+          later(def.bubble ? 1500 : 1100, () => el.remove());
+        }
+        every(650, spawn); spawn();
+        every(1000, () => { left--; setH("hTime", left); if (left <= 0) finishGame(G.score, G.score >= 90, `Time! You scored ${G.score}. Ninety or more wins.`); });
+      }
+</script>
+    <script>
+      /* ---------- DODGE engine (traffic, karts) ---------- */
+      function engDodge(def) {
+        let lane = 1, lives = 3, left = 45, dist = 0;
+        const lanesX = [18, 50, 82];
+        G.star2 = 120; G.star3 = 220;
+        hud([["Score", 0, "hScore"], ["Time", left, "hTime"], ["Lives", "♥♥♥", "hLives"]]);
+        const st = $("gvStage"); st.className = "stage"; st.style.padding = "0"; st.style.height = "380px";
+        st.innerHTML = `<div class="road" id="road">
+            <div class="lane-line" style="left:34%"></div><div class="lane-line" style="left:66%"></div>
+            <div class="player" id="pl">${def.you}</div></div>
+          <div class="lane-btns" style="padding:0 4px">
+            <button class="btn" id="lb0">◀ Lane</button><button class="btn" id="lb1">Lane ▶</button></div>`;
+        const road = $("road"), pl = $("pl");
+        pl.style.left = lanesX[lane] + "%";
+        function move(d) { lane = Math.max(0, Math.min(2, lane + d)); pl.style.left = lanesX[lane] + "%"; sndTap(); }
+        $("lb0").onclick = () => move(-1); $("lb1").onclick = () => move(1);
+        G.keyFn = (e) => { if (e.key === "ArrowLeft") move(-1); if (e.key === "ArrowRight") move(1); };
+        document.addEventListener("keydown", G.keyFn);
+        const falls = [];
+        function spawnFall() {
+          const isCoin = Math.random() < 0.3;
+          const el = document.createElement("div");
+          el.className = isCoin ? "coinp" : "obst";
+          el.textContent = isCoin ? "¢" : pick(def.obs);
+          const fl = { el, lane: Math.floor(Math.random() * 3), y: -12, coin: isCoin, speed: 2.2 + Math.random() * 1.6 + (45 - left) * 0.03 };
+          el.style.left = lanesX[fl.lane] + "%"; el.style.top = fl.y + "%";
+          road.appendChild(el); falls.push(fl);
+        }
+        every(620, spawnFall);
+        every(50, () => {
+          dist++;
+          for (let i = falls.length - 1; i >= 0; i--) {
+            const f = falls[i]; f.y += f.speed; f.el.style.top = f.y + "%";
+            if (f.y > 82 && f.y < 97 && f.lane === lane) {
+              if (f.coin) { G.score += 10; sndCoin(); msg("+10 gold!", "gold"); }
+              else {
+                lives--; sndBad(); setH("hLives", "♥".repeat(lives) || "—");
+                msg("Crash! One life gone.", "bad"); st.style.boxShadow = "inset 0 0 0 3px var(--bad)";
+                later(250, () => st.style.boxShadow = "");
+                if (lives <= 0) { G.score += Math.floor(dist / 4); return finishGame(G.score, G.score >= 120, "Wrecked! Distance and gold both count toward your score."); }
+              }
+              f.el.remove(); falls.splice(i, 1); continue;
+            }
+            if (f.y > 104) { f.el.remove(); falls.splice(i, 1); if (!f.coin) G.score += 2; }
+          }
+          setH("hScore", G.score + Math.floor(dist / 4));
+        });
+        every(1000, () => { left--; setH("hTime", left); if (left <= 0) { G.score += Math.floor(dist / 4); finishGame(G.score, G.score >= 120, `You made it through! Final score ${G.score}.`); } });
+      }
+
+      /* ---------- SNAKE engine ---------- */
+      function engSnake(def) {
+        G.star2 = 60; G.star3 = 120;
+        hud([["Score", 0, "hScore"], ["Length", 3, "hLen"], ["Best Food", "Gold", "hFood"]]);
+        const st = $("gvStage"); st.className = "stage center";
+        st.innerHTML = `<canvas class="game" id="cv" width="320" height="320"></canvas>
+          <div class="dpad">
+            <span class="blank"></span><button data-d="up" aria-label="Up">▲</button><span class="blank"></span>
+            <button data-d="left" aria-label="Left">◀</button><button data-d="down" aria-label="Down">▼</button><button data-d="right" aria-label="Right">▶</button>
+          </div>`;
+        const cv = $("cv"), ctx = cv.getContext("2d");
+        const N = 16, cell = 20;
+        let snake = [{ x: 8, y: 8 }, { x: 7, y: 8 }, { x: 6, y: 8 }], dir = { x: 1, y: 0 }, next = dir, food = { x: 12, y: 8 }, alive = true;
+        function setDir(d) {
+          const m = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } }[d];
+          if (m && !(m.x === -dir.x && m.y === -dir.y)) next = m;
+        }
+        st.querySelectorAll(".dpad button").forEach(b => b.onclick = () => { sndTap(); setDir(b.dataset.d); });
+        G.keyFn = (e) => { const k = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[e.key]; if (k) { e.preventDefault(); setDir(k); } };
+        document.addEventListener("keydown", G.keyFn);
+        function draw() {
+          ctx.fillStyle = "#0a0f0a"; ctx.fillRect(0, 0, 320, 320);
+          ctx.fillStyle = "#f4cd5a"; ctx.beginPath(); ctx.arc(food.x * cell + 10, food.y * cell + 10, 8, 0, 7); ctx.fill();
+          snake.forEach((s, i) => { ctx.fillStyle = i === 0 ? "#8ee08a" : "#4da84d"; ctx.fillRect(s.x * cell + 2, s.y * cell + 2, cell - 4, cell - 4); });
+        }
+        draw();
+        every(150, () => {
+          if (!alive) return;
+          dir = next;
+          const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+          if (head.x < 0 || head.y < 0 || head.x >= N || head.y >= N || snake.some(s => s.x === head.x && s.y === head.y)) {
+            alive = false; return finishGame(G.score, G.score >= 60, `The snake reached length ${snake.length}. Score ${G.score} — sixty wins.`);
+          }
+          snake.unshift(head);
+          if (head.x === food.x && head.y === food.y) {
+            G.score += 15; setH("hScore", G.score); setH("hLen", snake.length); sndCoin();
+            do { food = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; } while (snake.some(s => s.x === food.x && s.y === food.y));
+          } else snake.pop();
+          draw();
+        });
+      }
+
+      /* ---------- MEMORY engine ---------- */
+      function engMemory(def) {
+        const pairs = shuffle(def.syms.concat(def.syms));
+        let open = [], matched = 0, moves = 0, secs = 0, lock = false;
+        G.star2 = 40; G.star3 = 70;
+        hud([["Pairs", "0/" + def.syms.length, "hPairs"], ["Moves", 0, "hMoves"], ["Time", 0, "hTime"]]);
+        const st = $("gvStage"); st.className = "stage center";
+        st.innerHTML = `<div class="mem-grid"></div>`;
+        const grid = st.querySelector(".mem-grid");
+        pairs.forEach(sym => {
+          const c = document.createElement("button"); c.className = "mem-card"; c.textContent = "?"; c.dataset.sym = sym;
+          c.onclick = () => {
+            if (lock || c.classList.contains("up") || c.classList.contains("done")) return;
+            sndTap(); c.classList.add("up"); c.textContent = sym; open.push(c);
+            if (open.length === 2) {
+              moves++; setH("hMoves", moves);
+              if (open[0].dataset.sym === open[1].dataset.sym) {
+                open.forEach(x => { x.classList.add("done"); }); open = []; matched++;
+                G.score += 12; sndCoin(); setH("hPairs", matched + "/" + def.syms.length);
+                if (matched === def.syms.length) {
+                  G.score += Math.max(0, 40 - moves); finishGame(G.score, true, `All pairs found in ${moves} moves and ${secs} seconds!`);
+                }
+              } else {
+                lock = true; const [a, b] = open; open = [];
+                later(750, () => { a.classList.remove("up"); b.classList.remove("up"); a.textContent = "?"; b.textContent = "?"; lock = false; });
+              }
+            }
+          };
+          grid.appendChild(c);
+        });
+        every(1000, () => { secs++; setH("hTime", secs); });
+      }
+
+      /* ---------- RACE engine (checkers, chess, ludo) ---------- */
+      function engRace(def) {
+        const LEN = 20, goldCells = [4, 10, 15], backCells = [7, 13];
+        let you = 0, ai = 0, rolling = false;
+        G.star2 = 40; G.star3 = 70;
+        hud([["Your " + def.label, "Start", "hYou"], ["Rival", "Start", "hAi"], ["Score", 0, "hScore"]]);
+        const st = $("gvStage"); st.className = "stage center";
+        st.innerHTML = `<div class="track"></div>
+          <div class="dice" id="diceFace">🎲</div>
+          <button class="btn gold" id="rollBtn" style="min-width:170px;justify-content:center">Roll the Dice</button>`;
+        const track = st.querySelector(".track");
+        for (let i = 0; i < LEN; i++) {
+          const c = document.createElement("div"); c.className = "cell" + (goldCells.includes(i) ? " goldc" : "");
+          c.innerHTML = `<span class="n">${i + 1}</span><span class="tok"></span>`; track.appendChild(c);
+        }
+        const faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+        function draw() {
+          track.querySelectorAll(".cell .tok").forEach((t, i) => {
+            t.textContent = (i === you ? def.you : "") + (i === ai ? def.ai : "") + (i === LEN - 1 ? "🏁" : goldCells.includes(i) ? "·🪙" : "");
+          });
+          setH("hYou", you >= LEN - 1 ? "Home!" : "Square " + (you + 1));
+          setH("hAi", ai >= LEN - 1 ? "Home!" : "Square " + (ai + 1));
+          setH("hScore", G.score);
+        }
+        draw();
+        $("rollBtn").onclick = () => {
+          if (rolling) return; rolling = true; sndTap();
+          const roll = 1 + Math.floor(Math.random() * 6);
+          let spins = 0;
+          const spin = every(80, () => { $("diceFace").textContent = pick(faces); if (++spins > 6) { clearTimers(); $("diceFace").textContent = faces[roll - 1]; move(roll); } });
+        };
+        function move(roll) {
+          you = Math.min(LEN - 1, you + roll);
+          if (goldCells.includes(you) && you < LEN - 1) { G.score += 10; sndCoin(); msg("Gold square! +10", "gold"); }
+          if (backCells.includes(you)) { you = Math.max(0, you - 2); msg("Slippery square — back 2!", "bad"); sndBad(); }
+          draw();
+          if (you >= LEN - 1) { G.score += 30; return finishGame(G.score, true, `Your ${def.label} got home first — race won!`); }
+          later(750, () => {
+            const ar = 1 + Math.floor(Math.random() * 6);
+            ai = Math.min(LEN - 1, ai + ar);
+            if (backCells.includes(ai)) ai = Math.max(0, ai - 2);
+            draw(); msg(`Rival rolled ${ar}. Your turn.`, "");
+            if (ai >= LEN - 1) return finishGame(G.score, false, "The rival got home first this time. Gold squares boost your score even in a loss.");
+            rolling = false;
+          });
+        }
+      }
+
+      /* ---------- DOMINO engine ---------- */
+      function engDomino(def) {
+        let end = Math.floor(Math.random() * 7), plays = 0;
+        G.star2 = 45; G.star3 = 70;
+        hud([["Score", 0, "hScore"], ["Open End", end, "hEnd"], ["Played", "0/6", "hPlays"]]);
+        const st = $("gvStage"); st.className = "stage center";
+        st.innerHTML = `<p class="clue">The open end of the chain is</p><div class="dom-end" id="domEnd"></div>
+          <p class="clue">Tap a tile that matches it:</p><div class="dom-row" id="domHand"></div>
+          <button class="btn ghost" id="drawBtn">Draw a Tile (−2)</button>`;
+        function newTile() { return [Math.floor(Math.random() * 7), Math.floor(Math.random() * 7)]; }
+        let hand = [newTile(), newTile(), newTile(), newTile()];
+        function draw() {
+          setH("hEnd", end); setH("hPlays", plays + "/6"); setH("hScore", G.score);
+          $("domEnd").textContent = "·".repeat(end) || "blank";
+          $("domEnd").title = end;
+          const box = $("domHand"); box.innerHTML = "";
+          hand.forEach((t, i) => {
+            const b = document.createElement("button"); b.className = "dom";
+            b.textContent = `${t[0]} | ${t[1]}`;
+            b.disabled = !(t[0] === end || t[1] === end);
+            b.onclick = () => {
+              sndCoin(); end = t[0] === end ? t[1] : t[0];
+              hand.splice(i, 1); hand.push(newTile()); plays++; G.score += 12;
+              msg("Played! The chain grows.", "good");
+              if (plays >= 6) return finishGame(G.score, true, "Six tiles chained — you emptied the line like a pro.");
+              draw();
+            };
+            box.appendChild(b);
+          });
+        }
+        $("drawBtn").onclick = () => { sndTap(); G.score = Math.max(0, G.score - 2); hand.push(newTile()); draw(); msg("Drew a tile. −2 points.", ""); };
+        draw();
+      }
+
+      /* ---------- BLOCK DROP engine (Block Gold Rush) ---------- */
+      function engBlock(def) {
+        const COLS = 8, ROWS = 10;
+        let grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+        let piece = null, left = 90;
+        G.star2 = 60; G.star3 = 120;
+        hud([["Score", 0, "hScore"], ["Time", left, "hTime"], ["Rows", 0, "hRows"]]);
+        let rowsCleared = 0;
+        const st = $("gvStage"); st.className = "stage center";
+        st.innerHTML = `<p class="clue" id="pieceInfo"></p><div class="block-grid" id="bgrid"></div>
+          <div class="col-btns" id="colBtns"></div>
+          <p class="clue">Tap a column number to drop the piece. Fill a whole row to clear it for +25.</p>`;
+        const bg = $("bgrid");
+        for (let i = 0; i < ROWS * COLS; i++) { const d = document.createElement("div"); d.className = "bcell"; bg.appendChild(d); }
+        const cb = $("colBtns");
+        for (let c = 0; c < COLS; c++) { const b = document.createElement("button"); b.textContent = c + 1; b.onclick = () => drop(c); cb.appendChild(b); }
+        const shapes = [[1], [1, 1], [1, 1, 1], [1, 1], [1], [1, 1, 1, 1]];
+        function newPiece() {
+          piece = { cells: pick(shapes), cls: "f" + (1 + Math.floor(Math.random() * 3)) };
+          $("pieceInfo").textContent = "Next piece: " + "■".repeat(piece.cells.length) + ` (${piece.cells.length} wide)`;
+        }
+        function render() {
+          const cells = bg.children;
+          for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+            cells[r * COLS + c].className = "bcell" + (grid[r][c] ? " " + grid[r][c] : "");
+        }
+        function drop(col) {
+          const w = piece.cells.length;
+          if (col + w > COLS) { msg("That piece doesn't fit there — try a column further left.", "bad"); sndBad(); return; }
+          let land = ROWS - 1;
+          for (let c = col; c < col + w; c++) {
+            let top = ROWS; for (let r = 0; r < ROWS; r++) if (grid[r][c]) { top = r; break; }
+            land = Math.min(land, top - 1);
+          }
+          if (land < 0) return finishGame(G.score, G.score >= 60, "The stack reached the top! Rows cleared: " + rowsCleared + ".");
+          for (let c = col; c < col + w; c++) grid[land][c] = piece.cls;
+          G.score += 2; sndTap();
+          for (let r = ROWS - 1; r >= 0; r--) {
+            if (grid[r].every(v => v)) {
+              grid.splice(r, 1); grid.unshift(Array(COLS).fill(0));
+              rowsCleared++; G.score += 25; sndCoin(); msg("Row cleared! +25", "gold");
+              setH("hRows", rowsCleared); r++;
+            }
+          }
+          setH("hScore", G.score); render(); newPiece();
+        }
+        render(); newPiece();
+        every(1000, () => { left--; setH("hTime", left); if (left <= 0) finishGame(G.score, G.score >= 60, `Time! Rows cleared: ${rowsCleared}. Sixty points wins.`); });
+      }
+
+      /* ---------- Cleanup key handlers when leaving a game ---------- */
+      const _close = closeGame;
+      closeGame = function () { if (G && G.keyFn) document.removeEventListener("keydown", G.keyFn); _close(); };
+
+      /* ---------- Init ---------- */
+      $("gvClose").onclick = closeGame; $("gvQuit").onclick = closeGame;
+      renderChips(); renderFeatured(); renderGrid(); syncStats();
+    </script>
+    <script>
+      /* ============================================================
+         ACTIVITY COUNTER — shared totals via a free counter service
+         Service: Abacus (https://abacus.jasoncameron.dev), a free
+         CountAPI-style counter. No account or key needed.
+           Hit (add 1):  GET /hit/<namespace>/<key>
+           Read only:    GET /get/<namespace>/<key>
+         Keys: "visits", "plays_total", "game_1" … "game_40".
+         If the service is unreachable, the panel says so plainly and
+         shows NO shared numbers — never a made-up total. The
+         "your visits / your plays" numbers live only in memory for
+         this session (nothing is stored on the device).
+         ============================================================ */
+      (function () {
+        var NS = "40playinternationalhub";
+        var BASE = "https://abacus.jasoncameron.dev";
+        var myVisits = 1;
+        var myPlays = 0;
+        var counterOk = false;
+        var globalPerGame = {}; // game number -> count (number) once loaded
+
+        function el(id) { return document.getElementById(id); }
+        function setText(id, txt) { var n = el(id); if (n) n.textContent = txt; }
+
+        function fetchJson(url) {
+          return new Promise(function (resolve, reject) {
+            var ctrl = ("AbortController" in window) ? new AbortController() : null;
+            var timer = setTimeout(function () { if (ctrl) ctrl.abort(); reject(new Error("timeout")); }, 7000);
+            fetch(url, ctrl ? { signal: ctrl.signal } : {})
+              .then(function (r) {
+                clearTimeout(timer);
+                if (r.status === 404) { resolve({ value: 0, missing: true }); return; }
+                if (!r.ok) { reject(new Error("http " + r.status)); return; }
+                r.json().then(resolve).catch(reject);
+              })
+              .catch(function (e) { clearTimeout(timer); reject(e); });
+          });
+        }
+        function hit(key) {
+          return fetchJson(BASE + "/hit/" + NS + "/" + encodeURIComponent(key))
+            .then(function (d) { return (d && typeof d.value === "number") ? d.value : null; });
+        }
+        function getCount(key) {
+          return fetchJson(BASE + "/get/" + NS + "/" + encodeURIComponent(key))
+            .then(function (d) { return (d && typeof d.value === "number") ? d.value : null; });
+        }
+
+        function refreshMine() {
+          setText("actMyVisits", String(myVisits));
+          setText("actMyPlays", String(myPlays));
+        }
+        function gameName(n) {
+          try {
+            for (var i = 0; i < GAMES.length; i++) if (GAMES[i].n === n) return GAMES[i].name;
+          } catch (e) {}
+          return "Game " + n;
+        }
+        function refreshCards() {
+          var nodes = document.querySelectorAll("[data-plays-for]");
+          for (var i = 0; i < nodes.length; i++) {
+            var n = parseInt(nodes[i].getAttribute("data-plays-for"), 10);
+            if (typeof globalPerGame[n] === "number") nodes[i].textContent = "Plays: " + globalPerGame[n];
+            else nodes[i].textContent = counterOk ? "Plays: 0" : "Plays: —";
+          }
+        }
+        function renderTop() {
+          var box = el("actTopList"); if (!box) return;
+          var entries = Object.keys(globalPerGame)
+            .map(function (k) { return { n: parseInt(k, 10), c: globalPerGame[k] }; })
+            .filter(function (e) { return e.c > 0; })
+            .sort(function (a, b) { return b.c - a.c; })
+            .slice(0, 5);
+          if (!counterOk) {
+            box.innerHTML = "<p>Play counts will appear here when the counter connects.</p>";
+            return;
+          }
+          if (!entries.length) {
+            box.innerHTML = "<p>No plays counted yet — be the first to tap Play on a game below.</p>";
+            return;
+          }
+          var html = "<ol>";
+          entries.forEach(function (e) {
+            html += "<li>" + gameName(e.n).replace(/</g, "&lt;") + " — <b>" + e.c + (e.c === 1 ? " play" : " plays") + "</b></li>";
+          });
+          html += "</ol>";
+          box.innerHTML = html;
+        }
+        function setDown() {
+          counterOk = false;
+          setText("actVisits", "—");
+          setText("actPlays", "—");
+          var st = el("actStatus");
+          if (st) { st.textContent = "Counter unavailable right now — please check back in a bit. Your own visits and plays for this session are still shown above."; st.className = "act-status down"; }
+          refreshCards(); renderTop();
+        }
+        function setLive() {
+          var st = el("actStatus");
+          if (st) { st.textContent = "Counter is live — totals include your visit just now and update every time someone plays."; st.className = "act-status live"; }
+        }
+
+        refreshMine();
+
+        /* Count this visit once, then read the shared play totals. */
+        hit("visits").then(function (v) {
+          if (v === null) { setDown(); return; }
+          counterOk = true;
+          setText("actVisits", String(v));
+          setLive();
+          getCount("plays_total").then(function (p) {
+            setText("actPlays", p === null ? "0" : String(p));
+          }).catch(function () { setText("actPlays", "0"); });
+          /* Per-game counts for all 40 games, fetched in small
+             batches so the free counter's rate limit is respected. */
+          refreshCards(); renderTop();
+          var queue = [];
+          for (var n = 1; n <= 40; n++) queue.push(n);
+          (function nextBatch() {
+            if (!queue.length) { refreshCards(); renderTop(); return; }
+            var batch = queue.splice(0, 8);
+            var jobs = batch.map(function (num) {
+              return getCount("game_" + num).then(function (c) {
+                globalPerGame[num] = (c === null ? 0 : c);
+              }).catch(function () { if (typeof globalPerGame[num] !== "number") globalPerGame[num] = 0; });
+            });
+            Promise.all(jobs).then(function () {
+              refreshCards(); renderTop();
+              if (queue.length) setTimeout(nextBatch, 2600);
+            });
+          })();
+        }).catch(function () { setDown(); });
+
+        /* Keep card counts correct when the grid re-renders (search / filters). */
+        var grid = el("grid");
+        if (grid && "MutationObserver" in window) {
+          var mo = new MutationObserver(function () { refreshCards(); });
+          mo.observe(grid, { childList: true });
+        }
+
+        /* Count every game open: shared totals + this-session totals. */
+        var origOpen = window.openGame;
+        if (typeof origOpen === "function") {
+          window.openGame = function (n) {
+            myPlays++;
+            refreshMine();
+            if (counterOk) {
+              hit("plays_total").then(function (v) { if (v !== null) setText("actPlays", String(v)); }).catch(function () {});
+              hit("game_" + n).then(function (v) {
+                if (v !== null) { globalPerGame[n] = v; refreshCards(); renderTop(); }
+              }).catch(function () {});
+              /* Optimistic card bump so the player sees their play counted at once. */
+              if (typeof globalPerGame[n] === "number") { globalPerGame[n]++; refreshCards(); renderTop(); }
+            }
+            return origOpen.apply(this, arguments);
+          };
+        }
+      })();
+    </script>
+  </body>
+</html>
