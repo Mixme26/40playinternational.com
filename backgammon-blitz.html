@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Backgammon Blitz — with Mancala Stones &amp; Reversi Flip</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --bg:#08080a; --bg2:#101014; --panel:#141419; --panel2:#1b1b22;
+        --gold:#d4af37; --gold-hi:#f6d876; --gold-dim:#8a6d1f;
+        --ivory:#f3ead2; --ivory-dim:#b9b09a;
+        --felt:#1d2b22; --felt2:#24382b;
+        --red:#c0392b; --line:#2c2c34;
+        --p-disc:#15151a; --a-disc:#efe6cf;
+        --radius:14px;
+        --serif:Georgia,'Times New Roman',serif;
+        --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1c1a12 0%,var(--bg) 55%) fixed,var(--bg);
+        color:var(--ivory);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+      }
+      .wrap{max-width:1060px;margin:0 auto;padding:18px 14px 40px}
+      header.hero{text-align:center;padding:10px 6px 4px}
+      header.hero h1{
+        font-family:var(--serif);font-weight:700;font-size:clamp(1.7rem,5.4vw,2.9rem);
+        margin:0;letter-spacing:.01em;color:var(--gold-hi);
+        text-shadow:0 2px 18px rgba(212,175,55,.25);
+      }
+      header.hero h1 .amp{color:var(--ivory)}
+      header.hero p{margin:8px auto 0;max-width:560px;color:var(--ivory-dim);font-size:.98rem;line-height:1.45}
+      .gold-rule{height:2px;max-width:420px;margin:16px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent);border:0}
+
+      /* Game switcher */
+      nav.switcher{
+        display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0 18px;
+      }
+      nav.switcher button{
+        font-family:var(--serif);font-size:1rem;font-weight:700;cursor:pointer;
+        background:var(--panel);color:var(--ivory-dim);
+        border:1px solid var(--line);border-radius:999px;padding:10px 20px;min-height:44px;
+        transition:all .15s ease;
+      }
+      nav.switcher button:hover{border-color:var(--gold-dim);color:var(--ivory)}
+      nav.switcher button.active{
+        background:linear-gradient(180deg,#2a2410,#191507);color:var(--gold-hi);
+        border-color:var(--gold);box-shadow:0 0 0 1px rgba(212,175,55,.35),0 6px 18px rgba(0,0,0,.5);
+      }
+
+      section.game{display:none}
+      section.game.active{display:block;animation:fadein .25s ease}
+      @keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+      @media (prefers-reduced-motion: reduce){section.game.active{animation:none}}
+
+      .card{
+        background:linear-gradient(180deg,var(--panel2),var(--panel));
+        border:1px solid var(--line);border-radius:var(--radius);
+        padding:16px;box-shadow:0 14px 34px rgba(0,0,0,.45);
+      }
+      .card h2{font-family:var(--serif);margin:0 0 4px;font-size:1.45rem;color:var(--gold-hi)}
+      .card .sub{color:var(--ivory-dim);font-size:.92rem;margin:0 0 12px;line-height:1.45}
+      .status{
+        display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+        background:#0c0c10;border:1px solid var(--line);border-radius:10px;
+        padding:10px 12px;font-size:.95rem;min-height:48px;margin-bottom:12px;
+      }
+      .status .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);flex:none}
+      .status .dot.ai{background:#e8e2d2;box-shadow:0 0 8px #fff}
+      .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+      .btn{
+        cursor:pointer;border-radius:10px;border:1px solid var(--gold-dim);
+        background:linear-gradient(180deg,#26220f,#171307);color:var(--gold-hi);
+        font-weight:700;font-size:.95rem;padding:10px 18px;min-height:44px;font-family:var(--sans);
+        transition:all .12s ease;
+      }
+      .btn:hover:not(:disabled){border-color:var(--gold);transform:translateY(-1px)}
+      .btn:disabled{opacity:.38;cursor:not-allowed}
+      .btn.ghost{background:var(--panel);color:var(--ivory-dim);border-color:var(--line)}
+      .btn.ghost:hover:not(:disabled){color:var(--ivory);border-color:var(--ivory-dim)}
+      .scorebar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+      .chip{
+        background:#0c0c10;border:1px solid var(--line);border-radius:999px;
+        padding:6px 14px;font-size:.9rem;color:var(--ivory-dim);
+      }
+      .chip b{color:var(--gold-hi);font-size:1rem}
+      .chip.ivory b{color:#fff}
+      details.howto{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+      details.howto summary{cursor:pointer;color:var(--gold);font-weight:700;padding:6px 0}
+      details.howto p,details.howto li{color:var(--ivory-dim);font-size:.92rem;line-height:1.5}
+      details.howto ul{margin:6px 0;padding-left:20px}
+
+      /* ---------- Backgammon ---------- */
+      .bg-board{
+        background:linear-gradient(180deg,#241a08,#171106);
+        border:2px solid var(--gold-dim);border-radius:12px;padding:10px;
+        box-shadow:inset 0 0 0 4px #0c0903, inset 0 0 40px rgba(0,0,0,.6);
+      }
+      .bg-half{display:grid;grid-template-columns:repeat(6,1fr) 34px repeat(6,1fr);gap:3px}
+      .bg-half.top{margin-bottom:3px}
+      .point{
+        position:relative;height:196px;border-radius:4px;cursor:pointer;
+        background:rgba(255,255,255,.02);
+      }
+      .point .tri{position:absolute;left:8%;right:8%;height:88%;pointer-events:none}
+      .point.top .tri{top:0;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,#3d3d47,#26262e)}
+      .point.bot .tri{bottom:0;clip-path:polygon(0 100%,100% 100%,50% 0);background:linear-gradient(0deg,#3d3d47,#26262e)}
+      .point.alt .tri{background:linear-gradient(180deg,#7a5c14,#5c430c)}
+      .point.bot.alt .tri{background:linear-gradient(0deg,#7a5c14,#5c430c)}
+      .point.sel{outline:2px solid var(--gold);outline-offset:-2px;background:rgba(212,175,55,.10)}
+      .point.dest{outline:2px dashed var(--gold-hi);outline-offset:-2px;background:rgba(246,216,118,.14);cursor:pointer}
+      .point .stack{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 0;z-index:2}
+      .point.top .stack{top:0}
+      .point.bot .stack{bottom:0;flex-direction:column-reverse}
+      .point .num{
+        position:absolute;left:0;right:0;text-align:center;font-size:.62rem;color:rgba(243,234,210,.5);z-index:1;
+      }
+      .point.top .num{bottom:2px}.point.bot .num{top:2px}
+      .checker{
+        width:min(34px,86%);aspect-ratio:1;border-radius:50%;flex:none;
+        display:flex;align-items:center;justify-content:center;
+        font-size:.72rem;font-weight:800;position:relative;
+      }
+      .checker.p{background:radial-gradient(circle at 35% 30%,#ffe98a,#d4af37 55%,#8a6d1f);color:#241a00;border:2px solid #6d5510;box-shadow:0 2px 5px rgba(0,0,0,.55)}
+      .checker.a{background:radial-gradient(circle at 35% 30%,#ffffff,#d9d2bd 55%,#8f8875);color:#222;border:2px solid #6f6a5c;box-shadow:0 2px 5px rgba(0,0,0,.55)}
+      .bar-cell{
+        background:#0c0903;border-radius:4px;display:flex;flex-direction:column;align-items:center;
+        padding:4px 0;gap:2px;min-height:100%;
+      }
+      .bar-cell .checker{width:26px}
+      .bar-label{font-size:.58rem;color:var(--gold-dim);letter-spacing:.08em;text-transform:uppercase}
+      .bg-meta{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-top:10px}
+      .tray{
+        background:#0c0c10;border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+        font-size:.85rem;color:var(--ivory-dim);display:flex;flex-direction:column;gap:4px;justify-content:center;
+      }
+      .tray b{color:var(--ivory)}
+      .tray .pips{display:flex;gap:3px;flex-wrap:wrap}
+      .tray .pip{width:14px;height:14px;border-radius:50%}
+      .tray .pip.p{background:radial-gradient(circle at 35% 30%,#ffe98a,#d4af37 60%,#8a6d1f)}
+      .tray .pip.a{background:radial-gradient(circle at 35% 30%,#fff,#d9d2bd 60%,#8f8875)}
+      .dicebox{display:flex;flex-direction:column;align-items:center;gap:8px;justify-content:center}
+      .dice{display:flex;gap:8px}
+      .die{
+        width:46px;height:46px;border-radius:10px;background:linear-gradient(145deg,#fffbe9,#e8dfc2);
+        color:#191919;display:grid;place-items:center;font-size:1.35rem;
+        box-shadow:0 4px 10px rgba(0,0,0,.5);border:1px solid #b7ab84;
+      }
+      .die.used{opacity:.3}
+      .die.shake{animation:shake .45s ease}
+      @keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg) translateY(-4px)}40%{transform:rotate(11deg)}60%{transform:rotate(-8deg) translateY(-2px)}80%{transform:rotate(6deg)}}
+      @media (prefers-reduced-motion: reduce){.die.shake{animation:none}}
+      .cube{
+        width:46px;height:46px;border-radius:10px;background:linear-gradient(145deg,#2c2c34,#141419);
+        border:1px solid var(--gold);color:var(--gold-hi);display:grid;place-items:center;
+        font-weight:800;font-size:1.05rem;
+      }
+      .cube-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.7rem;color:var(--ivory-dim)}
+
+      /* ---------- Mancala ---------- */
+      .man-board{
+        background:linear-gradient(180deg,#2a1e08,#1a1206);
+        border:2px solid var(--gold-dim);border-radius:70px;padding:16px 14px;
+        box-shadow:inset 0 0 0 4px #0c0903, inset 0 0 40px rgba(0,0,0,.55);
+        display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:stretch;
+      }
+      .man-rows{display:grid;grid-template-rows:1fr 1fr;gap:8px}
+      .man-row{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+      .pit{
+        position:relative;border-radius:50%;border:2px solid #4a380f;cursor:pointer;
+        background:radial-gradient(circle at 50% 42%,#0f0c06,#050403 75%);
+        box-shadow:inset 0 6px 14px rgba(0,0,0,.85), inset 0 -2px 4px rgba(212,175,55,.12);
+        min-height:74px;display:flex;align-items:center;justify-content:center;padding:8px;
+      }
+      .pit.store{border-radius:34px;cursor:default;min-height:100%;flex-direction:column;gap:6px}
+      .pit.mine:hover{border-color:var(--gold)}
+      .pit.hint{border-color:var(--gold-hi);box-shadow:inset 0 6px 14px rgba(0,0,0,.85),0 0 12px rgba(212,175,55,.45)}
+      .pit.last{border-color:#fff;box-shadow:0 0 14px rgba(255,255,255,.5), inset 0 6px 14px rgba(0,0,0,.85)}
+      .pit .stones{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:center;max-width:64px}
+      .stone{width:13px;height:13px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.7), inset 0 -2px 3px rgba(0,0,0,.35)}
+      .pit .count{
+        position:absolute;bottom:-2px;right:50%;transform:translate(50%,100%);
+        font-size:.72rem;color:var(--ivory-dim);font-weight:700;
+      }
+      .pit-wrap{position:relative;padding-bottom:16px}
+      .store-count{font-family:var(--serif);font-size:1.5rem;font-weight:700;color:var(--gold-hi)}
+      .store-label{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ivory-dim);text-align:center}
+      .man-labels{display:flex;justify-content:space-between;font-size:.8rem;color:var(--ivory-dim);margin:0 6px 8px}
+      .man-labels b{color:var(--ivory)}
+
+      /* ---------- Reversi ---------- */
+      .rev-wrap{display:flex;justify-content:center}
+      .rev-board{
+        display:grid;grid-template-columns:repeat(8,1fr);gap:4px;
+        background:linear-gradient(180deg,#2a1e08,#1a1206);
+        border:2px solid var(--gold-dim);border-radius:12px;padding:10px;
+        width:min(520px,100%);box-shadow:inset 0 0 0 4px #0c0903;
+      }
+      .cell{
+        aspect-ratio:1;border-radius:8px;background:linear-gradient(160deg,var(--felt2),var(--felt));
+        border:1px solid #10160f;display:grid;place-items:center;cursor:pointer;position:relative;padding:0;
+      }
+      .cell.legal::after{
+        content:"";width:26%;height:26%;border-radius:50%;
+        border:2px solid rgba(246,216,118,.85);background:rgba(246,216,118,.18);
+      }
+      .cell.legal:hover{background:linear-gradient(160deg,#33503a,#24382b)}
+      .disc{width:82%;height:82%;border-radius:50%;pointer-events:none;transition:transform .3s ease, background .3s ease}
+      .disc.p{background:radial-gradient(circle at 35% 30%,#4a4a55,#15151a 60%,#000);border:2px solid var(--gold);box-shadow:0 3px 7px rgba(0,0,0,.6)}
+      .disc.a{background:radial-gradient(circle at 35% 30%,#ffffff,#efe6cf 60%,#b3a888);border:2px solid #8f8875;box-shadow:0 3px 7px rgba(0,0,0,.6)}
+      .disc.flip{animation:flipdisc .35s ease}
+      @keyframes flipdisc{0%{transform:rotateY(0)}50%{transform:rotateY(90deg) scale(.92)}100%{transform:rotateY(0)}}
+      @media (prefers-reduced-motion: reduce){.disc.flip{animation:none}}
+
+      .banner{
+        display:none;text-align:center;font-family:var(--serif);font-size:1.25rem;font-weight:700;
+        color:#191204;background:linear-gradient(90deg,var(--gold-dim),var(--gold-hi),var(--gold-dim));
+        border-radius:10px;padding:12px;margin-bottom:12px;
+      }
+      .banner.show{display:block}
+
+      /* ---------- Opt-in ads ---------- */
+      .ad-over{display:none;justify-content:center;margin:0 0 12px}
+      .ad-over.show{display:flex}
+      .ad-overlay{
+        position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;
+        align-items:center;justify-content:center;z-index:80;padding:16px;
+      }
+      .ad-overlay.show{display:flex}
+      .ad-modal{
+        background:linear-gradient(180deg,var(--panel2),var(--panel));
+        border:1px solid var(--gold-dim);border-radius:var(--radius);
+        padding:18px;text-align:center;max-width:360px;width:100%;
+        box-shadow:0 18px 44px rgba(0,0,0,.65);
+      }
+      .ad-modal h3{font-family:var(--serif);color:var(--gold-hi);margin:0 0 4px;font-size:1.15rem}
+      .ad-modal p{color:var(--ivory-dim);font-size:.88rem;margin:0 0 12px;line-height:1.45}
+      .ad-box{
+        width:300px;height:250px;max-width:100%;margin:0 auto;
+        background:#0c0c10;border:1px dashed var(--gold-dim);border-radius:8px;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+        color:var(--ivory-dim);padding:12px;
+      }
+      .ad-box .ad-tag{font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-dim)}
+      .ad-box .ad-big{font-family:var(--serif);font-size:1.3rem;color:var(--gold-hi)}
+      .ad-box .ad-note{font-size:.8rem;line-height:1.4}
+      .ad-count{margin:12px 0 10px;font-size:.85rem;color:var(--ivory-dim);min-height:1.2em}
+      footer{margin-top:26px;text-align:center;color:#6d675a;font-size:.82rem;line-height:1.5}
+      .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;border-radius:2px}
+      @media (max-width:640px){
+        .point{height:150px}
+        .checker{width:min(26px,88%)}
+        .pit{min-height:58px}
+        .stone{width:10px;height:10px}
+        .man-board{grid-template-columns:46px 1fr 46px;border-radius:44px;padding:12px 8px}
+        .pit.store .store-label{display:none}
+        .pit.store .stones{max-width:30px}
+        .bg-half{grid-template-columns:repeat(6,1fr) 26px repeat(6,1fr)}
+        .bar-cell .checker{width:20px}
+        .die{width:40px;height:40px;font-size:1.15rem}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <h1>Backgammon Blitz <span class="amp">&amp;</span> Board Classics</h1>
+        <p>Three premium board games in one place — the fast race-and-hit of Backgammon Blitz, the stone-sowing strategy of Mancala, and the great flip battle of Reversi. You play against the computer in every game.</p>
+        <hr class="gold-rule" />
+      </header>
+
+      <nav class="switcher" aria-label="Choose a game">
+        <button type="button" data-game="backgammon" class="active">🎲 Backgammon Blitz</button>
+        <button type="button" data-game="mancala">🪨 Mancala Stones</button>
+        <button type="button" data-game="reversi">⚫ Reversi Flip</button>
+      </nav>
+
+      <!-- ================= BACKGAMMON ================= -->
+      <section class="game active" id="game-backgammon" aria-label="Backgammon Blitz">
+        <div class="card">
+          <h2>Backgammon Blitz</h2>
+          <p class="sub">You are the <b style="color:var(--gold-hi)">gold checkers</b>, racing counter-clockwise toward your home board (points 1–6, bottom right) and off the board. Hit a lone ivory checker to send it to the bar. First to bear off all 15 wins.</p>
+          <div class="banner" id="bg-banner"></div>
+          <div class="ad-over" id="bg-ad-over"><button class="btn" type="button" data-watch-ad>▶ Watch Ad</button></div>
+          <div class="status"><span class="dot" id="bg-dot"></span><span id="bg-status">Press <b>Roll Dice</b> to start your turn.</span></div>
+          <div class="scorebar">
+            <span class="chip">You (gold) borne off: <b id="bg-off-p">0</b> / 15</span>
+            <span class="chip ivory">Computer borne off: <b id="bg-off-a">0</b> / 15</span>
+            <span class="chip">Pip count — You: <b id="bg-pip-p">167</b> · Computer: <b id="bg-pip-a">167</b></span>
+          </div>
+
+          <div class="bg-board" id="bg-board"></div>
+
+          <div class="bg-meta">
+            <div class="tray"><b>Your home tray</b><span>Borne-off gold checkers land here.</span><div class="pips" id="bg-tray-p"></div></div>
+            <div class="dicebox">
+              <div class="dice" id="bg-dice"><div class="die">?</div><div class="die">?</div></div>
+              <div class="cube-wrap"><div class="cube" id="bg-cube">1</div><span>Doubling cube</span></div>
+            </div>
+            <div class="tray"><b>Computer tray</b><span>Borne-off ivory checkers land here.</span><div class="pips" id="bg-tray-a"></div></div>
+          </div>
+
+          <div class="controls">
+            <button class="btn" id="bg-roll" type="button">🎲 Roll Dice</button>
+            <button class="btn ghost" id="bg-double" type="button">Offer Double</button>
+            <button class="btn ghost" id="bg-new" type="button">New Game</button>
+            <button class="btn ghost" type="button" data-watch-ad>▶ Watch Ad</button>
+          </div>
+
+          <details class="howto">
+            <summary>How to play</summary>
+            <ul>
+              <li>Roll the dice, then tap one of your gold checkers and tap a highlighted point to move it. Each die moves one checker; doubles give you four moves.</li>
+              <li>A point with two or more ivory checkers is blocked. Land on a single ivory checker to hit it onto the bar — it must re-enter before anything else moves.</li>
+              <li>Re-enter from the bar into the computer's home board (points 19–24) using a die roll.</li>
+              <li>Once all 15 of your checkers are in your home board (points 1–6), you can bear them off. An exact roll works, or a higher roll from your highest occupied point.</li>
+              <li><b>Offer Double</b> before you roll to raise the stakes — the computer accepts when the race is close and resigns the game when it is far behind.</li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================= MANCALA ================= -->
+      <section class="game" id="game-mancala" aria-label="Mancala Stones">
+        <div class="card">
+          <h2>Mancala Stones</h2>
+          <p class="sub">Sow stones around the board and fill your store. You play the bottom row — tap one of your glowing pits to pick up its stones and drop one in each pit counter-clockwise.</p>
+          <div class="banner" id="man-banner"></div>
+          <div class="ad-over" id="man-ad-over"><button class="btn" type="button" data-watch-ad>▶ Watch Ad</button></div>
+          <div class="status"><span class="dot" id="man-dot"></span><span id="man-status">Your move — tap a pit on your side.</span></div>
+          <div class="scorebar">
+            <span class="chip">Your store: <b id="man-score-p">0</b></span>
+            <span class="chip ivory">Computer store: <b id="man-score-a">0</b></span>
+            <span class="chip">Stones in play: <b id="man-inplay">48</b></span>
+          </div>
+          <div class="man-labels"><span>← Computer's pits</span><b>Computer store</b></div>
+          <div class="man-board" id="man-board"></div>
+          <div class="man-labels" style="margin-top:20px"><b>Your store</b><span>Your pits — tap to sow →</span></div>
+          <div class="controls">
+            <button class="btn" id="man-new" type="button">New Game</button>
+            <button class="btn ghost" type="button" data-watch-ad>▶ Watch Ad</button>
+          </div>
+          <details class="howto">
+            <summary>How to play</summary>
+            <ul>
+              <li>Tap one of your six pits. Its stones are sown one by one counter-clockwise, including into your store — but skipping the computer's store.</li>
+              <li>If your last stone lands in your store, you take another turn.</li>
+              <li>If your last stone lands in an empty pit on your side, you capture that stone and all stones in the pit opposite, straight into your store.</li>
+              <li>The game ends when one side's six pits are all empty. The other side's remaining stones go to their store. Most stones in the store wins.</li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================= REVERSI ================= -->
+      <section class="game" id="game-reversi" aria-label="Reversi Flip">
+        <div class="card">
+          <h2>Reversi Flip</h2>
+          <p class="sub">Trap the computer's ivory discs between yours to flip them gold-rimmed black. You play the <b>black discs</b> — tap any square showing a gold ring to place.</p>
+          <div class="banner" id="rev-banner"></div>
+          <div class="ad-over" id="rev-ad-over"><button class="btn" type="button" data-watch-ad>▶ Watch Ad</button></div>
+          <div class="status"><span class="dot" id="rev-dot"></span><span id="rev-status">Your move — tap a ringed square.</span></div>
+          <div class="scorebar">
+            <span class="chip">You (black): <b id="rev-score-p">2</b></span>
+            <span class="chip ivory">Computer (ivory): <b id="rev-score-a">2</b></span>
+            <span class="chip">Empty squares: <b id="rev-empty">60</b></span>
+          </div>
+          <div class="rev-wrap"><div class="rev-board" id="rev-board"></div></div>
+          <div class="controls">
+            <button class="btn" id="rev-new" type="button">New Game</button>
+            <button class="btn ghost" type="button" data-watch-ad>▶ Watch Ad</button>
+          </div>
+          <details class="howto">
+            <summary>How to play</summary>
+            <ul>
+              <li>Place a disc so it brackets one or more ivory discs in a straight line — across, down, or diagonally. Everything bracketed flips to your color.</li>
+              <li>You must flip at least one disc every turn. If you have no legal move, your turn passes.</li>
+              <li>Corners can never be flipped once taken — fight for them.</li>
+              <li>The game ends when neither side can move. Most discs on the board wins.</li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <footer>Built for the 40 Play International hub · Gold-on-black premium edition · All three games play against the computer, right in your browser.</footer>
+    </div>
+
+    <!-- Opt-in ad overlay: opens only when a player presses a Watch Ad button. -->
+    <div class="ad-overlay" id="ad-overlay" role="dialog" aria-modal="true" aria-label="Advertisement">
+      <div class="ad-modal">
+        <h3>A word from our sponsor</h3>
+        <p>Thanks for choosing to watch — ads only ever play when you press the button.</p>
+        <div class="ad-box" id="ad-box" data-publisher="ca-pub-9234290287559146" data-ad-format="rectangle">
+          <span class="ad-tag">Advertisement</span>
+          <span class="ad-big">Ad Placeholder</span>
+          <span class="ad-note">Real ads will appear in this slot once the site is approved by Google.</span>
+        </div>
+        <p class="ad-count" id="ad-count"></p>
+        <button class="btn" id="ad-close" type="button" disabled>Please wait…</button>
+      </div>
+    </div>
+    <script>
+      "use strict";
+      /* ---------- shared ---------- */
+      var AC = null;
+      function audio(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==='suspended'){ AC.resume(); } return AC; }
+      function tone(freq, dur, type, vol, when){
+        var ac = audio(); if(!ac) return;
+        var t = ac.currentTime + (when||0);
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = type||'sine'; o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(vol||0.08, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + (dur||0.12));
+        o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + (dur||0.12) + 0.02);
+      }
+      function sfx(name){
+        if(name==='click'){ tone(660,0.06,'triangle',0.06); }
+        else if(name==='dice'){ for(var i=0;i<5;i++){ tone(180+Math.random()*260,0.05,'square',0.05,i*0.07); } }
+        else if(name==='move'){ tone(420,0.09,'triangle',0.07); tone(560,0.08,'triangle',0.05,0.05); }
+        else if(name==='hit'){ tone(160,0.16,'sawtooth',0.08); tone(90,0.2,'sawtooth',0.07,0.05); }
+        else if(name==='place'){ tone(300,0.08,'sine',0.09); tone(520,0.1,'sine',0.06,0.05); }
+        else if(name==='flip'){ tone(500,0.07,'triangle',0.06); tone(760,0.09,'triangle',0.05,0.06); }
+        else if(name==='capture'){ tone(523,0.1,'triangle',0.07); tone(659,0.1,'triangle',0.07,0.08); tone(784,0.14,'triangle',0.07,0.16); }
+        else if(name==='win'){ [523,659,784,1047,784,1047].forEach(function(f,i){ tone(f,0.22,'triangle',0.08,i*0.13); }); }
+        else if(name==='lose'){ [392,330,262,196].forEach(function(f,i){ tone(f,0.24,'triangle',0.07,i*0.15); }); }
+      }
+      function confetti(){
+        if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var colors=['#d4af37','#f6d876','#f3ead2','#fff3b0','#b8860b'];
+        for(var i=0;i<60;i++){
+          var d=document.createElement('div'); d.className='confetti';
+          d.style.left=(Math.random()*100)+'vw';
+          d.style.background=colors[i%colors.length];
+          d.style.transform='rotate('+(Math.random()*360)+'deg)';
+          document.body.appendChild(d);
+          (function(el){
+            var fall=900+Math.random()*1400, drift=(Math.random()*120-60);
+            el.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:'translate('+drift+'px,'+(window.innerHeight+40)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:.9}],{duration:fall,easing:'cubic-bezier(.2,.7,.4,1)'});
+            setTimeout(function(){ el.remove(); }, fall+60);
+          })(d);
+        }
+      }
+      /* Game switcher */
+      var switchBtns = document.querySelectorAll('nav.switcher button');
+      switchBtns.forEach(function(btn){
+        btn.addEventListener('click', function(){
+          sfx('click');
+          switchBtns.forEach(function(b){ b.classList.remove('active'); });
+          btn.classList.add('active');
+          document.querySelectorAll('section.game').forEach(function(s){ s.classList.remove('active'); });
+          document.getElementById('game-'+btn.getAttribute('data-game')).classList.add('active');
+        });
+      });
+
+      /* ---------- Opt-in ads ---------- */
+      /* Ad config: Tony's real AdSense publisher ID. Until Google approves the
+         site, the slot below is a fixed-size placeholder that earns nothing. */
+      var ADSENSE_PUBLISHER_ID = 'ca-pub-9234290287559146';
+      var adTimer = null;
+      function openAd(){
+        audio(); sfx('click');
+        var ov = document.getElementById('ad-overlay');
+        var closeBtn = document.getElementById('ad-close');
+        var count = document.getElementById('ad-count');
+        document.getElementById('ad-box').setAttribute('data-publisher', ADSENSE_PUBLISHER_ID);
+        ov.classList.add('show');
+        var left = 5;
+        closeBtn.disabled = true;
+        closeBtn.textContent = 'Please wait…';
+        count.textContent = 'This spot finishes in ' + left + 's';
+        if(adTimer) clearInterval(adTimer);
+        adTimer = setInterval(function(){
+          left--;
+          if(left <= 0){
+            clearInterval(adTimer); adTimer = null;
+            count.textContent = 'Thanks for watching!';
+            closeBtn.disabled = false;
+            closeBtn.textContent = 'Close & Keep Playing';
+          } else {
+            count.textContent = 'This spot finishes in ' + left + 's';
+          }
+        }, 1000);
+      }
+      function closeAd(){
+        document.getElementById('ad-overlay').classList.remove('show');
+        if(adTimer){ clearInterval(adTimer); adTimer = null; }
+        sfx('click');
+      }
+      document.querySelectorAll('[data-watch-ad]').forEach(function(b){
+        b.addEventListener('click', openAd);
+      });
+      document.getElementById('ad-close').addEventListener('click', closeAd);
+      document.getElementById('ad-overlay').addEventListener('click', function(e){
+        if(e.target === this && !document.getElementById('ad-close').disabled) closeAd();
+      });
+
+      /* ================= BACKGAMMON BLITZ ================= */
+      var BG = {};
+      function bgReset(){
+        BG.board = new Array(24).fill(0);
+        BG.board[23]=2; BG.board[12]=5; BG.board[7]=3; BG.board[5]=5;      /* gold (player) */
+        BG.board[0]=-2; BG.board[11]=-5; BG.board[16]=-3; BG.board[18]=-5; /* ivory (computer) */
+        BG.barP=0; BG.barA=0; BG.offP=0; BG.offA=0;
+        BG.dice=[]; BG.moves=[]; BG.turn='P'; BG.selected=null; BG.dests={};
+        BG.cube=1; BG.cubeOwner=null; BG.over=false; BG.rolled=false; BG.aiBusy=false;
+        document.getElementById('bg-banner').className='banner';
+        document.getElementById('bg-ad-over').classList.remove('show');
+        bgRender();
+        bgStatus('Press Roll Dice to start your turn.', false);
+        document.getElementById('bg-roll').disabled=false;
+        document.getElementById('bg-double').disabled=false;
+      }
+      function bgStatus(msg, aiTurn){
+        document.getElementById('bg-status').innerHTML = msg;
+        document.getElementById('bg-dot').className = 'dot' + (aiTurn ? ' ai' : '');
+      }
+      function bgPips(){
+        var p=BG.barP*25, a=BG.barA*25, i;
+        for(i=0;i<24;i++){
+          if(BG.board[i]>0) p += BG.board[i]*(i+1);
+          if(BG.board[i]<0) a += (-BG.board[i])*(24-i);
+        }
+        return {p:p,a:a};
+      }
+      function bgAllHome(side){
+        var i;
+        if(side==='P'){ if(BG.barP>0) return false; for(i=6;i<24;i++) if(BG.board[i]>0) return false; return true; }
+        if(BG.barA>0) return false; for(i=0;i<18;i++) if(BG.board[i]<0) return false; return true;
+      }
+      /* All legal single-die moves for side ('P' gold moves down, 'A' ivory moves up). Returns [{from,to,die,hit,off}] ; from=-1 means bar entry */
+      function bgLegalMoves(side, die){
+        var moves=[], i, dest, v;
+        var board = BG.board;
+        if(side==='P'){
+          if(BG.barP>0){
+            dest = 24 - die;
+            v = board[dest];
+            if(v > -2) moves.push({from:-1,to:dest,die:die,hit:v===-1,off:false});
+            return moves;
+          }
+          var canOff = bgAllHome('P');
+          for(i=0;i<24;i++){
+            if(board[i]<=0) continue;
+            dest = i - die;
+            if(dest >= 0){
+              v = board[dest];
+              if(v > -2) moves.push({from:i,to:dest,die:die,hit:v===-1,off:false});
+            } else if(canOff){
+              if(dest === -1) moves.push({from:i,to:-1,die:die,hit:false,off:true});
+              else {
+                var higher=false;
+                for(var j=i+1;j<=5;j++) if(board[j]>0){ higher=true; break; }
+                if(!higher) moves.push({from:i,to:-1,die:die,hit:false,off:true});
+              }
+            }
+          }
+        } else {
+          if(BG.barA>0){
+            dest = die - 1;
+            v = board[dest];
+            if(v < 2) moves.push({from:-1,to:dest,die:die,hit:v===1,off:false});
+            return moves;
+          }
+          var canOffA = bgAllHome('A');
+          for(i=0;i<24;i++){
+            if(board[i]>=0) continue;
+            dest = i + die;
+            if(dest <= 23){
+              v = board[dest];
+              if(v < 2) moves.push({from:i,to:dest,die:die,hit:v===1,off:false});
+            } else if(canOffA){
+              if(dest === 24) moves.push({from:i,to:24,die:die,hit:false,off:true});
+              else {
+                var lower=false;
+                for(var j=i-1;j>=18;j--) if(board[j]<0){ lower=true; break; }
+                if(!lower) moves.push({from:i,to:24,die:die,hit:false,off:true});
+              }
+            }
+          }
+        }
+        return moves;
+      }
+      function bgAnyMove(side, diceList){
+        var seen={}, k;
+        for(k=0;k<diceList.length;k++){
+          if(seen[diceList[k]]) continue; seen[diceList[k]]=1;
+          if(bgLegalMoves(side, diceList[k]).length) return true;
+        }
+        return false;
+      }
+      function bgApplyMove(side, m){
+        if(side==='P'){
+          if(m.from===-1) BG.barP--; else BG.board[m.from]--;
+          if(m.off) BG.offP++;
+          else {
+            if(m.hit){ BG.board[m.to]=1; BG.barA++; }
+            else BG.board[m.to]++;
+          }
+        } else {
+          if(m.from===-1) BG.barA--; else BG.board[m.from]++;
+          if(m.off) BG.offA++;
+          else {
+            if(m.hit){ BG.board[m.to]=-1; BG.barP++; }
+            else BG.board[m.to]--;
+          }
+        }
+        var idx = BG.moves.indexOf(m.die);
+        if(idx>=0) BG.moves.splice(idx,1);
+      }
+      function bgRender(){
+        var boardEl = document.getElementById('bg-board');
+        boardEl.innerHTML='';
+        var topHalf = document.createElement('div'); topHalf.className='bg-half top';
+        var botHalf = document.createElement('div'); botHalf.className='bg-half';
+        var i, idx;
+        function makeBar(isTop){
+          var bar=document.createElement('div'); bar.className='bar-cell';
+          var n = isTop ? BG.barA : BG.barP;
+          var cls = isTop ? 'a' : 'p';
+          var lbl=document.createElement('div'); lbl.className='bar-label'; lbl.textContent='BAR'; bar.appendChild(lbl);
+          for(var k=0;k<n;k++){ var c=document.createElement('div'); c.className='checker '+cls; bar.appendChild(c); }
+          if(!isTop && BG.barP>0 && BG.turn==='P' && BG.rolled && !BG.over){
+            bar.style.cursor='pointer';
+            if(BG.selected===-1) bar.style.outline='2px solid var(--gold)';
+            bar.addEventListener('click', function(){ bgSelect(-1); });
+          }
+          return bar;
+        }
+        function makePoint(idx, isTop){
+          var pt=document.createElement('div');
+          pt.className='point '+(isTop?'top':'bot')+(((idx%2)===0)?' alt':'');
+          var tri=document.createElement('div'); tri.className='tri'; pt.appendChild(tri);
+          var num=document.createElement('div'); num.className='num'; num.textContent=(idx+1); pt.appendChild(num);
+          var v=BG.board[idx];
+          if(v!==0){
+            var stack=document.createElement('div'); stack.className='stack';
+            var n=Math.abs(v), show=Math.min(n,5);
+            for(var k=0;k<show;k++){
+              var c=document.createElement('div'); c.className='checker '+(v>0?'p':'a');
+              if(k===show-1 && n>5) c.textContent=n;
+              stack.appendChild(c);
+            }
+            pt.appendChild(stack);
+          }
+          if(BG.selected===idx) pt.classList.add('sel');
+          if(BG.dests[idx]) pt.classList.add('dest');
+          pt.addEventListener('click', function(){ bgPointClick(idx); });
+          return pt;
+        }
+        for(i=0;i<6;i++){ idx=12+i; topHalf.appendChild(makePoint(idx,true)); }
+        topHalf.appendChild(makeBar(true));
+        for(i=0;i<6;i++){ idx=18+i; topHalf.appendChild(makePoint(idx,true)); }
+        for(i=0;i<6;i++){ idx=11-i; botHalf.appendChild(makePoint(idx,false)); }
+        botHalf.appendChild(makeBar(false));
+        for(i=0;i<6;i++){ idx=5-i; botHalf.appendChild(makePoint(idx,false)); }
+        boardEl.appendChild(topHalf); boardEl.appendChild(botHalf);
+        /* dice */
+        var diceEl=document.getElementById('bg-dice'); diceEl.innerHTML='';
+        var faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
+        if(BG.dice.length===0){ diceEl.innerHTML='<div class="die">?</div><div class="die">?</div>'; }
+        else {
+          BG.dice.forEach(function(d,i){
+            var el=document.createElement('div'); el.className='die';
+            el.textContent=faces[d-1];
+            var remaining = BG.moves.filter(function(x){return x===d;}).length;
+            var total = BG.dice.filter(function(x){return x===d;}).length;
+            if(BG.rolled && remaining < total && !(BG.dice.length===4)) el.classList.add('used');
+            if(BG.dice.length===4 && i>=BG.moves.length) el.classList.add('used');
+            diceEl.appendChild(el);
+          });
+        }
+        document.getElementById('bg-cube').textContent = BG.cube;
+        document.getElementById('bg-off-p').textContent = BG.offP;
+        document.getElementById('bg-off-a').textContent = BG.offA;
+        var pips=bgPips();
+        document.getElementById('bg-pip-p').textContent = pips.p;
+        document.getElementById('bg-pip-a').textContent = pips.a;
+        var tp=document.getElementById('bg-tray-p'); tp.innerHTML='';
+        for(i=0;i<BG.offP;i++){ var s=document.createElement('span'); s.className='pip p'; tp.appendChild(s); }
+        var ta=document.getElementById('bg-tray-a'); ta.innerHTML='';
+        for(i=0;i<BG.offA;i++){ var s2=document.createElement('span'); s2.className='pip a'; ta.appendChild(s2); }
+      }
+      function bgSelect(from){
+        if(BG.turn!=='P' || !BG.rolled || BG.over) return;
+        var diceVals=[], seen={};
+        BG.moves.forEach(function(d){ if(!seen[d]){ seen[d]=1; diceVals.push(d); } });
+        var all=[];
+        diceVals.forEach(function(d){ bgLegalMoves('P', d).forEach(function(m){ if(m.from===from) all.push(m); }); });
+        if(!all.length){ sfx('click'); return; }
+        BG.selected = from; BG.dests={};
+        all.forEach(function(m){ BG.dests[m.off ? 'off' : m.to] = m; });
+        sfx('click'); bgRender();
+        bgStatus('Moving from '+(from===-1?'the bar':'point '+(from+1))+'. Tap a highlighted point'+(BG.dests['off']?' — or tap the checker again to bear it off':'')+'.', false);
+      }
+      function bgPointClick(idx){
+        if(BG.turn!=='P' || !BG.rolled || BG.over) return;
+        if(BG.selected===idx && BG.dests['off']){
+          var om = BG.dests['off'];
+          bgApplyMove('P', om);
+          sfx('capture');
+          BG.selected=null; BG.dests={};
+          bgAfterPlayerMove();
+          return;
+        }
+        if(BG.selected!==null && BG.dests[idx]){
+          var m = BG.dests[idx];
+          bgApplyMove('P', m);
+          sfx(m.hit ? 'hit' : 'move');
+          BG.selected=null; BG.dests={};
+          bgAfterPlayerMove();
+          return;
+        }
+        if(BG.board[idx]>0 && !(BG.barP>0)) bgSelect(idx);
+      }
+      function bgAfterPlayerMove(){
+        bgRender();
+        if(BG.offP>=15){ bgEndGame('P'); return; }
+        if(BG.moves.length===0 || !bgAnyMove('P', BG.moves)){
+          if(BG.moves.length>0) bgStatus('No legal moves left with those dice. Passing to the computer…', false);
+          else bgStatus('Turn complete. Computer is thinking…', true);
+          BG.rolled=false;
+          setTimeout(bgAiTurn, 900);
+        } else {
+          bgStatus('Your move — dice left: '+BG.moves.join(', ')+'. Tap a gold checker.', false);
+        }
+      }
+      document.getElementById('bg-roll').addEventListener('click', function(){
+        if(BG.turn!=='P' || BG.rolled || BG.over) return;
+        audio(); sfx('dice');
+        var d1=1+Math.floor(Math.random()*6), d2=1+Math.floor(Math.random()*6);
+        BG.dice=[d1,d2];
+        BG.moves = (d1===d2) ? [d1,d1,d1,d1] : [d1,d2];
+        BG.rolled=true; BG.selected=null; BG.dests={};
+        var diceEls=document.querySelectorAll('#bg-dice .die');
+        diceEls.forEach(function(el){ el.classList.add('shake'); });
+        document.getElementById('bg-roll').disabled=true;
+        document.getElementById('bg-double').disabled=true;
+        bgRender();
+        if(!bgAnyMove('P', BG.moves)){
+          bgStatus('You rolled '+d1+' and '+d2+' — no legal moves. Tough break; passing…', false);
+          BG.rolled=false;
+          setTimeout(bgAiTurn, 1200);
+        } else {
+          bgStatus('You rolled '+d1+' and '+d2+(d1===d2?' — doubles! Four moves.':'')+' Tap a gold checker'+(BG.barP>0?' — you must re-enter from the bar first.':'.'), false);
+        }
+      });
+      document.getElementById('bg-double').addEventListener('click', function(){
+        if(BG.turn!=='P' || BG.rolled || BG.over || BG.cubeOwner==='P') return;
+        sfx('click');
+        var pips=bgPips();
+        var behind = pips.a - pips.p; /* positive = computer behind on pips */
+        if(behind > 28){
+          bgEndGame('P', 'The computer resigns your double — too far behind in the race. You win the game at '+BG.cube+' point'+(BG.cube>1?'s':'')+'!');
+        } else {
+          BG.cube = Math.min(64, BG.cube*2); BG.cubeOwner='A';
+          bgRender();
+          bgStatus('The computer accepts the double — the cube is now '+BG.cube+' and belongs to the computer. Roll when ready.', false);
+        }
+      });
+      document.getElementById('bg-new').addEventListener('click', function(){ sfx('click'); bgReset(); });
+      function bgScoreMove(m){
+        var s = Math.random()*1.5;
+        if(m.off) s += 14;
+        if(m.hit) s += 11 + (m.to);
+        if(m.from===-1) s += 7;
+        /* making a point: landing on your own single checker */
+        if(!m.off && BG.board[m.to]===-1) s += 5;
+        if(m.from>=0){
+          if(BG.board[m.from]===-2) s -= 3;  /* moving one of a pair leaves a blot behind */
+          s += (m.to - m.from) * 0.4;        /* advance */
+          if(m.from<6) s += 2;               /* escape the player's home board */
+        }
+        if(!m.off && BG.board[m.to]===0) s -= 1;   /* lands as a blot */
+        return s;
+      }
+      function bgAiTurn(){
+        if(BG.over) return;
+        BG.turn='A'; BG.aiBusy=true;
+        var d1=1+Math.floor(Math.random()*6), d2=1+Math.floor(Math.random()*6);
+        BG.dice=[d1,d2];
+        BG.moves = (d1===d2) ? [d1,d1,d1,d1] : [d1,d2];
+        BG.rolled=true;
+        sfx('dice');
+        bgRender();
+        bgStatus('Computer rolled '+d1+' and '+d2+(d1===d2?' — doubles!':'')+'. Watch it move…', true);
+        if(!bgAnyMove('A', BG.moves)){
+          setTimeout(function(){
+            bgStatus('Computer has no legal moves. Your turn — roll the dice!', false);
+            bgStartPlayerTurn();
+          }, 1100);
+          return;
+        }
+        setTimeout(bgAiStep, 800);
+      }
+      function bgAiStep(){
+        if(BG.over) return;
+        if(BG.moves.length===0 || !bgAnyMove('A', BG.moves)){
+          if(BG.offA>=15){ bgEndGame('A'); return; }
+          bgStartPlayerTurn();
+          bgStatus('Your turn — roll the dice!', false);
+          return;
+        }
+        /* choose best move across all remaining dice values */
+        var seen={}, best=null, bestScore=-1e9;
+        BG.moves.forEach(function(d){
+          if(seen[d]) return; seen[d]=1;
+          bgLegalMoves('A', d).forEach(function(m){
+            var sc=bgScoreMove(m);
+            if(sc>bestScore){ bestScore=sc; best=m; }
+          });
+        });
+        if(!best){ bgStartPlayerTurn(); bgStatus('Your turn — roll the dice!', false); return; }
+        bgApplyMove('A', best);
+        sfx(best.hit ? 'hit' : 'move');
+        bgRender();
+        if(BG.offA>=15){ bgEndGame('A'); return; }
+        if(best.hit) bgStatus('Computer hit your checker — it is on the bar! Computer keeps moving…', true);
+        setTimeout(bgAiStep, 650);
+      }
+      function bgStartPlayerTurn(){
+        BG.turn='P'; BG.rolled=false; BG.moves=[]; BG.dice=[]; BG.selected=null; BG.dests={}; BG.aiBusy=false;
+        document.getElementById('bg-roll').disabled=false;
+        document.getElementById('bg-double').disabled = (BG.cubeOwner==='P');
+        bgRender();
+      }
+      function bgEndGame(winner, note){
+        BG.over=true;
+        document.getElementById('bg-roll').disabled=true;
+        document.getElementById('bg-double').disabled=true;
+        var banner=document.getElementById('bg-banner');
+        banner.className='banner show';
+        document.getElementById('bg-ad-over').classList.add('show');
+        if(winner==='P'){
+          banner.textContent='🏆 You win Backgammon Blitz!';
+          bgStatus(note || 'You bore off all 15 checkers first. Champion play!', false);
+          sfx('win'); confetti();
+        } else {
+          banner.textContent='Computer wins this one';
+          bgStatus(note || 'The computer bore off all 15 checkers first. Hit New Game for your rematch.', true);
+          sfx('lose');
+        }
+        bgRender();
+      }
+      bgReset();
+    </script>
+    <script>
+      "use strict";
+      /* ================= MANCALA STONES ================= */
+      /* pits: 0-5 player, 6 player store, 7-12 computer, 13 computer store */
+      var MAN = {};
+      var STONE_COLORS = ['#d4af37','#c0392b','#2471a3','#229954','#8e44ad','#e67e22','#f3ead2','#16a085','#b03a5b','#5d6d7e','#a04000','#1f618d'];
+      function manReset(){
+        MAN.pits = [4,4,4,4,4,4,0, 4,4,4,4,4,4,0];
+        MAN.turn='P'; MAN.over=false; MAN.lastPit=-1; MAN.busy=false;
+        document.getElementById('man-banner').className='banner';
+        document.getElementById('man-ad-over').classList.remove('show');
+        manRender();
+        manStatus('Your move — tap a pit on your side.', false);
+      }
+      function manStatus(msg, aiTurn){
+        document.getElementById('man-status').innerHTML=msg;
+        document.getElementById('man-dot').className='dot'+(aiTurn?' ai':'');
+      }
+      function manStonesHTML(n, seed){
+        var h='';
+        for(var i=0;i<n;i++){
+          var c = STONE_COLORS[(seed*3+i*5)%STONE_COLORS.length];
+          h += '<span class="stone" style="background:radial-gradient(circle at 35% 30%, #ffffff88, '+c+' 45%, '+c+')"></span>';
+        }
+        return h;
+      }
+      function manRender(){
+        var board=document.getElementById('man-board');
+        board.innerHTML='';
+        function storeEl(idx, label){
+          var d=document.createElement('div'); d.className='pit store';
+          d.innerHTML='<span class="store-label">'+label+'</span><span class="stones">'+manStonesHTML(Math.min(MAN.pits[idx],18), idx)+'</span><span class="store-count">'+MAN.pits[idx]+'</span>';
+          return d;
+        }
+        function pitEl(idx){
+          var wrap=document.createElement('div'); wrap.className='pit-wrap';
+          var d=document.createElement('div');
+          d.className='pit'+(idx===MAN.lastPit?' last':'');
+          if(MAN.turn==='P' && idx>=0 && idx<=5 && MAN.pits[idx]>0 && !MAN.over) d.classList.add('mine','hint');
+          d.innerHTML='<span class="stones">'+manStonesHTML(MAN.pits[idx], idx)+'</span>';
+          d.addEventListener('click', function(){ manPlayerMove(idx); });
+          var c=document.createElement('div'); c.className='count'; c.textContent=MAN.pits[idx];
+          wrap.appendChild(d); wrap.appendChild(c);
+          return wrap;
+        }
+        board.appendChild(storeEl(13,'Computer store'));
+        var rows=document.createElement('div'); rows.className='man-rows';
+        var topRow=document.createElement('div'); topRow.className='man-row';
+        [12,11,10,9,8,7].forEach(function(i){ topRow.appendChild(pitEl(i)); });
+        var botRow=document.createElement('div'); botRow.className='man-row';
+        [0,1,2,3,4,5].forEach(function(i){ botRow.appendChild(pitEl(i)); });
+        rows.appendChild(topRow); rows.appendChild(botRow);
+        board.appendChild(rows);
+        board.appendChild(storeEl(6,'Your store'));
+        document.getElementById('man-score-p').textContent=MAN.pits[6];
+        document.getElementById('man-score-a').textContent=MAN.pits[13];
+        var inplay=0; for(var i=0;i<14;i++){ if(i!==6&&i!==13) inplay+=MAN.pits[i]; }
+        document.getElementById('man-inplay').textContent=inplay;
+      }
+      /* Sow from pit idx for side; returns {last, captured} and mutates MAN.pits */
+      function manSow(idx, side){
+        var pits=MAN.pits;
+        var stones=pits[idx]; pits[idx]=0;
+        var pos=idx, myStore = side==='P'?6:13, oppStore = side==='P'?13:6;
+        while(stones>0){
+          pos=(pos+1)%14;
+          if(pos===oppStore) continue;
+          pits[pos]++; stones--;
+        }
+        var captured=0;
+        var inOwn = side==='P' ? (pos>=0&&pos<=5) : (pos>=7&&pos<=12);
+        if(inOwn && pits[pos]===1){
+          var opp = 12-pos;
+          if(pits[opp]>0){
+            captured = pits[opp]+1;
+            pits[myStore]+=captured;
+            pits[opp]=0; pits[pos]=0;
+          }
+        }
+        return {last:pos, captured:captured, extra:(pos===myStore)};
+      }
+      function manSideEmpty(side){
+        var range = side==='P' ? [0,5] : [7,12], s=0;
+        for(var i=range[0];i<=range[1];i++) s+=MAN.pits[i];
+        return s===0;
+      }
+      function manFinishIfDone(){
+        if(!manSideEmpty('P') && !manSideEmpty('A')) return false;
+        var i, sP=0, sA=0;
+        for(i=0;i<=5;i++){ sP+=MAN.pits[i]; MAN.pits[i]=0; }
+        for(i=7;i<=12;i++){ sA+=MAN.pits[i]; MAN.pits[i]=0; }
+        MAN.pits[6]+=sP; MAN.pits[13]+=sA;
+        MAN.over=true; manRender();
+        var banner=document.getElementById('man-banner'); banner.className='banner show';
+        document.getElementById('man-ad-over').classList.add('show');
+        if(MAN.pits[6]>MAN.pits[13]){ banner.textContent='🏆 You win Mancala, '+MAN.pits[6]+' to '+MAN.pits[13]+'!'; manStatus('Game over — your store takes it. Hit New Game to play again.', false); sfx('win'); confetti(); }
+        else if(MAN.pits[13]>MAN.pits[6]){ banner.textContent='Computer wins Mancala, '+MAN.pits[13]+' to '+MAN.pits[6]; manStatus('Game over — the computer\'s store takes it. Hit New Game for a rematch.', true); sfx('lose'); }
+        else { banner.textContent='A tie — 24 to 24!'; manStatus('Game over — a perfect tie. Hit New Game to break it.', false); sfx('capture'); }
+        return true;
+      }
+      function manPlayerMove(idx){
+        if(MAN.turn!=='P' || MAN.over || MAN.busy) return;
+        if(idx<0||idx>5||MAN.pits[idx]===0) return;
+        audio();
+        var res=manSow(idx,'P');
+        MAN.lastPit=res.last;
+        if(res.captured) sfx('capture'); else sfx('move');
+        manRender();
+        if(manFinishIfDone()) return;
+        if(res.extra){ manStatus('Last stone in your store — go again!', false); return; }
+        if(res.captured) manStatus('Capture! You swept '+res.captured+' stones into your store. Computer is thinking…', true);
+        else manStatus('Computer is thinking…', true);
+        MAN.turn='A'; manRender();
+        MAN.busy=true;
+        setTimeout(manAiMove, 750);
+      }
+      function manSimulate(pits, idx, side){
+        var save=MAN.pits; MAN.pits=pits.slice();
+        var res=manSow(idx, side);
+        var out={pits:MAN.pits, res:res};
+        MAN.pits=save;
+        return out;
+      }
+      function manAiMove(){
+        if(MAN.over) { MAN.busy=false; return; }
+        var best=-1, bestScore=-1e9;
+        for(var i=7;i<=12;i++){
+          if(MAN.pits[i]===0) continue;
+          var sim=manSimulate(MAN.pits, i, 'A');
+          var score = (sim.pits[13]-MAN.pits[13])*3 + sim.res.captured*2 + (sim.res.extra?6:0);
+          /* value setting up future captures: stones positioned to land in empty own pit */
+          score += Math.random()*1.2;
+          if(score>bestScore){ bestScore=score; best=i; }
+        }
+        if(best<0){ MAN.busy=false; manFinishIfDone(); return; }
+        var res=manSow(best,'A');
+        MAN.lastPit=res.last;
+        if(res.captured) sfx('capture'); else sfx('move');
+        manRender();
+        if(manFinishIfDone()){ MAN.busy=false; return; }
+        if(res.extra){
+          manStatus('Computer landed in its store — it goes again…', true);
+          setTimeout(manAiMove, 750);
+          return;
+        }
+        MAN.turn='P'; MAN.busy=false; manRender();
+        manStatus(res.captured ? ('Computer captured '+res.captured+' stones! Your move — tap a pit.') : 'Your move — tap a pit on your side.', false);
+      }
+      document.getElementById('man-new').addEventListener('click', function(){ sfx('click'); manReset(); });
+      manReset();
+
+      /* ================= REVERSI FLIP ================= */
+      /* 0 empty, 1 player (black), 2 computer (ivory) */
+      var REV = {};
+      var REV_W = [120,-20,20,5,5,20,-20,120, -20,-40,-5,-5,-5,-5,-40,-20, 20,-5,15,3,3,15,-5,20, 5,-5,3,3,3,3,-5,5, 5,-5,3,3,3,3,-5,5, 20,-5,15,3,3,15,-5,20, -20,-40,-5,-5,-5,-5,-40,-20, 120,-20,20,5,5,20,-20,120];
+      function revReset(){
+        REV.b=new Array(64).fill(0);
+        REV.b[27]=2; REV.b[28]=1; REV.b[35]=1; REV.b[36]=2;
+        REV.turn=1; REV.over=false; REV.lastMove=-1;
+        document.getElementById('rev-banner').className='banner';
+        document.getElementById('rev-ad-over').classList.remove('show');
+        revRender();
+        revStatus('Your move — tap a ringed square.', false);
+      }
+      function revStatus(msg, aiTurn){
+        document.getElementById('rev-status').innerHTML=msg;
+        document.getElementById('rev-dot').className='dot'+(aiTurn?' ai':'');
+      }
+      var DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+      function revFlips(b, idx, side){
+        if(b[idx]!==0) return [];
+        var r=Math.floor(idx/8), c=idx%8, opp = side===1?2:1, all=[];
+        DIRS.forEach(function(d){
+          var line=[], rr=r+d[0], cc=c+d[1];
+          while(rr>=0&&rr<8&&cc>=0&&cc<8&&b[rr*8+cc]===opp){ line.push(rr*8+cc); rr+=d[0]; cc+=d[1]; }
+          if(line.length && rr>=0&&rr<8&&cc>=0&&cc<8&&b[rr*8+cc]===side) all=all.concat(line);
+        });
+        return all;
+      }
+      function revMoves(b, side){
+        var out=[];
+        for(var i=0;i<64;i++){ if(b[i]===0){ var f=revFlips(b,i,side); if(f.length) out.push({idx:i, flips:f}); } }
+        return out;
+      }
+      function revCounts(){
+        var p=0,a=0,e=0;
+        REV.b.forEach(function(v){ if(v===1)p++; else if(v===2)a++; else e++; });
+        return {p:p,a:a,e:e};
+      }
+      function revRender(){
+        var board=document.getElementById('rev-board'); board.innerHTML='';
+        var legal = (REV.turn===1 && !REV.over) ? revMoves(REV.b,1) : [];
+        var legalSet={}; legal.forEach(function(m){ legalSet[m.idx]=1; });
+        for(var i=0;i<64;i++){
+          (function(idx){
+            var cell=document.createElement('button'); cell.type='button';
+            cell.className='cell'+(legalSet[idx]?' legal':'');
+            cell.setAttribute('aria-label','Square '+(idx+1));
+            if(REV.b[idx]!==0){
+              var d=document.createElement('div');
+              d.className='disc '+(REV.b[idx]===1?'p':'a')+(idx===REV.lastMove?' flip':'');
+              cell.appendChild(d);
+            }
+            cell.addEventListener('click', function(){ revPlayerMove(idx); });
+            board.appendChild(cell);
+          })(i);
+        }
+        var c=revCounts();
+        document.getElementById('rev-score-p').textContent=c.p;
+        document.getElementById('rev-score-a').textContent=c.a;
+        document.getElementById('rev-empty').textContent=c.e;
+      }
+      function revPlayerMove(idx){
+        if(REV.turn!==1 || REV.over) return;
+        var flips=revFlips(REV.b, idx, 1);
+        if(!flips.length) return;
+        audio(); sfx('place'); setTimeout(function(){ sfx('flip'); }, 120);
+        REV.b[idx]=1; flips.forEach(function(f){ REV.b[f]=1; });
+        REV.lastMove=idx; REV.turn=2;
+        revRender();
+        revStatus('You flipped '+flips.length+' disc'+(flips.length>1?'s':'')+'. Computer is thinking…', true);
+        setTimeout(revAiTurn, 700);
+      }
+      function revAiTurn(){
+        if(REV.over) return;
+        var moves=revMoves(REV.b,2);
+        if(!moves.length){
+          if(!revMoves(REV.b,1).length){ revEnd(); return; }
+          REV.turn=1; revRender();
+          revStatus('Computer has no move and passes. Your turn again!', false);
+          return;
+        }
+        var best=null, bestScore=-1e9;
+        moves.forEach(function(m){
+          var s = REV_W[m.idx] + m.flips.length*4 + Math.random()*2;
+          /* avoid giving away corners adjacency already in weights; bonus for corner-adjacent flips late */
+          best = (s>bestScore) ? (bestScore=s, m) : best;
+        });
+        REV.b[best.idx]=2; best.flips.forEach(function(f){ REV.b[f]=2; });
+        REV.lastMove=best.idx; REV.turn=1;
+        sfx('place'); setTimeout(function(){ sfx('flip'); }, 120);
+        revRender();
+        var myMoves=revMoves(REV.b,1);
+        if(!myMoves.length){
+          if(!revMoves(REV.b,2).length){ revEnd(); return; }
+          revStatus('Computer flipped '+best.flips.length+'. You have no legal move — you pass.', true);
+          setTimeout(revAiTurn, 900);
+          return;
+        }
+        var c=revCounts();
+        revStatus('Computer flipped '+best.flips.length+' disc'+(best.flips.length>1?'s':'')+'. Score: you '+c.p+' — computer '+c.a+'. Your move.', false);
+      }
+      function revEnd(){
+        REV.over=true; revRender();
+        var c=revCounts();
+        var banner=document.getElementById('rev-banner'); banner.className='banner show';
+        document.getElementById('rev-ad-over').classList.add('show');
+        if(c.p>c.a){ banner.textContent='🏆 You win Reversi Flip, '+c.p+' to '+c.a+'!'; revStatus('Board full or no moves left — you take it. Hit New Game to play again.', false); sfx('win'); confetti(); }
+        else if(c.a>c.p){ banner.textContent='Computer wins Reversi Flip, '+c.a+' to '+c.p; revStatus('Board full or no moves left — the computer takes it. Hit New Game for a rematch.', true); sfx('lose'); }
+        else { banner.textContent='Reversi Flip ends in a tie, '+c.p+' to '+c.a+'!'; revStatus('A dead-even board. Hit New Game to break the tie.', false); sfx('capture'); }
+      }
+      document.getElementById('rev-new').addEventListener('click', function(){ sfx('click'); revReset(); });
+      revReset();
+    </script>
+  </body>
+</html>

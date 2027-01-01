@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the artifact's routes and 404s. -->
+    <link rel="icon" href="data:," />
+    <title>Snakes &amp; Ladders Gold</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Marcellus&display=swap" rel="stylesheet" />
+    <style>
+      /* Phone tap targets: at least 32px tall. */
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      /* The phone host's bottom bar covers the end of the page; it reports its
+         height as --bottom-padding, and on iPhone as the bottom safe-area inset. */
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #070605;
+        --bg2: #0d0b08;
+        --panel: #14110b;
+        --panel2: #1b1710;
+        --gold: #d4af37;
+        --gold-bright: #f6dc7d;
+        --gold-pale: #ffeeb0;
+        --gold-deep: #8a6d1f;
+        --ink: #f4ecd7;
+        --muted: #b3a687;
+        --ruby: #e5484d;
+        --ruby-deep: #8f1d22;
+        --line: rgba(212, 175, 55, 0.28);
+        --cell-a: #1a1610;
+        --cell-b: #100d09;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background:
+          radial-gradient(120% 60% at 50% -10%, rgba(212,175,55,0.14), transparent 60%),
+          radial-gradient(90% 50% at 50% 115%, rgba(212,175,55,0.08), transparent 60%),
+          linear-gradient(180deg, var(--bg2), var(--bg) 40%, #050403);
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+        min-height: 100vh;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .wrap {
+        max-width: 620px;
+        margin: 0 auto;
+        padding: 14px 14px 28px;
+      }
+
+      /* ---------- Header ---------- */
+      header.top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .title-block h1 {
+        font-family: "Cinzel", Georgia, serif;
+        font-weight: 900;
+        font-size: clamp(1.35rem, 5.6vw, 2rem);
+        line-height: 1.08;
+        margin: 0;
+        letter-spacing: 0.02em;
+        background: linear-gradient(175deg, var(--gold-pale) 0%, var(--gold-bright) 30%, var(--gold) 55%, var(--gold-deep) 78%, var(--gold-bright) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow: 0 1px 0 rgba(0,0,0,0.4);
+      }
+      .title-block p {
+        margin: 3px 0 0;
+        font-family: "Marcellus", Georgia, serif;
+        color: var(--muted);
+        font-size: 0.82rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .top-actions { display: flex; gap: 8px; flex-shrink: 0; }
+      .chip-btn {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        color: var(--gold-bright);
+        font-family: "Marcellus", Georgia, serif;
+        font-size: 0.78rem;
+        letter-spacing: 0.06em;
+        border-radius: 999px;
+        padding: 8px 13px;
+        min-height: 40px;
+        cursor: pointer;
+      }
+      .chip-btn:active { transform: scale(0.96); }
+
+      /* ---------- Player cards / HUD ---------- */
+      .hud {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 8px;
+        align-items: stretch;
+        margin-bottom: 10px;
+      }
+      .pcard {
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid rgba(212,175,55,0.18);
+        border-radius: 14px;
+        padding: 9px 11px 10px;
+        transition: border-color 0.3s, box-shadow 0.3s;
+        min-width: 0;
+      }
+      .pcard.active {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 1px rgba(212,175,55,0.45), 0 0 22px rgba(212,175,55,0.22);
+      }
+      .pcard .who {
+        display: flex; align-items: center; gap: 7px;
+        font-family: "Cinzel", Georgia, serif;
+        font-weight: 700; font-size: 0.86rem; letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+      .pcard .sq {
+        margin-top: 2px;
+        font-size: 0.78rem; color: var(--muted);
+      }
+      .pcard .sq b { color: var(--ink); font-size: 0.95rem; }
+      .pbar {
+        margin-top: 7px; height: 6px; border-radius: 99px;
+        background: rgba(255,255,255,0.08);
+        overflow: hidden;
+      }
+      .pbar i {
+        display: block; height: 100%; width: 0%;
+        border-radius: 99px;
+        transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .pcard.you .pbar i { background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright)); }
+      .pcard.cpu .pbar i { background: linear-gradient(90deg, var(--ruby-deep), var(--ruby)); }
+      .mini-pawn {
+        width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 11px; line-height: 1;
+        box-shadow: inset 0 -3px 5px rgba(0,0,0,0.35), 0 2px 5px rgba(0,0,0,0.5);
+      }
+      .mini-pawn.gold { background: radial-gradient(circle at 32% 28%, #fff3c4, var(--gold-bright) 38%, var(--gold) 68%, var(--gold-deep)); color: #4a3603; }
+      .mini-pawn.ruby { background: radial-gradient(circle at 32% 28%, #ffc9c9, var(--ruby) 42%, var(--ruby-deep) 78%); color: #fff; }
+      .turn-badge {
+        align-self: center;
+        text-align: center;
+        font-family: "Marcellus", Georgia, serif;
+        font-size: 0.72rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        padding: 0 2px;
+      }
+      .turn-badge b {
+        display: block;
+        font-family: "Cinzel", Georgia, serif;
+        font-size: 0.92rem;
+        color: var(--gold-bright);
+        letter-spacing: 0.03em;
+        text-transform: none;
+        margin-top: 2px;
+      }
+
+      /* ---------- Board ---------- */
+      .board-frame {
+        position: relative;
+        border-radius: 18px;
+        padding: 10px;
+        background: linear-gradient(160deg, #2a2113, #171208 55%, #241b0e);
+        border: 1px solid rgba(212,175,55,0.5);
+        box-shadow:
+          0 18px 40px rgba(0,0,0,0.65),
+          inset 0 1px 0 rgba(246,220,125,0.35),
+          inset 0 0 0 1px rgba(0,0,0,0.6);
+      }
+      .board-frame::before {
+        content: "";
+        position: absolute; inset: 5px;
+        border-radius: 13px;
+        border: 1px solid rgba(212,175,55,0.35);
+        pointer-events: none;
+      }
+      .board {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #0b0906;
+      }
+      .cells {
+        position: absolute; inset: 0;
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        grid-template-rows: repeat(10, 1fr);
+      }
+      .cell {
+        position: relative;
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.10);
+      }
+      .cell.a { background: var(--cell-a); }
+      .cell.b { background: var(--cell-b); }
+      .cell .num {
+        position: absolute; top: 2px; left: 4px;
+        font-size: clamp(7px, 1.9vw, 11px);
+        font-weight: 600;
+        color: rgba(246,220,125,0.55);
+        letter-spacing: 0.02em;
+      }
+      .cell.finish {
+        background: radial-gradient(circle at 50% 42%, #ffe98a, var(--gold) 55%, var(--gold-deep));
+      }
+      .cell.finish .num { color: #3d2c02; font-weight: 800; }
+      .cell.finish .crown {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        font-size: clamp(13px, 4.4vw, 24px);
+        color: #4a3603;
+      }
+      .cell.dest { animation: destPulse 0.9s ease-out 2; }
+      @keyframes destPulse {
+        0% { box-shadow: inset 0 0 0 2px var(--gold-bright), inset 0 0 18px rgba(246,220,125,0.85); }
+        100% { box-shadow: inset 0 0 0 1px rgba(212,175,55,0.10); }
+      }
+      svg.board-svg {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%;
+        pointer-events: none;
+      }
+      .tokens { position: absolute; inset: 0; pointer-events: none; }
+      .pawn {
+        position: absolute;
+        width: 8.4%;
+        aspect-ratio: 1 / 1;
+        transform: translate(-50%, -62%);
+        transition: left 0.19s ease-in-out, top 0.19s ease-in-out;
+        z-index: 5;
+        filter: drop-shadow(0 5px 5px rgba(0,0,0,0.55));
+      }
+      .pawn .body {
+        position: absolute; inset: 0;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: clamp(10px, 3.4vw, 19px);
+        box-shadow:
+          inset 0 -5px 8px rgba(0,0,0,0.38),
+          inset 0 3px 5px rgba(255,255,255,0.45),
+          0 0 0 2px rgba(0,0,0,0.35);
+      }
+      .pawn.gold .body {
+        background: radial-gradient(circle at 32% 26%, #fff6cf, var(--gold-bright) 36%, var(--gold) 66%, var(--gold-deep));
+        color: #4a3603;
+      }
+      .pawn.ruby .body {
+        background: radial-gradient(circle at 32% 26%, #ffd7d7, var(--ruby) 40%, var(--ruby-deep) 80%);
+        color: #fff;
+      }
+      .pawn .knob {
+        position: absolute; left: 50%; top: -16%;
+        width: 34%; aspect-ratio: 1/1;
+        transform: translateX(-50%);
+        border-radius: 50%;
+        box-shadow: inset 0 -2px 3px rgba(0,0,0,0.35), inset 0 2px 3px rgba(255,255,255,0.5);
+      }
+      .pawn.gold .knob { background: radial-gradient(circle at 35% 30%, #fff6cf, var(--gold) 70%, var(--gold-deep)); }
+      .pawn.ruby .knob { background: radial-gradient(circle at 35% 30%, #ffd7d7, var(--ruby) 70%, var(--ruby-deep)); }
+      .pawn.hop { animation: hop 0.19s ease-in-out; }
+      @keyframes hop {
+        0% { margin-top: 0; }
+        45% { margin-top: -2.2%; }
+        100% { margin-top: 0; }
+      }
+      .pawn.noanim { transition: none; }
+
+      /* ---------- Controls ---------- */
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .die-stage {
+        width: 86px; height: 86px;
+        flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 16px;
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid rgba(212,175,55,0.25);
+        box-shadow: inset 0 1px 0 rgba(246,220,125,0.12);
+        perspective: 400px;
+      }
+      .die {
+        width: 62px; height: 62px;
+        border-radius: 13px;
+        background: linear-gradient(150deg, #fff8dc, var(--gold-bright) 45%, var(--gold) 80%, var(--gold-deep));
+        box-shadow:
+          inset 0 -6px 10px rgba(120, 88, 10, 0.45),
+          inset 0 3px 6px rgba(255,255,255,0.7),
+          0 8px 16px rgba(0,0,0,0.55);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        padding: 9px;
+      }
+      .die .pip {
+        width: 72%; aspect-ratio: 1/1;
+        border-radius: 50%;
+        align-self: center; justify-self: center;
+        background: radial-gradient(circle at 38% 32%, #5c430a, #241a02 75%);
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.35);
+        opacity: 0;
+      }
+      .die .pip.on { opacity: 1; }
+      .die.rolling { animation: diceShake 0.72s ease-in-out; }
+      @keyframes diceShake {
+        0% { transform: rotate(0deg) translate(0,0) scale(1); }
+        15% { transform: rotate(-16deg) translate(-4px,-6px) scale(1.06); }
+        32% { transform: rotate(13deg) translate(5px,-2px) scale(0.97); }
+        48% { transform: rotate(-11deg) translate(-3px,-7px) scale(1.05); }
+        64% { transform: rotate(9deg) translate(4px,-3px) scale(0.98); }
+        82% { transform: rotate(-5deg) translate(-2px,-2px) scale(1.02); }
+        100% { transform: rotate(0deg) translate(0,0) scale(1); }
+      }
+      .die.settle { animation: diceSettle 0.32s ease-out; }
+      @keyframes diceSettle {
+        0% { transform: scale(1.14); }
+        55% { transform: scale(0.94); }
+        100% { transform: scale(1); }
+      }
+      .roll-zone { flex: 1; min-width: 0; }
+      .status {
+        font-family: "Marcellus", Georgia, serif;
+        font-size: 0.98rem;
+        line-height: 1.35;
+        color: var(--ink);
+        min-height: 2.6em;
+        margin-bottom: 8px;
+      }
+      .status .hl { color: var(--gold-bright); }
+      .roll-btn {
+        appearance: none;
+        width: 100%;
+        min-height: 58px;
+        border: none;
+        border-radius: 14px;
+        cursor: pointer;
+        font-family: "Cinzel", Georgia, serif;
+        font-weight: 900;
+        font-size: 1.12rem;
+        letter-spacing: 0.08em;
+        color: #2e2102;
+        background: linear-gradient(180deg, var(--gold-pale), var(--gold-bright) 35%, var(--gold) 70%, #b8912c);
+        box-shadow:
+          0 8px 20px rgba(212,175,55,0.30),
+          inset 0 1px 0 rgba(255,255,255,0.75),
+          inset 0 -3px 0 rgba(110, 82, 12, 0.55);
+        transition: transform 0.08s, filter 0.2s, opacity 0.2s;
+      }
+      .roll-btn:active:not(:disabled) { transform: scale(0.975); }
+      .roll-btn:disabled { opacity: 0.45; filter: grayscale(0.35); cursor: default; box-shadow: none; }
+
+      /* ---------- Log ---------- */
+      .log {
+        list-style: none;
+        margin: 14px 0 0;
+        padding: 10px 12px;
+        background: rgba(255,255,255,0.025);
+        border: 1px solid rgba(212,175,55,0.14);
+        border-radius: 12px;
+        font-size: 0.83rem;
+        color: var(--muted);
+      }
+      .log li { padding: 2.5px 0; line-height: 1.4; }
+      .log li:first-child { color: var(--ink); }
+      .log li .up { color: #7fd08c; }
+      .log li .down { color: #ff9c9c; }
+      .rules {
+        margin-top: 10px;
+        font-size: 0.76rem;
+        color: rgba(179,166,135,0.75);
+        text-align: center;
+        line-height: 1.5;
+      }
+
+      /* ---------- Win overlay ---------- */
+      .overlay {
+        position: fixed; inset: 0;
+        background: rgba(3,2,1,0.82);
+        display: none;
+        align-items: center; justify-content: center;
+        z-index: 50;
+        padding: 20px;
+      }
+      .overlay.show { display: flex; }
+      .win-card {
+        max-width: 400px; width: 100%;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+        text-align: center;
+        background: linear-gradient(180deg, #221a0e, #120e07);
+        border: 1px solid var(--gold);
+        border-radius: 20px;
+        padding: 30px 24px 26px;
+        box-shadow: 0 0 60px rgba(212,175,55,0.35), 0 24px 60px rgba(0,0,0,0.8);
+        animation: winIn 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
+      }
+      @keyframes winIn {
+        from { transform: scale(0.8) translateY(16px); opacity: 0; }
+        to { transform: scale(1) translateY(0); opacity: 1; }
+      }
+      .win-card .trophy {
+        font-size: 3rem; line-height: 1;
+        color: var(--gold-bright);
+        text-shadow: 0 0 26px rgba(246,220,125,0.65);
+      }
+      .win-card h2 {
+        font-family: "Cinzel", Georgia, serif;
+        font-size: 1.7rem; font-weight: 900;
+        margin: 10px 0 6px;
+        background: linear-gradient(175deg, var(--gold-pale), var(--gold) 60%, var(--gold-deep));
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+      .win-card p { color: var(--muted); margin: 0 0 20px; line-height: 1.5; font-size: 0.95rem; }
+      #confetti {
+        position: fixed; inset: 0;
+        pointer-events: none;
+        z-index: 60;
+        display: none;
+      }
+      /* ---------- Opt-in ads (menu & win screens only) ---------- */
+      .ad-zone { margin-top: 16px; text-align: center; }
+      .ad-zone--win { margin-top: 14px; }
+      .watch-ad-btn {
+        appearance: none;
+        border: 1px solid var(--gold);
+        background: linear-gradient(180deg, #1b1710, #0d0b08);
+        color: var(--gold-bright);
+        font-family: "Marcellus", Georgia, serif;
+        font-size: 0.82rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border-radius: 999px;
+        padding: 9px 18px;
+        min-height: 40px;
+        cursor: pointer;
+        box-shadow: inset 0 1px 0 rgba(246,220,125,0.18), 0 4px 14px rgba(0,0,0,0.45);
+      }
+      .watch-ad-btn:active { transform: scale(0.97); }
+      .watch-ad-btn:disabled { opacity: 0.55; cursor: default; }
+      .watch-ad-btn .ad-dot { color: var(--gold); margin-right: 6px; }
+      .ad-slot {
+        display: none;
+        width: 100%;
+        max-width: 468px;
+        height: 110px;
+        margin: 10px auto 0;
+        border: 1px dashed rgba(212,175,55,0.55);
+        border-radius: 12px;
+        background: #0a0805;
+        color: var(--muted);
+        padding: 12px 14px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        overflow: hidden;
+      }
+      .ad-slot.show { display: flex; }
+      .ad-slot .ad-label {
+        font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase;
+        color: rgba(212,175,55,0.75);
+      }
+      .ad-slot .ad-headline {
+        font-family: "Cinzel", Georgia, serif; font-weight: 700;
+        color: var(--gold-bright); font-size: 0.98rem; line-height: 1.25;
+      }
+      .ad-slot .ad-note { font-size: 0.76rem; line-height: 1.4; }
+      .ad-slot .ad-count { font-size: 0.76rem; color: var(--ink); min-height: 1.2em; }
+      .ad-slot .ad-close {
+        appearance: none; border: 1px solid var(--line); border-radius: 999px;
+        background: transparent; color: var(--gold-bright);
+        font-family: "Marcellus", Georgia, serif; font-size: 0.74rem;
+        padding: 5px 13px; min-height: 32px; cursor: pointer; display: none;
+      }
+      .ad-slot.done .ad-close { display: inline-block; }
+      @media (prefers-reduced-motion: reduce) {
+        .die.rolling, .die.settle, .pawn.hop, .win-card { animation: none; }
+        .pawn { transition-duration: 0.05s; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="title-block">
+          <h1>Snakes &amp; Ladders Gold</h1>
+          <p>You vs the Computer · First to 100</p>
+        </div>
+        <div class="top-actions">
+          <button class="chip-btn" id="soundBtn" type="button" aria-pressed="true">Sound: On</button>
+          <button class="chip-btn" id="newBtn" type="button">New Game</button>
+        </div>
+      </header>
+
+      <section class="hud" aria-label="Players">
+        <div class="pcard you active" id="cardYou">
+          <div class="who"><span class="mini-pawn gold">★</span> You</div>
+          <div class="sq">Square <b id="sqYou">—</b></div>
+          <div class="pbar"><i id="barYou"></i></div>
+        </div>
+        <div class="turn-badge">Turn<b id="turnName">You</b></div>
+        <div class="pcard cpu" id="cardCpu">
+          <div class="who"><span class="mini-pawn ruby">★</span> Computer</div>
+          <div class="sq">Square <b id="sqCpu">—</b></div>
+          <div class="pbar"><i id="barCpu"></i></div>
+        </div>
+      </section>
+
+      <div class="board-frame">
+        <div class="board" id="board">
+          <div class="cells" id="cells"></div>
+          <svg class="board-svg" id="overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="tokens">
+            <div class="pawn gold" id="pawnYou"><span class="knob"></span><span class="body">★</span></div>
+            <div class="pawn ruby" id="pawnCpu"><span class="knob"></span><span class="body">★</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="die-stage">
+          <div class="die" id="die" aria-label="Dice">
+            <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+            <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+            <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+          </div>
+        </div>
+        <div class="roll-zone">
+          <div class="status" id="status">Your move, champion. Tap <span class="hl">Roll the Dice</span> to start the climb.</div>
+          <button class="roll-btn" id="rollBtn" type="button">ROLL THE DICE</button>
+        </div>
+      </div>
+
+      <ul class="log" id="log" aria-label="Game log"></ul>
+
+      <p class="rules">
+        Roll a 6 and you roll again. Land on a ladder foot to climb — land on a snake's head and down you go.
+        You must land exactly on 100; overshoot bounces back.
+      </p>
+
+      <!-- Opt-in ad — menu screen only. Placeholder slot until AdSense approval. -->
+      <div class="ad-zone" id="menuAdZone">
+        <button class="watch-ad-btn" type="button" data-watch-ad="menuAdSlot"><span class="ad-dot">▶</span>Watch Ad</button>
+        <div class="ad-slot" id="menuAdSlot" role="region" aria-label="Advertisement">
+          <span class="ad-label">Advertisement</span>
+          <span class="ad-headline">Your Ad Here</span>
+          <span class="ad-note">Ad space for Snakes &amp; Ladders Gold.</span>
+          <span class="ad-count" data-ad-count></span>
+          <button class="ad-close" type="button" data-ad-close>Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <div class="win-card">
+        <div class="trophy" id="winGlyph">♛</div>
+        <h2 id="winTitle">Golden Victory!</h2>
+        <p id="winText">You climbed every ladder, dodged every snake, and took the crown on square 100.</p>
+        <button class="roll-btn" id="againBtn" type="button">PLAY AGAIN</button>
+        <!-- Opt-in ad — win screen only. Placeholder slot until AdSense approval. -->
+        <div class="ad-zone ad-zone--win">
+          <button class="watch-ad-btn" type="button" data-watch-ad="winAdSlot"><span class="ad-dot">▶</span>Watch Ad</button>
+          <div class="ad-slot" id="winAdSlot" role="region" aria-label="Advertisement">
+            <span class="ad-label">Advertisement</span>
+            <span class="ad-headline">Your Ad Here</span>
+            <span class="ad-note">Ad space for Snakes &amp; Ladders Gold.</span>
+            <span class="ad-count" data-ad-count></span>
+            <button class="ad-close" type="button" data-ad-close>Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <canvas id="confetti"></canvas>
+
+    <script>
+      "use strict";
+
+      /* ================= Data ================= */
+      var SNAKES = { 16: 6, 47: 26, 49: 11, 56: 53, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 98: 78 };
+      var LADDERS = { 1: 38, 4: 14, 9: 31, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 80: 100 };
+      var SNAKE_COLORS = ["#1f9d63", "#b03a2e", "#2471a3", "#7d3c98", "#ca6f1e", "#148f77", "#a93226", "#1e8449", "#6c3483", "#2e86c1"];
+
+      /* Square n (1-100) -> {col, rowTop} on the 10x10 grid.
+         Square 1 is bottom-left; rows snake back and forth. */
+      function squareGrid(n) {
+        var idx = n - 1;
+        var rowBottom = Math.floor(idx / 10);
+        var pos = idx % 10;
+        var col = (rowBottom % 2 === 0) ? pos : 9 - pos;
+        return { col: col, rowTop: 9 - rowBottom };
+      }
+      /* Center of square n in board-percent coordinates (for tokens). */
+      function squarePct(n) {
+        var g = squareGrid(n);
+        return { x: (g.col + 0.5) * 10, y: (g.rowTop + 0.5) * 10 };
+      }
+      /* Center of square n in SVG units (0-1000). */
+      function squareSvg(n) {
+        var p = squarePct(n);
+        return { x: p.x * 10, y: p.y * 10 };
+      }
+
+      /* ================= Board build ================= */
+      var cellsEl = document.getElementById("cells");
+      var cellBySquare = {};
+      (function buildCells() {
+        for (var rowTop = 0; rowTop < 10; rowTop++) {
+          var rowBottom = 9 - rowTop;
+          for (var col = 0; col < 10; col++) {
+            var n = (rowBottom % 2 === 0)
+              ? rowBottom * 10 + col + 1
+              : rowBottom * 10 + (9 - col) + 1;
+            var d = document.createElement("div");
+            d.className = "cell " + (((rowTop + col) % 2 === 0) ? "a" : "b");
+            if (n === 100) {
+              d.classList.add("finish");
+              d.innerHTML = '<span class="num">100</span><span class="crown">♛</span>';
+            } else {
+              d.innerHTML = '<span class="num">' + n + "</span>";
+            }
+            cellsEl.appendChild(d);
+            cellBySquare[n] = d;
+          }
+        }
+      })();
+
+      /* ================= SVG snakes & ladders ================= */
+      var svg = document.getElementById("overlay");
+      var SVGNS = "http://www.w3.org/2000/svg";
+      var snakePaths = {}; /* head square -> <path> element, for the slide animation */
+
+      function svgEl(tag, attrs) {
+        var e = document.createElementNS(SVGNS, tag);
+        for (var k in attrs) e.setAttribute(k, attrs[k]);
+        return e;
+      }
+      function smoothPath(pts) {
+        var d = "M " + pts[0][0].toFixed(1) + "," + pts[0][1].toFixed(1);
+        for (var i = 0; i < pts.length - 1; i++) {
+          var p0 = pts[i - 1] || pts[i];
+          var p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+          var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+          var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+          d += " C " + c1x.toFixed(1) + "," + c1y.toFixed(1) + " " + c2x.toFixed(1) + "," + c2y.toFixed(1) + " " + p2[0].toFixed(1) + "," + p2[1].toFixed(1);
+        }
+        return d;
+      }
+
+      (function drawLadders() {
+        Object.keys(LADDERS).forEach(function (k) {
+          var from = squareSvg(+k);       /* foot (lower square) */
+          var to = squareSvg(LADDERS[k]);  /* top (higher square) */
+          var dx = to.x - from.x, dy = to.y - from.y;
+          var len = Math.hypot(dx, dy);
+          var px = (-dy / len) * 17, py = (dx / len) * 17; /* rail offset */
+          var g = svgEl("g", { opacity: "0.96" });
+          /* soft shadow */
+          g.appendChild(svgEl("line", { x1: from.x + px + 4, y1: from.y + py + 6, x2: to.x + px + 4, y2: to.y + py + 6, stroke: "rgba(0,0,0,0.45)", "stroke-width": 11, "stroke-linecap": "round" }));
+          g.appendChild(svgEl("line", { x1: from.x - px + 4, y1: from.y - py + 6, x2: to.x - px + 4, y2: to.y - py + 6, stroke: "rgba(0,0,0,0.45)", "stroke-width": 11, "stroke-linecap": "round" }));
+          /* rungs */
+          var rungs = Math.max(2, Math.round(len / 62));
+          for (var i = 1; i < rungs; i++) {
+            var t = i / rungs;
+            var cx = from.x + dx * t, cy = from.y + dy * t;
+            g.appendChild(svgEl("line", { x1: cx - px, y1: cy - py, x2: cx + px, y2: cy + py, stroke: "#8a5a17", "stroke-width": 13, "stroke-linecap": "round" }));
+            g.appendChild(svgEl("line", { x1: cx - px, y1: cy - py - 2, x2: cx + px, y2: cy + py - 2, stroke: "#e0aa4e", "stroke-width": 7, "stroke-linecap": "round" }));
+          }
+          /* rails */
+          [1, -1].forEach(function (s) {
+            g.appendChild(svgEl("line", { x1: from.x + px * s, y1: from.y + py * s, x2: to.x + px * s, y2: to.y + py * s, stroke: "#7c4f10", "stroke-width": 12, "stroke-linecap": "round" }));
+            g.appendChild(svgEl("line", { x1: from.x + px * s, y1: from.y + py * s - 2, x2: to.x + px * s, y2: to.y + py * s - 2, stroke: "#d9a441", "stroke-width": 7, "stroke-linecap": "round" }));
+          });
+          svg.appendChild(g);
+        });
+      })();
+
+      (function drawSnakes() {
+        var ci = 0;
+        Object.keys(SNAKES).forEach(function (k) {
+          var head = squareSvg(+k);
+          var tail = squareSvg(SNAKES[k]);
+          var color = SNAKE_COLORS[ci++ % SNAKE_COLORS.length];
+          var dx = tail.x - head.x, dy = tail.y - head.y;
+          var len = Math.hypot(dx, dy);
+          var px = -dy / len, py = dx / len;
+          var amp = Math.min(52, len * 0.20);
+          var pts = [];
+          var N = 6;
+          for (var i = 0; i <= N; i++) {
+            var t = i / N;
+            var off = Math.sin(t * Math.PI * 2.3) * amp * (1 - t * 0.45);
+            pts.push([head.x + dx * t + px * off, head.y + dy * t + py * off]);
+          }
+          var d = smoothPath(pts);
+          var g = svgEl("g", {});
+          /* shadow + body + belly stripe */
+          var shadow = svgEl("path", { d: d, fill: "none", stroke: "rgba(0,0,0,0.5)", "stroke-width": 30, "stroke-linecap": "round", transform: "translate(5,7)" });
+          var body = svgEl("path", { d: d, fill: "none", stroke: color, "stroke-width": 27, "stroke-linecap": "round" });
+          var belly = svgEl("path", { d: d, fill: "none", stroke: "rgba(255,255,255,0.20)", "stroke-width": 9, "stroke-linecap": "round", "stroke-dasharray": "4 26" });
+          g.appendChild(shadow); g.appendChild(body); g.appendChild(belly);
+          /* head: oriented along first segment */
+          var ang = Math.atan2(pts[1][1] - pts[0][1], pts[1][0] - pts[0][0]) * 180 / Math.PI;
+          var headG = svgEl("g", { transform: "translate(" + head.x + "," + head.y + ") rotate(" + ang.toFixed(1) + ")" });
+          headG.appendChild(svgEl("ellipse", { cx: 4, cy: 0, rx: 27, ry: 20, fill: color, stroke: "rgba(0,0,0,0.35)", "stroke-width": 2 }));
+          headG.appendChild(svgEl("ellipse", { cx: 10, cy: -6, rx: 12, ry: 7, fill: "rgba(255,255,255,0.18)" }));
+          /* eyes */
+          [-1, 1].forEach(function (s) {
+            headG.appendChild(svgEl("circle", { cx: 14, cy: 9 * s, r: 5.4, fill: "#fff" }));
+            headG.appendChild(svgEl("circle", { cx: 16, cy: 9 * s, r: 2.7, fill: "#14100a" }));
+          });
+          /* forked tongue */
+          headG.appendChild(svgEl("path", { d: "M 30,0 L 44,0 M 44,0 L 51,-5 M 44,0 L 51,5", stroke: "#e5484d", "stroke-width": 3.4, fill: "none", "stroke-linecap": "round" }));
+          g.appendChild(headG);
+          svg.appendChild(g);
+          snakePaths[+k] = body;
+        });
+      })();
+
+      /* ================= Sound engine (Web Audio, synthesized) ================= */
+      var actx = null, soundOn = true;
+      function ac() {
+        if (!actx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          actx = new AC();
+        }
+        if (actx.state === "suspended") actx.resume();
+        return actx;
+      }
+      function tone(freq, dur, type, vol, delay, slideTo) {
+        if (!soundOn) return;
+        var c = ac(); if (!c) return;
+        var t0 = c.currentTime + (delay || 0);
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = type || "sine";
+        o.frequency.setValueAtTime(freq, t0);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol || 0.14, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(t0); o.stop(t0 + dur + 0.05);
+      }
+      function clickNoise(delay, vol) {
+        if (!soundOn) return;
+        var c = ac(); if (!c) return;
+        var t0 = c.currentTime + (delay || 0);
+        var len = Math.floor(c.sampleRate * 0.045);
+        var buf = c.createBuffer(1, len, c.sampleRate);
+        var data = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        var src = c.createBufferSource(); src.buffer = buf;
+        var f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1900 + Math.random() * 900; f.Q.value = 1.1;
+        var g = c.createGain(); g.gain.value = vol || 0.22;
+        src.connect(f); f.connect(g); g.connect(c.destination);
+        src.start(t0);
+      }
+      var sfx = {
+        click: function () { tone(660, 0.07, "triangle", 0.12); },
+        dice: function () { for (var i = 0; i < 8; i++) clickNoise(i * 0.085, 0.20); },
+        step: function (i) { tone(280 + (i % 8) * 26, 0.09, "triangle", 0.13); clickNoise(0, 0.05); },
+        climb: function () { var n = [392, 494, 587, 698, 880]; for (var i = 0; i < n.length; i++) tone(n[i], 0.16, "triangle", 0.13, i * 0.085); },
+        slide: function (durMs) { tone(880, durMs / 1000, "sawtooth", 0.055, 0, 150); tone(1180, durMs / 1000, "sine", 0.10, 0, 190); },
+        six: function () { tone(784, 0.12, "triangle", 0.14); tone(1175, 0.18, "triangle", 0.14, 0.09); },
+        win: function () {
+          var n = [523, 659, 784, 1047, 784, 1047, 1319];
+          for (var i = 0; i < n.length; i++) tone(n[i], 0.34, "triangle", 0.15, i * 0.13);
+          tone(262, 1.1, "sine", 0.10, 0); tone(392, 1.1, "sine", 0.08, 0.13);
+        },
+        lose: function () { var n = [392, 330, 262, 196]; for (var i = 0; i < n.length; i++) tone(n[i], 0.3, "triangle", 0.12, i * 0.15); }
+      };
+
+      /* ================= Game state & UI ================= */
+      var $ = function (id) { return document.getElementById(id); };
+      var pawnYou = $("pawnYou"), pawnCpu = $("pawnCpu");
+      var dieEl = $("die"), rollBtn = $("rollBtn"), statusEl = $("status");
+      var logEl = $("log");
+      var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+
+      var state;
+      function newState() {
+        return { pos: { you: 0, cpu: 0 }, turn: "you", busy: false, over: false };
+      }
+      state = newState();
+
+      function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+      function nameOf(p) { return p === "you" ? "You" : "Computer"; }
+      function pawnEl(p) { return p === "you" ? pawnYou : pawnCpu; }
+
+      function setDie(v) {
+        var pips = dieEl.querySelectorAll(".pip");
+        var on = PIPS[v] || [];
+        for (var i = 0; i < pips.length; i++) pips[i].classList.toggle("on", on.indexOf(i) >= 0);
+      }
+      function setStatus(html) { statusEl.innerHTML = html; }
+      function addLog(html) {
+        var li = document.createElement("li");
+        li.innerHTML = html;
+        logEl.insertBefore(li, logEl.firstChild);
+        while (logEl.children.length > 5) logEl.removeChild(logEl.lastChild);
+      }
+
+      /* Place a pawn on its square; offset sideways when sharing a square or at start. */
+      function placePawn(p, instant) {
+        var el = pawnEl(p);
+        var pos = state.pos[p];
+        var other = p === "you" ? "cpu" : "you";
+        var base = pos === 0 ? squarePct(1) : squarePct(pos);
+        var x = base.x, y = base.y;
+        if (pos === 0 || state.pos[other] === pos) x += (p === "you" ? -2.1 : 2.1);
+        if (instant) el.classList.add("noanim");
+        el.style.left = x + "%";
+        el.style.top = y + "%";
+        if (instant) { void el.offsetWidth; el.classList.remove("noanim"); }
+      }
+      function placePawnAt(p, x, y) {
+        var el = pawnEl(p);
+        el.style.left = x + "%";
+        el.style.top = y + "%";
+      }
+
+      function updateHUD() {
+        $("sqYou").textContent = state.pos.you === 0 ? "Start" : state.pos.you;
+        $("sqCpu").textContent = state.pos.cpu === 0 ? "Start" : state.pos.cpu;
+        $("barYou").style.width = state.pos.you + "%";
+        $("barCpu").style.width = state.pos.cpu + "%";
+        $("cardYou").classList.toggle("active", state.turn === "you" && !state.over);
+        $("cardCpu").classList.toggle("active", state.turn === "cpu" && !state.over);
+        $("turnName").textContent = state.over ? "Game over" : (state.turn === "you" ? "You" : "Computer");
+        var canRoll = state.turn === "you" && !state.busy && !state.over;
+        rollBtn.disabled = !canRoll;
+        rollBtn.textContent = state.over ? "GAME OVER" : (state.turn === "cpu" ? "COMPUTER'S TURN…" : "ROLL THE DICE");
+      }
+
+      function flashDest(n) {
+        var c = cellBySquare[n];
+        if (!c) return;
+        c.classList.remove("dest"); void c.offsetWidth; c.classList.add("dest");
+      }
+
+      /* ================= Dice ================= */
+      function rollDiceAnim() {
+        return new Promise(function (resolve) {
+          var value = 1 + Math.floor(Math.random() * 6);
+          sfx.dice();
+          dieEl.classList.remove("settle");
+          dieEl.classList.add("rolling");
+          var ticks = 0;
+          var iv = setInterval(function () {
+            setDie(1 + Math.floor(Math.random() * 6));
+            ticks++;
+            if (ticks >= 9) {
+              clearInterval(iv);
+              setDie(value);
+              dieEl.classList.remove("rolling");
+              dieEl.classList.add("settle");
+              resolve(value);
+            }
+          }, 74);
+        });
+      }
+
+      /* ================= Movement ================= */
+      async function stepMove(p, roll) {
+        var seq = [];
+        var pos = state.pos[p], dir = 1;
+        for (var i = 0; i < roll; i++) {
+          pos += dir;
+          if (pos === 100 && i < roll - 1) dir = -1; /* bounce back off 100 */
+          seq.push(pos);
+        }
+        var el = pawnEl(p);
+        for (var s = 0; s < seq.length; s++) {
+          state.pos[p] = seq[s];
+          placePawn(p);
+          placePawn(p === "you" ? "cpu" : "you"); /* keep shared-square offsets honest */
+          el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");
+          sfx.step(s);
+          updateHUD();
+          await sleep(195);
+        }
+        flashDest(state.pos[p]);
+      }
+
+      async function climbLadder(p) {
+        var from = state.pos[p], to = LADDERS[from];
+        var a = squarePct(from), b = squarePct(to);
+        var el = pawnEl(p);
+        el.classList.add("noanim");
+        sfx.climb();
+        var dur = 850, t0 = performance.now();
+        await new Promise(function (done) {
+          (function frame(now) {
+            var t = Math.min(1, (now - t0) / dur);
+            var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            var x = a.x + (b.x - a.x) * e;
+            var y = a.y + (b.y - a.y) * e - Math.sin(e * Math.PI) * 2.4;
+            placePawnAt(p, x, y);
+            if (t < 1) requestAnimationFrame(frame); else done();
+          })(t0);
+        });
+        state.pos[p] = to;
+        el.classList.remove("noanim");
+        placePawn(p);
+        flashDest(to);
+        updateHUD();
+      }
+
+      async function slideSnake(p) {
+        var from = state.pos[p], to = SNAKES[from];
+        var path = snakePaths[from];
+        var el = pawnEl(p);
+        el.classList.add("noanim");
+        var len = path.getTotalLength();
+        var dur = Math.max(750, Math.min(1500, len * 1.15));
+        sfx.slide(dur);
+        var t0 = performance.now();
+        await new Promise(function (done) {
+          (function frame(now) {
+            var t = Math.min(1, (now - t0) / dur);
+            var e = t * t * (3 - 2 * t); /* smoothstep */
+            var pt = path.getPointAtLength(e * len);
+            placePawnAt(p, pt.x / 10, pt.y / 10);
+            if (t < 1) requestAnimationFrame(frame); else done();
+          })(t0);
+        });
+        state.pos[p] = to;
+        el.classList.remove("noanim");
+        placePawn(p);
+        flashDest(to);
+        updateHUD();
+      }
+
+      /* ================= Turn flow ================= */
+      async function takeTurn(p) {
+        state.busy = true; updateHUD();
+        var roll = await rollDiceAnim();
+        var fromPos = state.pos[p];
+        var who = p === "you" ? "You rolled" : "Computer rolled";
+        if (roll === 6) sfx.six();
+        setStatus(who + ' a <span class="hl">' + roll + "</span>." + (roll === 6 ? " Six — roll again!" : ""));
+        addLog((p === "you" ? "You" : "Computer") + " rolled <b>" + roll + "</b>.");
+        await sleep(260);
+        await stepMove(p, roll);
+        var landed = state.pos[p];
+        if (landed !== fromPos) {
+          addLog(nameOf(p) + " moved " + (fromPos === 0 ? "from Start" : fromPos) + " → <b>" + landed + "</b>.");
+        }
+        if (landed === 100) { await finishGame(p); return; }
+
+        if (SNAKES[landed]) {
+          var downTo = SNAKES[landed];
+          setStatus(p === "you"
+            ? 'Oh no — a snake at <span class="hl">' + landed + "</span>! Sliding down to " + downTo + "…"
+            : 'The computer hit a snake at <span class="hl">' + landed + "</span>! Down to " + downTo + " it goes.");
+          await sleep(420);
+          await slideSnake(p);
+          addLog('<span class="down">Snake!</span> ' + nameOf(p) + " slid " + landed + " → <b>" + downTo + "</b>.");
+          setStatus(nameOf(p) + " slid down to square <span class=\"hl\">" + downTo + "</span>.");
+          await sleep(300);
+        } else if (LADDERS[landed]) {
+          var upTo = LADDERS[landed];
+          setStatus(p === "you"
+            ? 'A golden ladder at <span class="hl">' + landed + "</span>! Climbing to " + upTo + "…"
+            : 'The computer found a ladder at <span class="hl">' + landed + "</span> — climbing to " + upTo + ".");
+          await sleep(420);
+          await climbLadder(p);
+          addLog('<span class="up">Ladder!</span> ' + nameOf(p) + " climbed " + landed + " → <b>" + upTo + "</b>.");
+          if (state.pos[p] === 100) { await finishGame(p); return; }
+          setStatus(nameOf(p) + " climbed up to square <span class=\"hl\">" + upTo + "</span>.");
+          await sleep(300);
+        }
+
+        state.busy = false;
+        if (roll === 6) {
+          if (p === "you") {
+            setStatus('Six! <span class="hl">Roll again</span> — the gold is calling.');
+            updateHUD();
+          } else {
+            await sleep(620);
+            await takeTurn("cpu");
+          }
+          return;
+        }
+        state.turn = p === "you" ? "cpu" : "you";
+        updateHUD();
+        if (state.turn === "cpu" && !state.over) {
+          setStatus("Computer's turn — watch the ruby pawn…");
+          await sleep(680);
+          await takeTurn("cpu");
+        } else if (!state.over) {
+          setStatus('Your turn. Tap <span class="hl">Roll the Dice</span>.');
+        }
+      }
+
+      /* ================= Win ================= */
+      function confettiBurst() {
+        var cv = $("confetti"), ctx = cv.getContext("2d");
+        cv.width = window.innerWidth; cv.height = window.innerHeight;
+        cv.style.display = "block";
+        var colors = ["#f6dc7d", "#d4af37", "#ffeeb0", "#b8912c", "#ffffff"];
+        var parts = [];
+        for (var i = 0; i < 160; i++) {
+          parts.push({
+            x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.35,
+            w: 5 + Math.random() * 6, h: 8 + Math.random() * 8,
+            vy: 2.2 + Math.random() * 3.4, vx: -1.4 + Math.random() * 2.8,
+            rot: Math.random() * Math.PI, vr: -0.12 + Math.random() * 0.24,
+            c: colors[i % colors.length]
+          });
+        }
+        var t0 = performance.now();
+        (function frame(now) {
+          var t = (now - t0) / 1000;
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          parts.forEach(function (pt) {
+            pt.y += pt.vy; pt.x += pt.vx + Math.sin((pt.y + pt.rot * 40) / 26) * 0.7; pt.rot += pt.vr;
+            ctx.save(); ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot);
+            ctx.fillStyle = pt.c; ctx.fillRect(-pt.w / 2, -pt.h / 2, pt.w, pt.h);
+            ctx.restore();
+          });
+          if (t < 3.4) requestAnimationFrame(frame);
+          else { ctx.clearRect(0, 0, cv.width, cv.height); cv.style.display = "none"; }
+        })(t0);
+      }
+
+      async function finishGame(p) {
+        state.over = true; state.busy = false;
+        updateHUD();
+        var youWon = p === "you";
+        setStatus(youWon
+          ? 'Square <span class="hl">100</span>! You take the crown!'
+          : 'The computer reached <span class="hl">100</span> first this time.');
+        addLog(youWon ? "<b>You reached 100 — Golden Victory!</b>" : "<b>Computer reached 100.</b>");
+        if (youWon) { sfx.win(); confettiBurst(); } else { sfx.lose(); }
+        $("winGlyph").textContent = youWon ? "♛" : "♞";
+        $("winTitle").textContent = youWon ? "Golden Victory!" : "So Close!";
+        $("winText").textContent = youWon
+          ? "You climbed every ladder, dodged every snake, and took the crown on square 100. Champion play."
+          : "The computer got to square 100 first. The gold is still up there — run it back and take the crown.";
+        await sleep(youWon ? 650 : 450);
+        $("winOverlay").classList.add("show");
+      }
+
+      /* ================= Reset & events ================= */
+      function resetGame() {
+        state = newState();
+        logEl.innerHTML = "";
+        Array.prototype.forEach.call(document.querySelectorAll(".ad-slot.show"), function (slot) {
+          if (adTimers[slot.id]) { clearInterval(adTimers[slot.id]); adTimers[slot.id] = null; }
+          slot.classList.remove("show", "done");
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-watch-ad]"), function (b) { b.disabled = false; });
+        setDie(5);
+        placePawn("you", true);
+        placePawn("cpu", true);
+        $("winOverlay").classList.remove("show");
+        setStatus('Your move, champion. Tap <span class="hl">Roll the Dice</span> to start the climb.');
+        addLog("New game — first to square <b>100</b> takes the crown.");
+        updateHUD();
+      }
+
+      rollBtn.addEventListener("click", function () {
+        ac(); sfx.click();
+        if (state.turn === "you" && !state.busy && !state.over) takeTurn("you");
+      });
+      $("againBtn").addEventListener("click", function () { sfx.click(); resetGame(); });
+      $("newBtn").addEventListener("click", function () { sfx.click(); resetGame(); });
+      $("soundBtn").addEventListener("click", function () {
+        soundOn = !soundOn;
+        this.textContent = soundOn ? "Sound: On" : "Sound: Off";
+        this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        if (soundOn) sfx.click();
+      });
+
+      /* ================= Opt-in ads =================
+         AdSense config — real ads serve only once Google approves the site
+         and the game runs on 40playinternational.com. Until then every slot
+         is a fixed-size placeholder/simulated ad that earns nothing. Ads
+         never appear during play: only from the Watch Ad buttons on the
+         menu and win screens, and only when the player taps one. */
+      var ADSENSE_CONFIG = {
+        publisherId: "ca-pub-9234290287559146",
+        format: "banner",
+        slotWidth: 468,
+        slotHeight: 110,
+        live: false
+      };
+      var adTimers = {};
+      function startSimulatedAd(slotId, btn) {
+        var slot = document.getElementById(slotId);
+        if (!slot || adTimers[slotId]) return;
+        slot.classList.add("show");
+        slot.classList.remove("done");
+        var countEl = slot.querySelector("[data-ad-count]");
+        btn.disabled = true;
+        var secs = 5;
+        if (countEl) countEl.textContent = "Ad playing… " + secs;
+        adTimers[slotId] = setInterval(function () {
+          secs--;
+          if (secs > 0) {
+            if (countEl) countEl.textContent = "Ad playing… " + secs;
+          } else {
+            clearInterval(adTimers[slotId]);
+            adTimers[slotId] = null;
+            if (countEl) countEl.textContent = "Thanks for watching.";
+            slot.classList.add("done");
+            btn.disabled = false;
+          }
+        }, 1000);
+      }
+      Array.prototype.forEach.call(document.querySelectorAll("[data-watch-ad]"), function (btn) {
+        btn.addEventListener("click", function () {
+          sfx.click();
+          startSimulatedAd(btn.getAttribute("data-watch-ad"), btn);
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-ad-close]"), function (btn) {
+        btn.addEventListener("click", function () {
+          var slot = btn.closest(".ad-slot");
+          if (slot) { slot.classList.remove("show", "done"); }
+        });
+      });
+
+      setDie(5);
+      placePawn("you", true);
+      placePawn("cpu", true);
+      addLog("New game — first to square <b>100</b> takes the crown.");
+      updateHUD();
+    </script>
+  </body>
+</html>

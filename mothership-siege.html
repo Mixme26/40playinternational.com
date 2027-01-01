@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Mothership Siege — 10 Space Carrier Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05070f; --bg2:#0a0f22; --panel:#0d1430; --panel2:#111a3d;
+  --gold:#f5c542; --gold2:#ffe08a; --cyan:#37e6ff; --violet:#9b7bff; --red:#ff4d6d; --green:#3dff9e;
+  --text:#eef1ff; --muted:#9aa6d6; --line:rgba(245,197,66,.22);
+  --bottom-padding:0px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%, #1a2458 0%, transparent 55%),radial-gradient(900px 500px at 0% 10%, #24104a 0%, transparent 50%),var(--bg);color:var(--text);font-family:"Rajdhani",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{min-height:44px}
+h1,h2,h3,.orb{font-family:"Orbitron",sans-serif}
+a{color:var(--cyan)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.topstrip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 0 4px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:8px 14px;font-weight:700;letter-spacing:.04em}
+.pill b{color:var(--gold);font-size:1.15rem}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.hero{padding:28px 0 10px;text-align:left}
+.hero .kicker{color:var(--gold);font-weight:700;letter-spacing:.28em;font-size:.78rem;text-transform:uppercase}
+.hero h1{font-size:clamp(2.4rem,7vw,4.6rem);line-height:.95;margin:10px 0 8px;font-weight:900}
+.hero h1 span{color:var(--gold);text-shadow:0 0 34px rgba(245,197,66,.45)}
+.hero p{font-size:clamp(1.05rem,2.4vw,1.3rem);color:#c7cff5;max-width:720px;line-height:1.45;margin:6px 0 0;font-weight:500}
+.hero p strong{color:#fff}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.btn{border:0;cursor:pointer;border-radius:12px;padding:12px 20px;font-family:"Rajdhani",sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:.03em}
+.btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1200;box-shadow:0 8px 28px rgba(245,197,66,.28)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.25)}
+.btn-cyan{background:var(--cyan);color:#03222b}
+.btn:active{transform:translateY(1px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 6px}
+.stat{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 16px}
+.stat .num{font-family:"Orbitron",sans-serif;font-size:1.7rem;font-weight:800;color:#fff}
+.stat .lbl{color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.75rem}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:30px 0 14px;flex-wrap:wrap}
+.section-head h2{margin:0;font-size:clamp(1.4rem,3.5vw,2rem)}
+.section-head p{margin:4px 0 0;color:var(--muted);font-size:1.05rem;font-weight:600}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:var(--text);border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:"Rajdhani",sans-serif;font-size:.98rem}
+.chip.active{background:var(--gold);color:#1a1200;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:linear-gradient(180deg,#121b42,#0b112c);border:1px solid rgba(255,255,255,.09);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.card-top{height:118px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:12px 14px}
+.card-top .no{position:absolute;top:10px;right:14px;font-family:"Orbitron",sans-serif;font-weight:900;font-size:2rem;opacity:.28;color:#fff}
+.card-top .badge{position:relative;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(4px);border-radius:999px;padding:5px 11px;font-weight:800;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase}
+.card-body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card-body h3{margin:0;font-size:1.22rem;line-height:1.15}
+.card-body .plot{color:#c2cbf2;line-height:1.45;font-size:1rem;font-weight:500;margin:0;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font-size:.82rem;font-weight:700;background:rgba(255,255,255,.06);border-radius:999px;padding:4px 9px;color:#dbe2ff}
+.meta span.gold{color:var(--gold)}
+.play-btn{margin-top:6px;width:100%;background:#fff;color:#0a0f22}
+.play-btn:hover{background:var(--gold)}
+#stage{display:none;margin-top:26px}
+#stage.open{display:block}
+.stage-card{background:#070b1d;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.stage-head{padding:18px 20px 14px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start;background:linear-gradient(180deg,#131c48,#0b1230)}
+.stage-head h2{margin:0;font-size:clamp(1.3rem,3vw,1.9rem)}
+.stage-head .story{color:#c7cff5;max-width:640px;line-height:1.45;font-weight:500;margin:6px 0 0;font-size:1.05rem}
+.hud{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;background:#050814;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07)}
+.hud .h{flex:1;min-width:92px;background:rgba(255,255,255,.04);border-radius:10px;padding:7px 10px;text-align:center}
+.hud .h small{display:block;color:var(--muted);font-weight:800;letter-spacing:.1em;font-size:.68rem;text-transform:uppercase}
+.hud .h b{font-family:"Orbitron",sans-serif;font-size:1.05rem}
+.bar{height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));width:100%;transition:width .15s}
+.bar.red i{background:linear-gradient(90deg,var(--red),#ff9a5c)}
+.canvas-wrap{position:relative;background:#02030a}
+canvas{display:block;width:100%;height:auto;aspect-ratio:900/560;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;background:rgba(2,4,14,.78);backdrop-filter:blur(2px)}
+.overlay h3{font-size:clamp(1.5rem,4vw,2.4rem);margin:0 0 8px}
+.overlay p{max-width:520px;color:#d6ddff;line-height:1.5;font-size:1.08rem;font-weight:500;margin:0 0 16px}
+.overlay.hidden{display:none}
+.controls-row{display:flex;flex-wrap:wrap;gap:10px;padding:14px;background:#050814;align-items:center;justify-content:space-between}
+.controls-row .left,.controls-row .right{display:flex;gap:8px;flex-wrap:wrap}
+.small-btn{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer;font-family:"Rajdhani",sans-serif;font-size:1rem}
+.small-btn.gold{background:var(--gold);color:#1a1200;border-color:var(--gold)}
+.touch{display:none;gap:10px;padding:0 14px 14px;background:#050814}
+.touch button{flex:1;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font-weight:800;font-size:1.05rem;padding:14px 8px;font-family:"Rajdhani",sans-serif}
+.touch button.fire{background:var(--red);border-color:var(--red)}
+@media(pointer:coarse){.touch{display:flex}}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}
+.how div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px}
+.how h3{margin:0 0 6px;font-size:1rem}
+.how p{margin:0;color:var(--muted);line-height:1.5;font-weight:500}
+.ad-wrap{margin:18px 0 4px}
+.ad-btn{background:#05070f;color:var(--gold);border:2px solid var(--gold);border-radius:12px;padding:11px 22px;font-family:"Rajdhani",sans-serif;font-weight:800;font-size:1.02rem;letter-spacing:.04em;cursor:pointer}
+.ad-btn:hover{background:rgba(245,197,66,.12)}
+.ad-btn:disabled{opacity:.55;cursor:default}
+.ad-slot{display:none;width:100%;max-width:728px;height:110px;margin:12px auto 0;background:#000;border:2px solid var(--gold);border-radius:14px;color:var(--gold);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;gap:4px}
+.ad-slot.show{display:flex}
+.ad-slot .ad-tag{font-family:"Orbitron",sans-serif;font-weight:800;font-size:.72rem;letter-spacing:.3em;color:#000;background:var(--gold);border-radius:6px;padding:3px 10px}
+.ad-slot .ad-main{font-weight:800;font-size:1.08rem;color:var(--gold2)}
+.ad-slot .ad-sub{color:#d8d2ae;font-size:.92rem;font-weight:600;max-width:520px;line-height:1.35}
+.ad-slot .ad-count{font-family:"Orbitron",sans-serif;font-weight:800;color:#fff;font-size:.95rem}
+.overlay .ad-wrap{margin:12px 0 0}
+.overlay .ad-slot{height:96px;max-width:520px}
+footer{color:var(--muted);text-align:center;padding:28px 0 36px;font-weight:600}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#fff;color:#0a0f22;font-weight:800;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.how{grid-template-columns:1fr}}
+@media(max-width:540px){.grid{grid-template-columns:1fr}.hero{padding-top:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topstrip">
+    <div class="pill"><span class="dot"></span> FLEET ONLINE &nbsp;•&nbsp; 10 MISSIONS READY</div>
+    <div class="pill">⭐ Fleet Credits <b id="creditsTop">0</b></div>
+  </div>
+  <header class="hero">
+    <div class="kicker">Tony Mckendall Presents • Space Carrier Command</div>
+    <h1>MOTHERSHIP<br><span>SIEGE</span></h1>
+    <p><strong>10 different space games. 10 different plots. 10 different ways to play.</strong> Pilot a space carrier in every mission — blast alien fleets, crack giant asteroids, rescue stranded crews, escort convoys and duel a Titan-class warship. No two missions play the same.</p>
+    <div class="hero-actions">
+      <button class="btn btn-gold" id="playFeatured">▶ &nbsp;Play Mission 01 — Mothership Siege</button>
+      <button class="btn btn-ghost" id="randomBtn">🎲 &nbsp;Surprise Me — Random Mission</button>
+      <button class="ad-btn" data-watch-ad="hubSlot">▶ Watch Ad</button>
+    </div>
+    <div class="ad-slot" id="hubSlot" role="complementary" aria-label="Advertisement placeholder">
+      <span class="ad-tag">AD</span>
+      <div class="ad-main">Advertisement</div>
+      <div class="ad-sub">Ads will appear here once this game is live on 40playinternational.com and approved by Google AdSense.</div>
+      <div class="ad-count"></div>
+    </div>
+  </header>
+  <div class="stats">
+    <div class="stat"><div class="num">10</div><div class="lbl">Different Games</div></div>
+    <div class="stat"><div class="num" id="statCleared">0 / 10</div><div class="lbl">Missions Cleared</div></div>
+    <div class="stat"><div class="num" id="statCredits">0</div><div class="lbl">Fleet Credits Earned</div></div>
+    <div class="stat"><div class="num" id="statBest">0</div><div class="lbl">Best Score</div></div>
+  </div>
+  <div class="section-head">
+    <div><h2>Choose your mission, Captain</h2><p>Tap any card to launch. Every game has its own story, enemies and win condition.</p></div>
+    <div class="filters" role="group" aria-label="Filter missions">
+      <button class="chip active" data-f="all">All 10</button>
+      <button class="chip" data-f="Easy">Easy</button>
+      <button class="chip" data-f="Medium">Medium</button>
+      <button class="chip" data-f="Hard">Hard</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <section id="stage" aria-live="polite">
+    <div class="stage-card">
+      <div class="stage-head">
+        <div><div style="color:var(--gold);font-weight:800;letter-spacing:.2em;font-size:.75rem" id="stageKicker">MISSION 01</div><h2 id="stageTitle">Mothership Siege</h2><p class="story" id="stageStory"></p><p class="story" id="stageHow" style="color:var(--gold);font-weight:700"></p></div>
+        <button class="small-btn" id="backBtn">← All Missions</button>
+      </div>
+      <div class="hud">
+        <div class="h"><small>Score</small><b id="hudScore">0</b></div>
+        <div class="h"><small>Hull</small><b id="hudHullTxt">100%</b><div class="bar"><i id="hudHull"></i></div></div>
+        <div class="h"><small>Objective</small><b id="hudObj" style="font-size:.92rem">—</b></div>
+        <div class="h"><small>Wave / Time</small><b id="hudWave">—</b></div>
+        <div class="h"><small>Credits</small><b id="hudCredits">0</b></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="game" width="900" height="560" aria-label="Space game canvas"></canvas>
+        <div class="overlay" id="overlay">
+          <h3 id="ovTitle">Ready, Captain?</h3>
+          <p id="ovText"></p>
+          <button class="btn btn-gold" id="startBtn" style="font-size:1.2rem;padding:14px 30px">🚀 LAUNCH MISSION</button>
+          <div class="ad-wrap">
+            <button class="ad-btn" data-watch-ad="overSlot">▶ Watch Ad</button>
+            <div class="ad-slot" id="overSlot" role="complementary" aria-label="Advertisement placeholder">
+              <span class="ad-tag">AD</span>
+              <div class="ad-main">Advertisement</div>
+              <div class="ad-sub">Ads will appear here once this game is live on 40playinternational.com and approved by Google AdSense.</div>
+              <div class="ad-count"></div>
+            </div>
+          </div>
+          <p style="font-size:.95rem;color:#9aa6d6;margin-top:14px">Move: drag / WASD / arrow keys &nbsp;•&nbsp; Shoot: hold SPACE, tap, or hold FIRE &nbsp;•&nbsp; P = pause</p>
+        </div>
+      </div>
+      <div class="controls-row">
+        <div class="left"><button class="small-btn gold" id="restartBtn">↻ Restart</button><button class="small-btn" id="pauseBtn">⏸ Pause</button><button class="small-btn" id="soundBtn">🔊 Sound: On</button></div>
+        <div class="right"><button class="small-btn" id="prevBtn">← Prev Mission</button><button class="small-btn" id="nextBtn">Next Mission →</button></div>
+      </div>
+      <div class="touch">
+        <button id="tLeft">◀ MOVE</button><button id="tFire" class="fire">🔥 FIRE — HOLD</button><button id="tRight">MOVE ▶</button>
+      </div>
+    </div>
+  </section>
+  <div class="how">
+    <div><h3>🖱️ On computer</h3><p>Move with WASD or arrow keys, aim by moving, and hold SPACE to fire. In Orbital Ring, your carrier sits in the centre and fires toward your mouse.</p></div>
+    <div><h3>📱 On phone</h3><p>Drag on the battlefield to steer your carrier — it fires while you drag. Or use the MOVE and FIRE buttons under the game. Every button is big and easy to tap.</p></div>
+    <div><h3>🏆 Fleet Credits</h3><p>Every alien, rock and objective earns credits that add to one shared fleet total at the top. Clear all 10 missions to beat the whole collection.</p></div>
+  </div>
+  <footer>Mothership Siege — 10 original space carrier games in one hub. Built for Tony Mckendall.<br>Aliens, asteroids and one very angry mothership included.</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ============ DATA: 10 DIFFERENT GAMES ============ */
+var GAMES=[
+{id:"siege",n:1,title:"Mothership Siege",genre:"Boss Siege",diff:"Hard",time:"3–5 min",ctrl:"Move + shoot the mothership apart",grad:"linear-gradient(135deg,#3b0f2e,#7a1030 55%,#f59e0b)",plot:"A planet-sized alien mothership is charging its planet-killer cannon over Earth. Your carrier is the only ship in range. Knock out its turrets and shield generators, then burn the core before the cannon fires.",how:"🎯 Destroy: 2 turrets → 2 shield generators → the CORE. Dodge fighter swarms + falling asteroids."},
+{id:"breaker",n:2,title:"Asteroid Breaker",genre:"Rock Smasher",diff:"Easy",time:"2–4 min",ctrl:"Shoot big rocks — they split!",grad:"linear-gradient(135deg,#1c2a4a,#475569 55%,#94a3b8)",plot:"A mining colony is trapped inside a collapsing asteroid belt. The big rocks are rolling straight for the colony domes. Your carrier's cannons are the only thing that can crack them apart.",how:"🪨 Big rocks split into medium, then small. Clear every wave. Watch for the bonus alien saucer!"},
+{id:"nebula",n:3,title:"Nebula Run",genre:"Side-Scroll Escort",diff:"Medium",time:"~90 sec run",ctrl:"Fly right — survive the nebula",grad:"linear-gradient(135deg,#2e1065,#7c3aed 55%,#ec4899)",plot:"Three colony ships are blind inside the Violet Nebula and pirates are hunting them. You fly point in a fast side-on run — blast everything in the way and reach the far side of the nebula.",how:"🚀 Side-scrolling! Reach 100% distance. If too many raiders slip past you, the convoy is lost."},
+{id:"ring",n:4,title:"Orbital Ring",genre:"360° Defence",diff:"Hard",time:"Survival waves",ctrl:"Centre turret — aim with mouse / touch",grad:"linear-gradient(135deg,#082f2e,#0d9488 55%,#37e6ff)",plot:"Your carrier is docked dead-centre in Earth's orbital ring station, guns only. Aliens are coming from every direction at once to tear the ring apart. You are the ring's last turret.",how:"🎯 You stay in the centre. Aim + fire in ANY direction. Nothing must reach the centre."},
+{id:"armada",n:5,title:"Alien Armada",genre:"Formation Blaster",diff:"Medium",time:"Formation waves",ctrl:"Classic formation shooting",grad:"linear-gradient(135deg,#052e16,#16a34a 55%,#a3e635)",plot:"The Armada flies in perfect battle formations, marching across the sky and diving at your carrier one by one. Break the formation before it lands — row by row, ship by ship.",how:"👾 Clear the whole formation before it descends to your line. Divers are worth double. Don't let them land!"},
+{id:"rescue",n:6,title:"Void Rescue",genre:"Rescue Mission",diff:"Medium",time:"Rescue 8 pods",ctrl:"Shoot aliens — FLY OVER pods to save them",grad:"linear-gradient(135deg,#0c2d4d,#0369a1 55%,#38bdf8)",plot:"A passenger liner broke up in the void. Eight escape pods are drifting with people inside — and alien scavengers are closing in to grab them. Shoot the scavengers. Never shoot a pod.",how:"🛟 Fly OVER a pod to tractor it in. Rescue 8 to win. Shooting a pod costs you dearly — aim carefully!"},
+{id:"storm",n:7,title:"Plasma Storm",genre:"Energy Survival",diff:"Hard",time:"Survive the storm",ctrl:"Manage energy — collect cells",grad:"linear-gradient(135deg,#3b0764,#9333ea 55%,#facc15)",plot:"Your carrier is caught inside a plasma storm with a dying reactor. Blasting rocks shakes loose energy cells — grab them or go dark forever. Lightning strikes without warning.",how:"⚡ Your energy drains constantly. Destroy rocks → collect the glowing cells. Survive to 100% storm progress."},
+{id:"convoy",n:8,title:"Convoy Shield",genre:"Convoy Defence",diff:"Medium",time:"Protect 6 crossings",ctrl:"Defend ships crossing above you",grad:"linear-gradient(135deg,#431407,#ea580c 55%,#fbbf24)",plot:"Six unarmed cargo ships must cross a war zone, one lane at a time. Alien dive-bombers are picking them off from above. Your carrier is their only shield.",how:"🛡️ Cargo ships cross at the top. Shoot the divers BEFORE they hit a ship. Keep at least 3 ships alive to the end."},
+{id:"blackhole",n:9,title:"Black Hole Edge",genre:"Gravity Shooter",diff:"Hard",time:"Destroy 4 spires",ctrl:"Your shots BEND around the black hole",grad:"linear-gradient(135deg,#000000,#312e81 60%,#818cf8)",plot:"Aliens built four weapon spires in orbit around a black hole, feeding on its power. Gravity bends everything — including your cannon fire. Learn the curve, or feed the hole.",how:"🕳️ Gravity pulls you AND your bullets toward the hole. Aim off-target and let your shots curve in. Destroy 4 spires."},
+{id:"titan",n:10,title:"Titan Clash",genre:"1v1 Boss Duel",diff:"Hard",time:"Boss duel",ctrl:"Duel an enemy Titan carrier",grad:"linear-gradient(135deg,#450a0a,#dc2626 55%,#f97316)",plot:"One ship. One duel. The alien Titan-class carrier that destroyed three fleets has come for yours. Broadside against broadside, shield against shield — winner takes this sector of space.",how:"⚔️ 1v1 duel! Titan has a regenerating shield — burn it down, then hit the hull. Grab repair orbs when they drop."}
+];
+/* ============ STATE ============ */
+var cv=document.getElementById('game'),ctx=cv.getContext('2d');
+var W=900,H=560;
+var credits=0,bestScore=0,cleared={},current=0,running=false,paused=false,soundOn=true,raf=null,lastT=0;
+var keys={},pointer={down:false,x:450,y:480},touchMove=0,touchFire=false;
+var S=null; // game state
+var AC=null;
+function beep(f,d,type,v){if(!soundOn)return;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.08));o.stop(AC.currentTime+(d||.08));}catch(e){}}
+function sndShoot(){beep(880,.06,'square',.03)} function sndBoom(){beep(90,.25,'sawtooth',.09);beep(55,.3,'triangle',.08)} function sndHit(){beep(220,.08,'square',.05)} function sndGood(){beep(660,.1,'sine',.06);setTimeout(function(){beep(990,.14,'sine',.06)},90)} function sndBad(){beep(160,.25,'sawtooth',.07)}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},2600)}
+function fmt(n){return n.toLocaleString('en-US')}
+/* stars */
+var stars=[];for(var i=0;i<140;i++)stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*1.8+.4,v:Math.random()*.5+.15});
+/* ============ HUB ============ */
+var grid=document.getElementById('grid');
+function renderGrid(f){
+  grid.innerHTML='';
+  GAMES.forEach(function(g,idx){
+    if(f&&f!=='all'&&g.diff!==f)return;
+    var d=document.createElement('article');d.className='card';
+    d.innerHTML='<div class="card-top" style="background:'+g.grad+'"><span class="no">'+String(g.n).padStart(2,'0')+'</span><span class="badge">'+g.genre+'</span></div>'+
+    '<div class="card-body"><h3>'+g.n+'. '+g.title+(cleared[g.id]?' ✅':'')+'</h3><p class="plot">'+g.plot+'</p>'+
+    '<div class="meta"><span class="gold">◆ '+g.diff+'</span><span>⏱ '+g.time+'</span><span>'+g.ctrl+'</span></div>'+
+    '<button class="btn play-btn">▶ PLAY — '+g.title.toUpperCase()+'</button></div>';
+    d.querySelector('.play-btn').addEventListener('click',function(){openGame(idx,true)});
+    grid.appendChild(d);
+  });
+}
+renderGrid('all');
+document.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){document.querySelectorAll('.chip').forEach(function(x){x.classList.remove('active')});c.classList.add('active');renderGrid(c.getAttribute('data-f'))})});
+document.getElementById('playFeatured').addEventListener('click',function(){openGame(0,true)});
+document.getElementById('randomBtn').addEventListener('click',function(){openGame(Math.floor(Math.random()*10),true);toast('🎲 Random mission selected!')});
+function syncTop(){document.getElementById('creditsTop').textContent=fmt(credits);document.getElementById('statCredits').textContent=fmt(credits);document.getElementById('statBest').textContent=fmt(bestScore);document.getElementById('statCleared').textContent=Object.keys(cleared).length+' / 10'}
+/* ============ OPEN / STAGE ============ */
+var stage=document.getElementById('stage'),overlay=document.getElementById('overlay');
+function openGame(idx,scroll){
+  current=idx;stopLoop();
+  var g=GAMES[idx];
+  document.getElementById('stageKicker').textContent='MISSION '+String(g.n).padStart(2,'0')+' • '+g.genre.toUpperCase()+' • '+g.diff.toUpperCase();
+  document.getElementById('stageTitle').textContent=g.title;
+  document.getElementById('stageStory').textContent=g.plot;
+  document.getElementById('stageHow').textContent=g.how;
+  document.getElementById('ovTitle').textContent=g.title;
+  document.getElementById('ovText').textContent=g.how+' Press LAUNCH when ready.';
+  overlay.classList.remove('hidden');
+  stage.classList.add('open');
+  newState(g); drawFrame(0);
+  if(scroll)stage.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('backBtn').addEventListener('click',function(){stopLoop();stage.classList.remove('open');window.scrollTo({top:0,behavior:'smooth'})});
+document.getElementById('prevBtn').addEventListener('click',function(){openGame((current+9)%10,true)});
+document.getElementById('nextBtn').addEventListener('click',function(){openGame((current+1)%10,true)});
+document.getElementById('startBtn').addEventListener('click',startGame);
+document.getElementById('restartBtn').addEventListener('click',function(){newState(GAMES[current]);startGame()});
+document.getElementById('pauseBtn').addEventListener('click',togglePause);
+document.getElementById('soundBtn').addEventListener('click',function(){soundOn=!soundOn;this.textContent=soundOn?'🔊 Sound: On':'🔇 Sound: Off'});
+function togglePause(){if(!running)return;paused=!paused;document.getElementById('pauseBtn').textContent=paused?'▶ Resume':'⏸ Pause';if(paused){drawFrame(0);ctx.fillStyle='rgba(2,4,14,.6)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='900 44px Orbitron,sans-serif';ctx.textAlign='center';ctx.fillText('PAUSED',W/2,H/2)}}
+function startGame(){if(AC&&AC.state==='suspended')AC.resume();overlay.classList.add('hidden');stopLoop();running=true;paused=false;document.getElementById('pauseBtn').textContent='⏸ Pause';lastT=performance.now();raf=requestAnimationFrame(loop)}
+function stopLoop(){running=false;if(raf)cancelAnimationFrame(raf);raf=null}
+function endGame(win,msg){
+  stopLoop();
+  if(win){cleared[GAMES[current].id]=true;credits+=S.score;if(S.score>bestScore)bestScore=S.score;sndGood()}else{sndBad()}
+  syncTop();renderGrid(document.querySelector('.chip.active').getAttribute('data-f'));
+  document.getElementById('ovTitle').textContent=win?'🏆 MISSION COMPLETE!':'💥 CARRIER DOWN';
+  document.getElementById('ovText').textContent=msg+' Final score: '+fmt(S.score)+(win?' • Credits banked: +'+fmt(S.score):'');
+  document.querySelector('#overlay .btn').textContent=win?'▶ PLAY AGAIN':'↻ TRY AGAIN';
+  overlay.classList.remove('hidden');
+}
+/* ============ INPUT ============ */
+window.addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;if(e.key===' '){keys.space=true;e.preventDefault()}if((e.key==='p'||e.key==='P')&&running)togglePause()});
+window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;if(e.key===' ')keys.space=false});
+function cvPos(e){var r=cv.getBoundingClientRect();var t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)/r.width*W,y:(t.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',function(e){pointer.down=true;var p=cvPos(e);pointer.x=p.x;pointer.y=p.y;if(running&&!paused&&S)S.firing=true});
+cv.addEventListener('pointermove',function(e){if(!pointer.down)return;var p=cvPos(e);pointer.x=p.x;pointer.y=p.y});
+window.addEventListener('pointerup',function(){pointer.down=false;if(S)S.firing=false});
+function bindHold(id,down,up){var el=document.getElementById(id);el.addEventListener('pointerdown',function(e){e.preventDefault();down()});el.addEventListener('pointerup',up);el.addEventListener('pointerleave',up)}
+bindHold('tLeft',function(){touchMove=-1},function(){if(touchMove<0)touchMove=0});
+bindHold('tRight',function(){touchMove=1},function(){if(touchMove>0)touchMove=0});
+bindHold('tFire',function(){touchFire=true;if(S)S.firing=true},function(){touchFire=false;if(S)S.firing=false});
+function firing(){return keys.space||touchFire||pointer.down||(S&&S.firing&&pointer.down)}
+/* ============ STATE FACTORY ============ */
+function newState(g){
+  S={id:g.id,score:0,hull:100,t:0,wave:1,fireCd:0,spawnCd:0,obj:'',bullets:[],ebullets:[],enemies:[],rocks:[],parts:[],fx:[],pickups:[],pods:[],ships:[],px:450,py:490,angle:-Math.PI/2,energy:100,progress:0,rescued:0,crossed:0,shipsLost:0,formDir:1,formX:0,titanShield:100,titanHull:100,specCd:0,msg:'',msgT:0,lightT:4};
+  if(g.id==='siege'){S.parts=[{k:'turret',x:300,y:110,r:26,hp:40,max:40},{k:'turret',x:600,y:110,r:26,hp:40,max:40},{k:'gen',x:380,y:60,r:22,hp:35,max:35},{k:'gen',x:520,y:60,r:22,hp:35,max:35},{k:'core',x:450,y:95,r:30,hp:80,max:80}];S.obj='Destroy turrets';S.mothHp=100}
+  if(g.id==='breaker'){spawnWaveRocks(5);S.obj='Clear wave 1'}
+  if(g.id==='nebula'){S.py=280;S.px=130;S.obj='Reach 100% distance';S.passed=0}
+  if(g.id==='ring'){S.px=450;S.py=280;S.obj='Survive — protect the centre';S.ringHp=100;S.waveSpawned=0;S.waveQuota=10}
+  if(g.id==='armada'){buildFormation();S.obj='Clear the formation'}
+  if(g.id==='rescue'){for(var i=0;i<8;i++)S.pods.push({x:90+Math.random()*720,y:80+Math.random()*300,taken:false});S.obj='Rescued 0 / 8'}
+  if(g.id==='storm'){S.obj='Survive the storm: 0%'}
+  if(g.id==='convoy'){S.obj='Ships safe: 0 / 6'}
+  if(g.id==='blackhole'){S.parts=[{k:'spire',x:180,y:110,r:24,hp:45,max:45},{k:'spire',x:720,y:110,r:24,hp:45,max:45},{k:'spire',x:180,y:300,r:24,hp:45,max:45},{k:'spire',x:720,y:300,r:24,hp:45,max:45}];S.obj='Spires left: 4'}
+  if(g.id==='titan'){S.obj='Titan shield 100% • Hull 100%'}
+  updateHUD();
+}
+function buildFormation(){S.enemies=[];for(var r=0;r<4;r++)for(var c=0;c<8;c++)S.enemies.push({type:'form',bx:190+c*66,by:70+r*52,x:190+c*66,y:70+r*52,hp:1,diving:false,vx:0,vy:0,ph:Math.random()*6})}
+function spawnWaveRocks(n){for(var i=0;i<n;i++)S.rocks.push(mkRock(46+Math.random()*14,90+Math.random()*680,40+Math.random()*60))}
+function mkRock(r,x,y){var pts=[];var n=9;for(var i=0;i<n;i++)pts.push(.75+Math.random()*.45);return{x:x,y:y,r:r,vx:(Math.random()-.5)*36,vy:22+Math.random()*38,rot:Math.random()*6,vr:(Math.random()-.5)*.8,pts:pts,hp:r>36?3:(r>24?2:1)}}
+function boom(x,y,col,n){for(var i=0;i<(n||14);i++){var a=Math.random()*6.28,s=40+Math.random()*160;S.fx.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.5+Math.random()*.4,c:col||'#ffb347',r:2+Math.random()*3})}}
+function hurt(dmg){S.hull-=dmg;sndHit();boom(S.px,S.py,'#ff4d6d',8);if(S.hull<=0){S.hull=0;if(S.id==='ring'){/* ring uses ringHp */}endGame(false,'Your carrier was destroyed. The fleet will remember this run — jump back in and take the mission again.')}}
+</script>
+<script>
+"use strict";
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy)}
+function updateHUD(){
+  if(!S)return;
+  document.getElementById('hudScore').textContent=fmt(S.score);
+  document.getElementById('hudHullTxt').textContent=Math.ceil(S.id==='ring'?S.ringHp:S.hull)+'%';
+  document.getElementById('hudHull').style.width=clamp(S.id==='ring'?S.ringHp:S.hull,0,100)+'%';
+  document.getElementById('hudObj').textContent=S.obj;
+  document.getElementById('hudWave').textContent=(S.id==='nebula'||S.id==='storm')?Math.floor(S.progress)+'%':('Wave '+S.wave+' • '+Math.floor(S.t)+'s');
+  document.getElementById('hudCredits').textContent=fmt(credits+S.score);
+}
+function movePlayer(dt,spd){
+  var vx=0,vy=0;
+  if(keys['a']||keys['arrowleft'])vx-=1; if(keys['d']||keys['arrowright'])vx+=1;
+  if(keys['w']||keys['arrowup'])vy-=1; if(keys['s']||keys['arrowdown'])vy+=1;
+  vx+=touchMove;
+  if(pointer.down){var dx=pointer.x-S.px,dy=pointer.y-S.py;if(Math.abs(dx)>6)vx+=dx/60;if(Math.abs(dy)>6)vy+=dy/60}
+  var m=Math.sqrt(vx*vx+vy*vy);if(m>1){vx/=m;vy/=m}
+  S.px=clamp(S.px+vx*spd*dt,36,W-36); S.py=clamp(S.py+vy*spd*dt,60,H-30);
+}
+function shoot(dt,rate,spread,ang){
+  S.fireCd-=dt;
+  if(!firing()||S.fireCd>0)return;
+  S.fireCd=rate; sndShoot();
+  var a=(ang!==undefined)?ang:-Math.PI/2;
+  if(S.id==='ring'){a=Math.atan2(pointer.y-S.py,pointer.x-S.px);if(!pointer.down&&!keys.space)return;S.bullets.push({x:S.px+Math.cos(a)*30,y:S.py+Math.sin(a)*30,vx:Math.cos(a)*620,vy:Math.sin(a)*620,r:5});return}
+  S.bullets.push({x:S.px-14,y:S.py-22,vx:0,vy:-640,r:5});
+  S.bullets.push({x:S.px+14,y:S.py-22,vx:0,vy:-640,r:5});
+  if(spread){S.bullets.push({x:S.px,y:S.py-26,vx:-110,vy:-600,r:5});S.bullets.push({x:S.px,y:S.py-26,vx:110,vy:-600,r:5})}
+}
+function eShoot(x,y,spd,dmg){var a=Math.atan2(S.py-y,S.px-x);S.ebullets.push({x:x,y:y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:5,dmg:dmg||7})}
+function spawnFighter(side){S.enemies.push({type:'fighter',x:side?W+30:-30,y:60+Math.random()*220,vx:side?-120:120,vy:30,hp:2,fireT:1+Math.random()*2,ph:Math.random()*6})}
+function spawnRaider(){S.enemies.push({type:'raider',x:W+30,y:50+Math.random()*440,vx:-(130+Math.random()*90+S.wave*8),vy:(Math.random()-.5)*40,hp:2,fireT:2})}
+function addScore(n){S.score+=n;if(S.score<0)S.score=0}
+/* ================= UPDATE ================= */
+function update(dt){
+  S.t+=dt; S.fireCd-=0; // fireCd handled in shoot
+  stars.forEach(function(st){st.y+=st.v*dt*22;if(st.y>H){st.y=0;st.x=Math.random()*W}});
+  var id=S.id;
+  /* --- movement per game --- */
+  if(id==='ring'){S.px=450;S.py=280;S.angle=Math.atan2(pointer.y-280,pointer.x-450)}
+  else if(id==='nebula'){movePlayer(dt,320);S.px=clamp(S.px,60,420)}
+  else movePlayer(dt,300);
+  /* --- shooting per game --- */
+  if(id==='titan')shoot(dt,.16,S.t>0&&((S.t*2)%3<1.5));
+  else if(id==='storm')shoot(dt,.15,false);
+  else shoot(dt,.15,false);
+  if(id==='storm'&&firing())S.energy-=dt*1.2;
+  /* --- spawns & logic per game --- */
+  S.spawnCd-=dt;
+  if(id==='siege'){
+    if(S.spawnCd<=0){S.spawnCd=2.4;spawnFighter(Math.random()<.5);if(Math.random()<.5)S.rocks.push(mkRock(26+Math.random()*16,80+Math.random()*740,-40))}
+    S.parts.forEach(function(p){if(p.hp>0&&p.k==='turret'){p.fireT=(p.fireT||1.5)-dt;if(p.fireT<=0){p.fireT=1.6+Math.random();eShoot(p.x,p.y+16,240,8)}}});
+    var gens=S.parts.filter(function(p){return p.k==='gen'&&p.hp>0}).length;
+    var turs=S.parts.filter(function(p){return p.k==='turret'&&p.hp>0}).length;
+    var core=S.parts[4];
+    S.obj=turs>0?('Turrets left: '+turs):(gens>0?('Shield generators left: '+gens):'CORE EXPOSED — DESTROY IT!');
+    if(core.hp<=0){addScore(500);endGame(true,'The mothership core blew in a chain reaction and Earth is safe. Legendary flying, Captain.')}
+  }
+  if(id==='breaker'){
+    if(Math.random()<dt*.12)S.enemies.push({type:'saucer',x:-30,y:60,vx:150,vy:0,hp:1,fireT:99});
+    if(S.rocks.length===0&&S.enemies.length===0){if(S.wave>=3){endGame(true,'Three waves of giant rocks cracked apart — the mining colony is safe and the miners are cheering your name.')}else{S.wave++;spawnWaveRocks(4+S.wave);toast('🪨 Wave '+S.wave+' incoming!')}}
+    S.obj='Wave '+S.wave+' — rocks left: '+S.rocks.length;
+  }
+  if(id==='nebula'){
+    S.progress=S.t/90*100;
+    if(S.spawnCd<=0){S.spawnCd=Math.max(.55,1.3-S.t*.008);spawnRaider();if(Math.random()<.55)S.rocks.push({x:W+40,y:Math.random()*H,r:20+Math.random()*20,vx:-150,vy:0,rot:0,vr:1,pts:[1,1,1,1,1,1,1,1,1],hp:2})}
+    S.obj='Distance '+Math.floor(S.progress)+'% • Raiders slipped past: '+(S.passed||0)+' / 6';
+    if(S.progress>=100)endGame(true,'You punched through the far side of the nebula with the colony ships behind you. Clean run, Captain.');
+    if((S.passed||0)>=6)endGame(false,'Too many raiders slipped past and the convoy was picked apart inside the nebula.');
+  }
+  if(id==='ring'){
+    if(S.spawnCd<=0&&S.enemies.length<4+S.wave*3&&S.waveSpawned<S.waveQuota){S.spawnCd=.9;S.waveSpawned++;var side=Math.floor(Math.random()*4),ex,ey;if(side===0){ex=Math.random()*W;ey=-30}else if(side===1){ex=Math.random()*W;ey=H+30}else if(side===2){ex=-30;ey=Math.random()*H}else{ex=W+30;ey=Math.random()*H}S.enemies.push({type:'orb',x:ex,y:ey,hp:2,spd:42+S.wave*9,fireT:99})}
+    var alive=S.enemies.length;
+    S.obj='Wave '+S.wave+' • Ring integrity '+Math.ceil(S.ringHp)+'% • Hostiles: '+alive;
+    if(S.ringHp<=0)endGame(false,'The orbital ring was torn apart. Earth will rebuild it — and they will ask for you again.');
+  }
+  if(id==='armada'){
+    S.formX+=S.formDir*(26+S.wave*8)*dt;
+    var edge=false;
+    S.enemies.forEach(function(e){if(e.type==='form'&&!e.diving){e.x=e.bx+S.formX;e.y=e.by+Math.sin(S.t+e.ph)*3;if(e.x>860||e.x<40)edge=true}});
+    if(edge){S.formDir*=-1;S.enemies.forEach(function(e){if(e.type==='form')e.by+=20})}
+    if(Math.random()<dt*.5){var cand=S.enemies.filter(function(e){return e.type==='form'&&!e.diving});if(cand.length){var d=cand[Math.floor(Math.random()*cand.length)];d.diving=true;d.vx=(S.px-d.x)*.6;d.vy=150}}
+    S.enemies.forEach(function(e){if(e.type==='form'&&e.y>478)endGame(false,'The Armada landed on your position. Next time, break the formation faster, Captain.')});
+    if(S.enemies.length===0){if(S.wave>=2){endGame(true,'Formation after formation broke apart under your guns. The Armada is finished.')}else{S.wave++;buildFormation();S.formX=0;toast('👾 Formation 2 — faster and lower!')}}
+    S.obj='Formation '+S.wave+' — aliens left: '+S.enemies.length;
+  }
+  if(id==='rescue'){
+    if(S.spawnCd<=0){S.spawnCd=2.6;S.enemies.push({type:'scav',x:Math.random()<.5?-30:W+30,y:60+Math.random()*200,vx:0,vy:0,hp:2,fireT:1.5})}
+    S.pods.forEach(function(p){if(!p.taken&&dist(S.px,S.py,p.x,p.y)<46){p.taken=true;S.rescued++;addScore(200);sndGood();boom(p.x,p.y,'#3dff9e',10);toast('🛟 Pod rescued! '+S.rescued+' / 8')}});
+    S.obj='Rescued '+S.rescued+' / 8';
+    if(S.rescued>=8)endGame(true,'All eight pods are safe in your hangar. Eight crews get to go home because of you, Captain.');
+  }
+  if(id==='storm'){
+    S.progress=S.t/75*100; S.energy-=dt*1.05;
+    S.lightT-=dt;
+    if(S.lightT<=0){S.lightT=3.5+Math.random()*2;S.boltX=60+Math.random()*(W-120);S.boltT=.7}
+    if(S.boltT>0){S.boltT-=dt;if(S.boltT<=0){if(Math.abs(S.px-S.boltX)<44){hurt(14);toast('⚡ Lightning strike! Hull -14%')}boom(S.boltX,S.py,'#facc15',12)}}
+    if(S.spawnCd<=0){S.spawnCd=1.5;S.rocks.push(mkRock(24+Math.random()*18,Math.random()*W,-40))}
+    S.obj='Storm '+Math.floor(S.progress)+'% • Energy '+Math.ceil(S.energy)+'%';
+    if(S.energy<=0){S.energy=0;endGame(false,'Your reactor went dark inside the storm. The fleet will tow home an empty carrier.')}
+    if(S.progress>=100)endGame(true,'You rode out the plasma storm and burst into clear space. The reactor crew is buying the drinks.');
+  }
+  if(id==='convoy'){
+    S.shipT=(S.shipT||8)-dt;
+    var resolved=S.crossed+S.shipsLost;
+    if(S.shipT<=0&&resolved+S.ships.length<6){S.shipT=11;S.ships.push({x:-70,y:56+(resolved%3)*44,hp:3,vx:52})}
+    if(S.spawnCd<=0){S.spawnCd=1.8;S.enemies.push({type:'diver',x:80+Math.random()*740,y:-30,vx:0,vy:120+Math.random()*60,hp:1,fireT:99,target:Math.random()<.7&&S.ships.length?S.ships[Math.floor(Math.random()*S.ships.length)]:null})}
+    S.ships.forEach(function(sh){sh.x+=sh.vx*dt;if(sh.x>W+70&&!sh.done){sh.done=true;S.crossed++;addScore(250);sndGood();toast('🛡️ Cargo ship made it across! '+S.crossed+' safe')}});
+    S.ships=S.ships.filter(function(sh){return !sh.done});
+    S.obj='Ships safe: '+S.crossed+' / 6 • Lost: '+S.shipsLost;
+    if(S.shipsLost>3)endGame(false,'Too many cargo ships were lost in the crossing. The convoy route is closed.');
+    if(S.crossed+S.shipsLost>=6&&S.ships.length===0){if(S.crossed>=3)endGame(true,'The convoy got through — '+S.crossed+' of 6 ships delivered their cargo because your carrier held the line.');else endGame(false,'Only '+S.crossed+' ships made it. Not enough to keep the colonies supplied.')}
+  }
+  if(id==='blackhole'){
+    /* gravity on player */
+    var ga=Math.atan2(200-S.py,450-S.px);S.px+=Math.cos(ga)*26*dt;S.py+=Math.sin(ga)*26*dt;
+    if(S.spawnCd<=0){S.spawnCd=3;S.rocks.push(mkRock(20+Math.random()*14,Math.random()<.5?60:W-60,60+Math.random()*180))}
+    var left=S.parts.filter(function(p){return p.hp>0}).length;
+    S.obj='Spires left: '+left;
+    if(left===0)endGame(true,'All four spires spiralled into the black hole in pieces. Nothing feeds on that darkness anymore.');
+  }
+  if(id==='titan'){
+    var tx=450+Math.sin(S.t*.55)*270;
+    S.titanX=tx;
+    S.titanFire=(S.titanFire||1.2)-dt;
+    S.sinceHit=(S.sinceHit||0)+dt;
+    if(S.sinceHit>3&&S.titanShield<100)S.titanShield=Math.min(100,S.titanShield+dt*7);
+    if(S.titanFire<=0){S.titanFire=S.titanShield>0?1.1:.8;eShoot(tx-40,120,270,8);eShoot(tx+40,120,270,8);if(S.titanHull<55)eShoot(tx,126,300,9)}
+    if(Math.random()<dt*.25)S.pickups.push({x:80+Math.random()*740,y:-20,vy:70,kind:'repair'});
+    S.obj='Titan shield '+Math.ceil(S.titanShield)+'% • Hull '+Math.ceil(S.titanHull)+'%';
+    if(S.titanHull<=0){addScore(800);endGame(true,'The Titan carrier broke apart in a ring of fire. Three lost fleets are avenged. This sector is yours, Captain.')}
+  }
+  /* --- enemies movement --- */
+  S.enemies.forEach(function(e){
+    e.ph=(e.ph||0)+dt*4;
+    if(e.type==='fighter'){e.x+=e.vx*dt;e.y+=Math.sin(e.ph)*30*dt+14*dt;e.fireT-=dt;if(e.fireT<=0){e.fireT=2+Math.random();eShoot(e.x,e.y,230,6)}}
+    if(e.type==='raider'){e.x+=e.vx*dt;e.y+=e.vy*dt}
+    if(e.type==='saucer'){e.x+=e.vx*dt}
+    if(e.type==='orb'){var a=Math.atan2(280-e.y,450-e.x);e.x+=Math.cos(a)*e.spd*dt;e.y+=Math.sin(a)*e.spd*dt;if(dist(e.x,e.y,450,280)<42){e.hp=0;e.hitRing=true;S.ringHp-=12;sndBad();boom(450,280,'#ff4d6d',16);if(S.ringHp<=0)S.ringHp=0}}
+    if(e.type==='form'&&e.diving){e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.y>H+30){e.y=-20;e.x=S.px+(Math.random()-.5)*200}}
+    if(e.type==='scav'){var tgt=S.pods.filter(function(p){return !p.taken})[0];var tx2=tgt?tgt.x:S.px,ty2=tgt?tgt.y:S.py;var a2=Math.atan2(ty2-e.y,tx2-e.x);e.x+=Math.cos(a2)*78*dt;e.y+=Math.sin(a2)*78*dt;e.fireT-=dt;if(e.fireT<=0&&dist(e.x,e.y,S.px,S.py)<340){e.fireT=2.2;eShoot(e.x,e.y,240,6)}}
+    if(e.type==='diver'){if(e.target&&!e.target.done){var a3=Math.atan2(e.target.y-e.y,e.target.x-e.x);e.x+=Math.cos(a3)*90*dt;e.y+=Math.sin(a3)*150*dt}else e.y+=e.vy*dt}
+  });
+  /* diver vs ship */
+  if(id==='convoy'){S.enemies.forEach(function(e){if(e.type==='diver')S.ships.forEach(function(sh){if(!sh.done&&dist(e.x,e.y,sh.x,sh.y)<40){e.hp=0;sh.hp-=2;boom(sh.x,sh.y,'#ff9a5c',14);if(sh.hp<=0&&!sh.done){sh.done=true;sh.dead=true;S.shipsLost++;sndBad();toast('💥 Cargo ship lost! '+S.shipsLost+' lost')}}})});S.ships=S.ships.filter(function(sh){return !sh.dead})}
+  S.enemies=S.enemies.filter(function(e){return e.hp>0&&e.x>-70&&e.x<W+70&&e.y<H+70});
+  if(id==='nebula'){var before=S.enemies.length;S.enemies.forEach(function(e){if(e.type==='raider'&&e.x<-40){e.hp=0;S.passed=(S.passed||0)+1}});S.enemies=S.enemies.filter(function(e){return e.hp>0})}
+  if(id==='ring'){var ringDone=S.waveSpawned>=S.waveQuota&&S.enemies.length===0;if(ringDone){if(S.wave>=3){endGame(true,'Wave after wave broke against the ring — and the ring still stands. Earth sleeps safe tonight.')}else{S.wave++;S.waveSpawned=0;S.waveQuota=10+S.wave*5;S.spawnCd=0;toast('🛡️ Wave '+S.wave+' — incoming from all sides!')}}}
+  /* --- rocks --- */
+  S.rocks.forEach(function(r){r.x+=r.vx*dt;r.y+=r.vy*dt;r.rot+=r.vr*dt;if(id==='blackhole'){var a=Math.atan2(200-r.y,450-r.x);r.vx+=Math.cos(a)*60*dt;r.vy+=Math.sin(a)*60*dt}if(r.x<20||r.x>W-20)r.vx*=-1});
+  S.rocks=S.rocks.filter(function(r){return r.y<H+70&&r.hp>0});
+  if(id==='breaker'&&S.rocks.some(function(r){return r.y>H-8})){S.rocks=S.rocks.filter(function(r){return r.y<H-8});hurt(6);toast('🪨 A rock hit the colony! Hull -6%')}
+  /* --- pickups --- */
+  S.pickups.forEach(function(p){p.y+=p.vy*dt;if(dist(p.x,p.y,S.px,S.py)<42){p.got=true;if(p.kind==='repair'){S.hull=Math.min(100,S.hull+15);toast('🔧 Repair +15% hull')}else{S.energy=Math.min(130,S.energy+26);toast('⚡ Energy cell +26')}sndGood();addScore(30)}});
+  S.pickups=S.pickups.filter(function(p){return !p.got&&p.y<H+20});
+  /* --- bullets --- */
+  S.bullets.forEach(function(b){b.x+=b.vx*dt;b.y+=b.vy*dt;if(id==='blackhole'){var a=Math.atan2(200-b.y,450-b.x);b.vx+=Math.cos(a)*300*dt;b.vy+=Math.sin(a)*300*dt}});
+  S.ebullets.forEach(function(b){b.x+=b.vx*dt;b.y+=b.vy*dt});
+  /* bullet vs enemies/rocks/parts */
+  S.bullets.forEach(function(b){
+    if(b.dead)return;
+    S.enemies.forEach(function(e){if(!b.dead&&e.hp>0&&dist(b.x,b.y,e.x,e.y)<24){b.dead=true;e.hp--;if(e.hp<=0){addScore(e.type==='saucer'?300:(e.diving?150:100));sndBoom();boom(e.x,e.y,'#7CFC98',14)}}});
+    S.rocks.forEach(function(r){if(!b.dead&&dist(b.x,b.y,r.x,r.y)<r.r+4){b.dead=true;r.hp--;if(r.hp<=0){sndBoom();boom(r.x,r.y,'#cbd5e1',16);addScore(r.r>36?60:(r.r>24?40:25));if(id==='breaker'&&r.r>26){var nr=r.r*.62;S.rocks.push(mkRock(nr,r.x-16,r.y),mkRock(nr,r.x+16,r.y));S.rocks[S.rocks.length-1].vx=60;S.rocks[S.rocks.length-2].vx=-60}if(id==='storm')S.pickups.push({x:r.x,y:r.y,vy:55,kind:'cell'})}}});
+    S.parts.forEach(function(p){if(!b.dead&&p.hp>0&&dist(b.x,b.y,p.x,p.y)<p.r+5){
+      if(p.k==='core'&&S.parts.some(function(q){return q.k==='gen'&&q.hp>0})){b.dead=true;S.msg='🛡️ Core is shielded — kill the generators first!';S.msgT=1.6;return}
+      b.dead=true;p.hp-=2;sndHit();boom(b.x,b.y,'#ffe08a',5);
+      if(p.hp<=0){sndBoom();boom(p.x,p.y,'#ffb347',26);addScore(p.k==='core'?0:(p.k==='spire'?250:200));if(p.k!=='core'&&id==='siege')toast(p.k==='turret'?'💥 Turret destroyed!':'💥 Shield generator down!');if(p.k==='spire')toast('💥 Spire destroyed!')}
+    }});
+    if(id==='titan'&&!b.dead){var tx=S.titanX||450;if(Math.abs(b.x-tx)<95&&b.y<128&&b.y>52){b.dead=true;S.sinceHit=0;if(S.titanShield>0){S.titanShield-=2.4;boom(b.x,b.y,'#37e6ff',4)}else{S.titanHull-=1.6;boom(b.x,b.y,'#ff9a5c',6)}sndHit()}}
+    if(id==='rescue')S.pods.forEach(function(p){if(!b.dead&&!p.taken&&dist(b.x,b.y,p.x,p.y)<20){b.dead=true;addScore(-150);S.hull=Math.max(1,S.hull-5);sndBad();toast('⚠️ You hit a pod! -150 pts, hull -5%')}});
+  });
+  S.bullets=S.bullets.filter(function(b){return !b.dead&&b.y>-30&&b.y<H+30&&b.x>-30&&b.x<W+30});
+  /* enemy bullets vs player */
+  S.ebullets.forEach(function(b){if(dist(b.x,b.y,S.px,S.py)<24){b.dead=true;if(id!=='ring')hurt(b.dmg||7);else{S.ringHp-=6;boom(S.px,S.py,'#ff4d6d',8);if(S.ringHp<=0)endGame(false,'Enemy fire shattered the ring core.')}}});
+  S.ebullets=S.ebullets.filter(function(b){return !b.dead&&b.y>-20&&b.y<H+20&&b.x>-20&&b.x<W+20});
+  /* enemy / rock vs player */
+  S.enemies.forEach(function(e){if(e.hp>0&&id!=='ring'&&dist(e.x,e.y,S.px,S.py)<36){e.hp=0;sndBoom();boom(e.x,e.y,'#ff4d6d',14);hurt(10)}});
+  S.rocks.forEach(function(r){if(dist(r.x,r.y,S.px,S.py)<r.r+18){r.hp=0;sndBoom();boom(r.x,r.y,'#ff4d6d',14);if(id!=='ring')hurt(9)}});
+  /* fx */
+  S.fx.forEach(function(f){f.x+=f.vx*dt;f.y+=f.vy*dt;f.l-=dt});
+  S.fx=S.fx.filter(function(f){return f.l>0});
+  if(S.msgT>0)S.msgT-=dt;
+  updateHUD();
+}
+</script>
+<script>
+"use strict";
+/* ================= DRAW ================= */
+function drawCarrier(x,y,scale,flip){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale*(flip?-1:1),scale);
+  ctx.fillStyle='rgba(55,230,255,.25)';ctx.beginPath();ctx.ellipse(0,20,10,16+Math.random()*7,0,0,6.29);ctx.fill();
+  ctx.fillStyle='#dbe4ff';ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(9,-6);ctx.lineTo(30,14);ctx.lineTo(34,24);ctx.lineTo(12,20);ctx.lineTo(7,28);ctx.lineTo(-7,28);ctx.lineTo(-12,20);ctx.lineTo(-34,24);ctx.lineTo(-30,14);ctx.lineTo(-9,-6);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f5c542';ctx.fillRect(-32,12,64,5);
+  ctx.fillStyle='#16205a';ctx.beginPath();ctx.ellipse(0,-8,6,12,0,0,6.29);ctx.fill();
+  ctx.fillStyle='#37e6ff';ctx.beginPath();ctx.arc(0,-10,3.4,0,6.29);ctx.fill();
+  ctx.fillStyle='#8fa2e8';ctx.fillRect(-7,16,14,10);
+  ctx.restore();
+}
+function drawAlien(x,y,type,ph){
+  ctx.save();ctx.translate(x,y);
+  if(type==='saucer'){ctx.fillStyle='#c084fc';ctx.beginPath();ctx.ellipse(0,0,26,9,0,0,6.29);ctx.fill();ctx.fillStyle='#37e6ff';ctx.beginPath();ctx.ellipse(0,-7,11,7,0,0,6.29);ctx.fill()}
+  else if(type==='orb'){ctx.fillStyle='#ff4d6d';ctx.beginPath();ctx.arc(0,0,15,0,6.29);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,6,0,6.29);ctx.fill();ctx.strokeStyle='#ff4d6d';for(var i=0;i<4;i++){var a=ph+i*1.57;ctx.beginPath();ctx.moveTo(Math.cos(a)*15,Math.sin(a)*15);ctx.lineTo(Math.cos(a)*22,Math.sin(a)*22);ctx.stroke()}}
+  else{ctx.fillStyle='#3dff9e';ctx.beginPath();ctx.moveTo(0,16);ctx.lineTo(16,-6);ctx.lineTo(7,-14);ctx.lineTo(0,-7);ctx.lineTo(-7,-14);ctx.lineTo(-16,-6);ctx.closePath();ctx.fill();ctx.fillStyle='#052e16';ctx.beginPath();ctx.arc(0,0,4.5,0,6.29);ctx.fill();ctx.fillStyle='#ff4d6d';ctx.beginPath();ctx.arc(-6,-4,2,0,6.29);ctx.arc(6,-4,2,0,6.29);ctx.fill()}
+  ctx.restore();
+}
+function drawRock(r){
+  ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.rot);ctx.fillStyle='#7a6a58';ctx.strokeStyle='#a08b6d';ctx.lineWidth=2;ctx.beginPath();
+  for(var i=0;i<r.pts.length;i++){var a=i/r.pts.length*6.283,rad=r.r*r.pts[i];if(i===0)ctx.moveTo(Math.cos(a)*rad,Math.sin(a)*rad);else ctx.lineTo(Math.cos(a)*rad,Math.sin(a)*rad)}
+  ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(-r.r*.3,-r.r*.2,r.r*.22,0,6.29);ctx.arc(r.r*.3,r.r*.3,r.r*.16,0,6.29);ctx.fill();ctx.restore();
+}
+function hpBar(x,y,w,frac,col){ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(x-w/2,y,w,7);ctx.fillStyle=col;ctx.fillRect(x-w/2,y,w*clamp(frac,0,1),7)}
+function drawFrame(dt){
+  if(!S)return;
+  var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#060a20');g.addColorStop(1,'#02030a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(S.id==='nebula'){var ng=ctx.createRadialGradient(650,260,60,650,260,520);ng.addColorStop(0,'rgba(168,85,247,.30)');ng.addColorStop(1,'rgba(168,85,247,0)');ctx.fillStyle=ng;ctx.fillRect(0,0,W,H)}
+  if(S.id==='storm'){var sg=ctx.createRadialGradient(200,120,40,200,120,480);sg.addColorStop(0,'rgba(147,51,234,.28)');sg.addColorStop(1,'rgba(147,51,234,0)');ctx.fillStyle=sg;ctx.fillRect(0,0,W,H)}
+  ctx.fillStyle='#fff';stars.forEach(function(st){ctx.globalAlpha=.35+st.s*.4;ctx.fillRect(st.x,st.y,st.s,st.s)});ctx.globalAlpha=1;
+  /* black hole */
+  if(S.id==='blackhole'){var bh=ctx.createRadialGradient(450,200,8,450,200,95);bh.addColorStop(0,'#000');bh.addColorStop(.55,'#000');bh.addColorStop(.72,'rgba(129,140,248,.85)');bh.addColorStop(1,'rgba(129,140,248,0)');ctx.fillStyle=bh;ctx.beginPath();ctx.arc(450,200,95,0,6.29);ctx.fill();ctx.strokeStyle='rgba(245,197,66,.7)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(450,200,72,20,S.t*.4,0,6.29);ctx.stroke();ctx.fillStyle='#c7d2fe';ctx.font='700 14px Rajdhani,sans-serif';ctx.textAlign='center';ctx.fillText('⚠ GRAVITY WELL — SHOTS CURVE IN',450,322)}
+  /* mothership */
+  if(S.id==='siege'){
+    ctx.fillStyle='#2a1030';ctx.beginPath();ctx.moveTo(140,30);ctx.lineTo(760,30);ctx.lineTo(820,120);ctx.lineTo(700,158);ctx.lineTo(200,158);ctx.lineTo(80,120);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#9b7bff';ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle='#4c1d95';ctx.fillRect(200,52,500,14);
+    var gensAlive=S.parts.some(function(p){return p.k==='gen'&&p.hp>0});
+    if(gensAlive){ctx.strokeStyle='rgba(55,230,255,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(450,95,330,72,0,0,6.29);ctx.stroke()}
+    ctx.fillStyle='#f5c542';ctx.font='800 15px Orbitron,sans-serif';ctx.textAlign='center';ctx.fillText('ALIEN MOTHERSHIP',450,22);
+    S.parts.forEach(function(p){if(p.hp<=0)return;
+      if(p.k==='core'){var pul=1+Math.sin(S.t*5)*.12;ctx.save();ctx.translate(p.x,p.y);ctx.scale(pul,pul);ctx.fillStyle=gensAlive?'#64748b':'#ff2244';ctx.beginPath();ctx.arc(0,0,p.r,0,6.29);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,9,0,6.29);ctx.fill();ctx.restore();ctx.fillStyle='#fff';ctx.font='700 12px Rajdhani';ctx.fillText(gensAlive?'CORE (SHIELDED)':'CORE — HIT IT!',p.x,p.y+52)}
+      else if(p.k==='gen'){ctx.fillStyle='#37e6ff';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.29);ctx.fill();ctx.fillStyle='#03222b';ctx.font='900 16px Orbitron';ctx.fillText('⚡',p.x,p.y+6)}
+      else{ctx.fillStyle='#e2e8f0';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.29);ctx.fill();ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(p.x,p.y,10,0,6.29);ctx.fill();ctx.fillStyle='#450a0a';ctx.fillRect(p.x-3,p.y+8,6,20)}
+      hpBar(p.x,p.y-p.r-13,54,p.hp/p.max,p.k==='core'?'#ff4d6d':'#3dff9e');
+    });
+  }
+  /* spires */
+  if(S.id==='blackhole')S.parts.forEach(function(p){if(p.hp<=0)return;ctx.fillStyle='#312e81';ctx.beginPath();ctx.moveTo(p.x,p.y+26);ctx.lineTo(p.x+18,p.y-14);ctx.lineTo(p.x,p.y-30);ctx.lineTo(p.x-18,p.y-14);ctx.closePath();ctx.fill();ctx.fillStyle='#818cf8';ctx.beginPath();ctx.arc(p.x,p.y-30,7+Math.sin(S.t*4)*2,0,6.29);ctx.fill();hpBar(p.x,p.y+38,52,p.hp/p.max,'#818cf8')});
+  /* titan */
+  if(S.id==='titan'){var tx=S.titanX||450;
+    ctx.save();ctx.translate(tx,88);ctx.scale(1,-1);
+    ctx.fillStyle='#7f1d1d';ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(10,-6);ctx.lineTo(52,18);ctx.lineTo(58,28);ctx.lineTo(14,22);ctx.lineTo(8,32);ctx.lineTo(-8,32);ctx.lineTo(-14,22);ctx.lineTo(-58,28);ctx.lineTo(-52,18);ctx.lineTo(-10,-6);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#f97316';ctx.fillRect(-56,14,112,6);ctx.fillStyle='#450a0a';ctx.beginPath();ctx.ellipse(0,-8,7,13,0,0,6.29);ctx.fill();ctx.fillStyle='#ff4d6d';ctx.beginPath();ctx.arc(0,-10,4,0,6.29);ctx.fill();ctx.restore();
+    if(S.titanShield>0){ctx.strokeStyle='rgba(55,230,255,.75)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(tx,88,105,58,0,0,6.29);ctx.stroke()}
+    ctx.fillStyle='#fff';ctx.font='800 14px Orbitron';ctx.textAlign='center';ctx.fillText('TITAN-CLASS CARRIER',tx,18);
+    hpBar(tx,30,190,S.titanShield/100,'#37e6ff');hpBar(tx,42,190,S.titanHull/100,'#ff4d6d');
+    ctx.font='700 11px Rajdhani';ctx.fillStyle='#9aa6d6';ctx.fillText('SHIELD',tx-120,37);ctx.fillText('HULL',tx-112,49);
+  }
+  /* convoy ships */
+  S.ships.forEach(function(sh){ctx.save();ctx.translate(sh.x,sh.y);ctx.fillStyle='#fbbf24';ctx.fillRect(-34,-11,68,22);ctx.fillStyle='#92400e';ctx.fillRect(-10,-20,26,10);ctx.fillStyle='#fff';ctx.font='900 12px Orbitron';ctx.textAlign='center';ctx.fillText('CARGO',0,4);ctx.restore();hpBar(sh.x,sh.y-30,60,sh.hp/3,'#fbbf24')});
+  /* pods */
+  S.pods.forEach(function(p){if(p.taken)return;var bob=Math.sin(S.t*2+p.x)*4;ctx.save();ctx.translate(p.x,p.y+bob);ctx.fillStyle='#e0f2fe';ctx.beginPath();ctx.ellipse(0,0,17,12,0,0,6.29);ctx.fill();ctx.fillStyle='#0369a1';ctx.beginPath();ctx.ellipse(0,-3,8,6,0,0,6.29);ctx.fill();ctx.fillStyle=(Math.sin(S.t*6)>0?'#ff4d6d':'#7f1d1d');ctx.beginPath();ctx.arc(13,-8,3.4,0,6.29);ctx.fill();ctx.restore();ctx.fillStyle='#bae6fd';ctx.font='700 11px Rajdhani';ctx.textAlign='center';ctx.fillText('POD — FLY OVER TO RESCUE',p.x,p.y+30)});
+  /* ring station */
+  if(S.id==='ring'){ctx.strokeStyle='rgba(55,230,255,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(450,280,58,0,6.29);ctx.stroke();ctx.beginPath();ctx.arc(450,280,66,0,6.29);ctx.strokeStyle='rgba(245,197,66,.35)';ctx.stroke();hpBar(450,196,130,S.ringHp/100,'#37e6ff');ctx.fillStyle='#fff';ctx.font='700 12px Rajdhani';ctx.textAlign='center';ctx.fillText('RING INTEGRITY',450,188)}
+  /* storm lightning warning */
+  if(S.id==='storm'){if(S.boltT>0){ctx.fillStyle='rgba(250,204,21,.16)';ctx.fillRect(S.boltX-44,0,88,H);ctx.fillStyle='#facc15';ctx.font='900 22px Orbitron';ctx.textAlign='center';ctx.fillText('⚡',S.boltX,40)}
+    ctx.fillStyle='#e9d5ff';ctx.font='800 15px Orbitron';ctx.textAlign='left';ctx.fillText('ENERGY '+Math.ceil(S.energy)+'%',16,30);ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(16,38,180,9);ctx.fillStyle=S.energy>30?'#3dff9e':'#ff4d6d';ctx.fillRect(16,38,180*clamp(S.energy/100,0,1),9);
+    ctx.textAlign='right';ctx.fillStyle='#e9d5ff';ctx.fillText('STORM '+Math.floor(S.progress)+'%',W-16,30)}
+  if(S.id==='nebula'){ctx.fillStyle='#fbcfe8';ctx.font='800 15px Orbitron';ctx.textAlign='left';ctx.fillText('NEBULA '+Math.floor(S.progress)+'%',16,30);ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(16,38,220,9);ctx.fillStyle='#ec4899';ctx.fillRect(16,38,220*clamp(S.progress/100,0,1),9)}
+  /* rocks, enemies, pickups */
+  S.rocks.forEach(drawRock);
+  S.enemies.forEach(function(e){drawAlien(e.x,e.y,e.type,e.ph||0);if(e.type==='form')return});
+  S.pickups.forEach(function(p){ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle=p.kind==='repair'?'#3dff9e':'#facc15';ctx.beginPath();ctx.arc(0,0,11+Math.sin(S.t*6)*2,0,6.29);ctx.fill();ctx.fillStyle='#052e16';ctx.font='900 13px Rajdhani';ctx.textAlign='center';ctx.fillText(p.kind==='repair'?'+':'⚡',0,5);ctx.restore()});
+  /* player */
+  if(S.id==='ring'){ctx.save();ctx.translate(450,280);ctx.rotate(S.angle+Math.PI/2);ctx.translate(-450,-280);drawCarrier(450,280,1.05,false);ctx.restore()}
+  else drawCarrier(S.px,S.py,1.05,S.id==='nebula');
+  if(S.id==='nebula'){ctx.save();ctx.translate(S.px,S.py);ctx.rotate(Math.PI/2);ctx.translate(-S.px,-S.py);/* ship drawn pointing up; nebula uses side exhaust */ctx.restore()}
+  /* bullets */
+  S.bullets.forEach(function(b){ctx.fillStyle='#ffe08a';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.29);ctx.fill();ctx.fillStyle='rgba(245,197,66,.35)';ctx.beginPath();ctx.arc(b.x,b.y,b.r+4,0,6.29);ctx.fill()});
+  S.ebullets.forEach(function(b){ctx.fillStyle='#ff4d6d';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.29);ctx.fill()});
+  /* fx */
+  S.fx.forEach(function(f){ctx.globalAlpha=clamp(f.l*2,0,1);ctx.fillStyle=f.c;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.29);ctx.fill()});ctx.globalAlpha=1;
+  /* centre message */
+  if(S.msgT>0){ctx.fillStyle='rgba(0,0,0,.65)';var wdt=ctx.measureText(S.msg).width;ctx.font='700 19px Rajdhani';ctx.fillRect(W/2-ctx.measureText(S.msg).width/2-16,H-118,ctx.measureText(S.msg).width+32,34);ctx.fillStyle='#ffe08a';ctx.textAlign='center';ctx.fillText(S.msg,W/2,H-94)}
+  if(!running&&!overlay.classList.contains('hidden')===false){}
+}
+/* ================= LOOP ================= */
+function loop(now){
+  if(!running)return;
+  var dt=Math.min(.033,(now-lastT)/1000||.016);lastT=now;
+  if(!paused){update(dt);drawFrame(dt)}
+  raf=requestAnimationFrame(loop);
+}
+/* ============ ADS (opt-in only) ============ */
+/* AdSense config — real ads serve only after Google approves the site and
+   this game runs on 40playinternational.com. Until then the slot below is a
+   fixed-size placeholder that earns nothing. Ads NEVER interrupt play:
+   the Watch Ad button lives only on the hub and on the mission/game-over
+   overlay, and a simulated ad plays only when the player presses it. */
+var AD_CONFIG={publisherId:"ca-pub-9234290287559146",format:"placeholder",simulatedSeconds:5};
+function watchAd(slotId,btn){
+  var slot=document.getElementById(slotId);if(!slot||btn.disabled)return;
+  btn.disabled=true;slot.classList.add('show');
+  var count=slot.querySelector('.ad-count');var left=AD_CONFIG.simulatedSeconds;
+  if(count)count.textContent='Ad ends in '+left+'…';
+  var iv=setInterval(function(){
+    left--;
+    if(left>0){if(count)count.textContent='Ad ends in '+left+'…';return}
+    clearInterval(iv);
+    if(count)count.textContent='Thanks for watching!';
+    setTimeout(function(){slot.classList.remove('show');btn.disabled=false;if(count)count.textContent=''},900);
+  },1000);
+}
+document.querySelectorAll('[data-watch-ad]').forEach(function(b){b.addEventListener('click',function(){watchAd(b.getAttribute('data-watch-ad'),b)})});
+/* init preview */
+openGame(0,false);
+syncTop();
+</script>
+</body>
+</html>

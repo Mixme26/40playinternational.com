@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Reversi Flip</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root{
+        --bg:#070604;
+        --panel:#14100a;
+        --panel2:#1d170d;
+        --gold:#e8b93c;
+        --gold-hi:#ffe27a;
+        --gold-dim:#9a7a24;
+        --ink:#f5ecd7;
+        --muted:#b8a888;
+        --felt:#0e2b1e;
+        --felt2:#123826;
+        --line:#c9a227;
+        --danger:#e0654a;
+        --radius:14px;
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; }
+      body{
+        background:
+          radial-gradient(1200px 600px at 50% -10%, rgba(232,185,60,.14), transparent 60%),
+          var(--bg);
+        color:var(--ink);
+        font-family: Georgia, "Times New Roman", serif;
+        min-height:100vh;
+        display:flex; flex-direction:column; align-items:center;
+        padding:18px 14px 28px;
+      }
+      header{ text-align:center; margin-bottom:10px; }
+      h1{
+        margin:0; font-size:clamp(1.7rem, 6vw, 2.6rem); letter-spacing:.04em;
+        background:linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, var(--gold-dim));
+        -webkit-background-clip:text; background-clip:text; color:transparent;
+        text-shadow:0 2px 18px rgba(232,185,60,.15);
+      }
+      .tagline{ margin:4px 0 0; color:var(--muted); font-style:italic; font-size:.95rem; }
+
+      .scorebar{
+        display:flex; gap:10px; width:min(560px, 100%); margin:12px 0 10px;
+      }
+      .scorecard{
+        flex:1; background:linear-gradient(180deg, var(--panel2), var(--panel));
+        border:1px solid rgba(232,185,60,.35); border-radius:var(--radius);
+        padding:10px 14px; display:flex; align-items:center; gap:12px;
+        transition:border-color .25s, box-shadow .25s;
+      }
+      .scorecard.active{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold), 0 0 22px rgba(232,185,60,.25); }
+      .chip{
+        width:34px; height:34px; border-radius:50%; flex:0 0 auto;
+        box-shadow: inset 0 -4px 8px rgba(0,0,0,.45), inset 0 3px 5px rgba(255,255,255,.35), 0 2px 6px rgba(0,0,0,.6);
+      }
+      .chip.gold{ background:radial-gradient(circle at 32% 28%, var(--gold-hi), var(--gold) 55%, #8a6414); }
+      .chip.ivory{ background:radial-gradient(circle at 32% 28%, #ffffff, #e9e2d2 55%, #a99f88); }
+      .scorecard .who{ font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+      .scorecard .num{ font-size:1.7rem; font-weight:bold; line-height:1; }
+
+      #status{
+        min-height:1.5em; text-align:center; font-size:1.05rem; color:var(--gold-hi);
+        margin:2px 0 12px; width:min(560px,100%);
+      }
+
+      .boardwrap{
+        width:min(560px, 100%);
+        background:linear-gradient(160deg, #2a1f0e, #171106);
+        border:1px solid rgba(232,185,60,.5);
+        border-radius:18px; padding:12px;
+        box-shadow:0 18px 50px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,226,122,.25);
+      }
+      #board{
+        display:grid; grid-template-columns:repeat(8, 1fr); gap:4px;
+        background:var(--felt);
+        border-radius:10px; padding:6px;
+        box-shadow: inset 0 0 30px rgba(0,0,0,.55);
+      }
+      .cell{
+        position:relative; aspect-ratio:1/1; border-radius:6px;
+        background:linear-gradient(160deg, var(--felt2), var(--felt));
+        border:1px solid rgba(0,0,0,.5);
+        display:flex; align-items:center; justify-content:center;
+        padding:0; cursor:default; -webkit-tap-highlight-color:transparent;
+      }
+      .cell.hint{ cursor:pointer; }
+      .cell.hint::after{
+        content:""; width:26%; height:26%; border-radius:50%;
+        border:2px solid rgba(232,185,60,.75); background:rgba(232,185,60,.18);
+        animation:pulse 1.4s ease-in-out infinite;
+      }
+      .cell.hint:hover, .cell.hint:focus-visible{ background:linear-gradient(160deg, #175233, #0f3524); outline:none; }
+      .cell.lastmove{ box-shadow: inset 0 0 0 2px rgba(255,226,122,.85); }
+      @keyframes pulse{ 0%,100%{ transform:scale(1); opacity:.8;} 50%{ transform:scale(1.25); opacity:1;} }
+
+      .disc{
+        width:86%; height:86%; border-radius:50%; position:relative;
+        transform-style:preserve-3d;
+        box-shadow: inset 0 -5px 9px rgba(0,0,0,.5), inset 0 4px 6px rgba(255,255,255,.35), 0 3px 7px rgba(0,0,0,.65);
+      }
+      .disc::after{
+        content:""; position:absolute; inset:16%; border-radius:50%;
+        border:2px solid rgba(0,0,0,.18);
+        box-shadow: inset 0 2px 4px rgba(0,0,0,.25);
+      }
+      .disc.gold{ background:radial-gradient(circle at 32% 27%, var(--gold-hi), var(--gold) 52%, #7d5c10); }
+      .disc.ivory{ background:radial-gradient(circle at 32% 27%, #ffffff, #ece4d1 52%, #9d927a); }
+      .disc.placed{ animation:drop .28s cubic-bezier(.2,1.6,.4,1); }
+      @keyframes drop{ 0%{ transform:scale(1.45);} 100%{ transform:scale(1);} }
+      .disc.flipping{ animation:flip .45s ease-in-out; }
+      @keyframes flip{ 0%{ transform:rotateY(0);} 50%{ transform:rotateY(90deg) scale(1.06);} 100%{ transform:rotateY(0);} }
+
+      .controls{
+        display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center;
+        width:min(560px,100%); margin-top:16px;
+      }
+      button, select{
+        font-family:inherit; font-size:1rem; border-radius:10px; cursor:pointer;
+        padding:8px 18px;
+      }
+      .btn-gold{
+        background:linear-gradient(180deg, var(--gold-hi), var(--gold) 60%, #b8892a);
+        color:#241a02; border:1px solid #6d5210; font-weight:bold; letter-spacing:.03em;
+        box-shadow:0 4px 14px rgba(232,185,60,.3);
+      }
+      .btn-gold:active{ transform:translateY(1px); }
+      .btn-ghost{
+        background:transparent; color:var(--gold); border:1px solid rgba(232,185,60,.55);
+      }
+      .btn-ghost:disabled{ opacity:.35; cursor:default; }
+      select{
+        background:var(--panel2); color:var(--ink); border:1px solid rgba(232,185,60,.55);
+      }
+      label.diff{ color:var(--muted); font-size:.95rem; display:flex; align-items:center; gap:8px; }
+
+      .howto{
+        width:min(560px,100%); margin-top:18px; color:var(--muted); font-size:.92rem; line-height:1.55;
+        background:rgba(255,255,255,.03); border:1px solid rgba(232,185,60,.18);
+        border-radius:var(--radius); padding:12px 16px;
+      }
+      .howto strong{ color:var(--gold); }
+
+      #confetti{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:40; }
+      .confetto{
+        position:absolute; top:-14px; width:9px; height:14px; border-radius:2px;
+        animation:fall linear forwards;
+      }
+      @keyframes fall{
+        to{ transform:translateY(105vh) rotate(720deg); }
+      }
+
+      .overlay{
+        position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:50;
+        display:none; align-items:center; justify-content:center; padding:18px;
+      }
+      .overlay.show{ display:flex; }
+      .modal{
+        background:linear-gradient(180deg, var(--panel2), var(--panel));
+        border:1px solid var(--gold); border-radius:18px; padding:28px 26px;
+        text-align:center; max-width:380px; width:100%;
+        box-shadow:0 24px 60px rgba(0,0,0,.8), 0 0 30px rgba(232,185,60,.2);
+      }
+      .modal h2{ margin:0 0 6px; font-size:1.9rem; color:var(--gold-hi); }
+      .modal p{ margin:6px 0 18px; color:var(--ink); line-height:1.5; }
+      .modal .btn-row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+
+      /* Opt-in ad slot (simulated placeholder until AdSense approval) */
+      .ad-overlay{
+        position:fixed; inset:0; background:rgba(0,0,0,.82); z-index:60;
+        display:none; align-items:center; justify-content:center; padding:18px;
+      }
+      .ad-overlay.show{ display:flex; }
+      .ad-box{ text-align:center; }
+      .ad-slot{
+        width:320px; height:250px; max-width:88vw;
+        margin:0 auto;
+        background:linear-gradient(160deg, #1d170d, #0a0805);
+        border:1px solid var(--gold); border-radius:10px;
+        box-shadow:0 18px 50px rgba(0,0,0,.8), 0 0 26px rgba(232,185,60,.18);
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+        padding:16px;
+      }
+      .ad-slot .ad-label{
+        font-size:.68rem; letter-spacing:.28em; text-transform:uppercase; color:var(--muted);
+      }
+      .ad-slot .ad-main{ font-size:1.35rem; color:var(--gold-hi); line-height:1.3; }
+      .ad-slot .ad-sub{ font-size:.85rem; color:var(--muted); font-style:italic; }
+      .ad-timer{ margin:12px 0 10px; color:var(--muted); font-size:.9rem; min-height:1.3em; }
+      @media (prefers-reduced-motion: reduce){
+        .disc.placed, .disc.flipping, .cell.hint::after, .confetto{ animation:none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Reversi Flip</h1>
+      <p class="tagline">Trap their discs. Flip the lines. Own the board.</p>
+    </header>
+
+    <div class="scorebar" aria-live="polite">
+      <div class="scorecard" id="card-you">
+        <div class="chip gold" aria-hidden="true"></div>
+        <div><div class="who">You · Gold</div><div class="num" id="count-you">2</div></div>
+      </div>
+      <div class="scorecard" id="card-cpu">
+        <div class="chip ivory" aria-hidden="true"></div>
+        <div><div class="who">Computer · Ivory</div><div class="num" id="count-cpu">2</div></div>
+      </div>
+    </div>
+
+    <div id="status">Your move — tap a glowing square.</div>
+
+    <div class="boardwrap">
+      <div id="board" role="grid" aria-label="Reversi board"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-gold" id="btn-new" type="button">New Game</button>
+      <button class="btn-ghost" id="btn-undo" type="button">Undo</button>
+      <label class="diff">Computer
+        <select id="sel-diff" aria-label="Computer difficulty">
+          <option value="1">Casual</option>
+          <option value="3" selected>Sharp</option>
+          <option value="5">Master</option>
+        </select>
+      </label>
+      <button class="btn-ghost" id="btn-sound" type="button" aria-pressed="true">Sound: On</button>
+      <button class="btn-ghost" id="btn-ad-menu" type="button">Watch Ad</button>
+    </div>
+
+    <div class="howto">
+      <strong>How to play:</strong> Place a gold disc so it traps one or more ivory discs
+      in a straight line — across, down, or diagonal — between your new disc and one you
+      already own. Every trapped disc flips to gold. If you have no legal move, your turn
+      passes. When neither side can move, the player with the most discs wins.
+      <strong>Corners are king</strong> — a disc in a corner can never be flipped.
+    </div>
+
+    <div id="confetti" aria-hidden="true"></div>
+
+    <div class="overlay" id="overlay">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h2 id="modal-title">You Win!</h2>
+        <p id="modal-text"></p>
+        <div class="btn-row">
+          <button class="btn-gold" id="btn-again" type="button">Play Again</button>
+          <button class="btn-ghost" id="btn-ad-over" type="button">Watch Ad</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ad-overlay" id="ad-overlay">
+      <div class="ad-box">
+        <div class="ad-slot" id="ad-slot" data-publisher="ca-pub-9234290287559146" role="img" aria-label="Advertisement placeholder">
+          <div class="ad-label">Advertisement</div>
+          <div class="ad-main">Your Ad Here</div>
+          <div class="ad-sub">This space supports the game — thank you for watching.</div>
+        </div>
+        <div class="ad-timer" id="ad-timer">Ad ends in 5…</div>
+        <button class="btn-gold" id="btn-ad-close" type="button" disabled>Close Ad</button>
+      </div>
+    </div>
+
+    <script>
+      (function(){
+        "use strict";
+        /* AdSense config — opt-in ads only. Slot stays a simulated placeholder
+           until Google approves the site on 40playinternational.com. */
+        var ADSENSE_PUBLISHER_ID = "ca-pub-9234290287559146";
+        var EMPTY=0, GOLD=1, IVORY=2;
+        var DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+        // Positional weights: corners huge, squares next to corners dangerous early.
+        var W=[
+          120,-20, 20,  5,  5, 20,-20,120,
+          -20,-40, -5, -5, -5, -5,-40,-20,
+           20, -5, 15,  3,  3, 15, -5, 20,
+            5, -5,  3,  3,  3,  3, -5,  5,
+            5, -5,  3,  3,  3,  3, -5,  5,
+           20, -5, 15,  3,  3, 15, -5, 20,
+          -20,-40, -5, -5, -5, -5,-40,-20,
+          120,-20, 20,  5,  5, 20,-20,120
+        ];
+
+        var boardEl=document.getElementById('board');
+        var statusEl=document.getElementById('status');
+        var countYou=document.getElementById('count-you');
+        var countCpu=document.getElementById('count-cpu');
+        var cardYou=document.getElementById('card-you');
+        var cardCpu=document.getElementById('card-cpu');
+        var overlay=document.getElementById('overlay');
+        var modalTitle=document.getElementById('modal-title');
+        var modalText=document.getElementById('modal-text');
+        var undoBtn=document.getElementById('btn-undo');
+        var soundBtn=document.getElementById('btn-sound');
+        var diffSel=document.getElementById('sel-diff');
+
+        var board, turn, history, gameOver, busy, lastMove;
+        var soundOn=true, audioCtx=null;
+
+        function idx(r,c){ return r*8+c; }
+        function inB(r,c){ return r>=0 && r<8 && c>=0 && c<8; }
+        function opp(p){ return p===GOLD?IVORY:GOLD; }
+
+        function flipsFor(b, r, c, p){
+          if(b[idx(r,c)]!==EMPTY) return null;
+          var all=[], o=opp(p), d, rr, cc, line;
+          for(var i=0;i<DIRS.length;i++){
+            d=DIRS[i]; rr=r+d[0]; cc=c+d[1]; line=[];
+            while(inB(rr,cc) && b[idx(rr,cc)]===o){ line.push(idx(rr,cc)); rr+=d[0]; cc+=d[1]; }
+            if(line.length && inB(rr,cc) && b[idx(rr,cc)]===p){
+              for(var j=0;j<line.length;j++) all.push(line[j]);
+            }
+          }
+          return all.length?all:null;
+        }
+        function legalMoves(b,p){
+          var ms=[];
+          for(var r=0;r<8;r++) for(var c=0;c<8;c++){
+            var f=flipsFor(b,r,c,p);
+            if(f) ms.push({r:r,c:c,flips:f});
+          }
+          return ms;
+        }
+        function applyMove(b, m, p){
+          var nb=b.slice();
+          nb[idx(m.r,m.c)]=p;
+          for(var i=0;i<m.flips.length;i++) nb[m.flips[i]]=p;
+          return nb;
+        }
+        function countDiscs(b,p){ var n=0; for(var i=0;i<64;i++) if(b[i]===p) n++; return n; }
+        function empties(b){ var n=0; for(var i=0;i<64;i++) if(b[i]===EMPTY) n++; return n; }
+
+        function evaluate(b, p){
+          var o=opp(p), score=0, i;
+          for(i=0;i<64;i++){
+            if(b[i]===p) score+=W[i];
+            else if(b[i]===o) score-=W[i];
+          }
+          var myMoves=legalMoves(b,p).length, opMoves=legalMoves(b,o).length;
+          score += (myMoves-opMoves)*6;
+          if(empties(b)===0) score += (countDiscs(b,p)-countDiscs(b,o))*25;
+          return score;
+        }
+        function negamax(b, p, depth, alpha, beta){
+          var moves=legalMoves(b,p);
+          var oMoves=legalMoves(b,opp(p));
+          if(depth===0 || (moves.length===0 && oMoves.length===0)){
+            return evaluate(b,p);
+          }
+          if(moves.length===0){
+            return -negamax(b, opp(p), depth-1, -beta, -alpha);
+          }
+          // Order moves by weight for better pruning.
+          moves.sort(function(a,b2){ return W[idx(b2.r,b2.c)]-W[idx(a.r,a.c)]; });
+          var best=-Infinity;
+          for(var i=0;i<moves.length;i++){
+            var v=-negamax(applyMove(b,moves[i],p), opp(p), depth-1, -beta, -alpha);
+            if(v>best) best=v;
+            if(best>alpha) alpha=best;
+            if(alpha>=beta) break;
+          }
+          return best;
+        }
+        function cpuPick(){
+          var depth=parseInt(diffSel.value,10);
+          var moves=legalMoves(board, IVORY);
+          if(!moves.length) return null;
+          var e=empties(board);
+          if(e<=10) depth=Math.max(depth, e); // search the endgame deep
+          var bestVal=-Infinity, best=[];
+          for(var i=0;i<moves.length;i++){
+            var nb=applyMove(board, moves[i], IVORY);
+            var v=-negamax(nb, GOLD, depth-1, -Infinity, Infinity);
+            if(depth===1) v += Math.random()*14; // Casual plays loose
+            if(v>bestVal+0.001){ bestVal=v; best=[moves[i]]; }
+            else if(Math.abs(v-bestVal)<=0.001){ best.push(moves[i]); }
+          }
+          return best[Math.floor(Math.random()*best.length)];
+        }
+
+        /* ---------- Sound (WebAudio, no files) ---------- */
+        function ac(){
+          if(!audioCtx){
+            var AC=window.AudioContext||window.webkitAudioContext;
+            if(AC) audioCtx=new AC();
+          }
+          if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
+          return audioCtx;
+        }
+        function tone(freq, t0, dur, type, vol, slideTo){
+          if(!soundOn) return;
+          var ctx=ac(); if(!ctx) return;
+          var o=ctx.createOscillator(), g=ctx.createGain();
+          o.type=type||'sine'; o.frequency.setValueAtTime(freq, ctx.currentTime+t0);
+          if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime+t0+dur);
+          g.gain.setValueAtTime(0.0001, ctx.currentTime+t0);
+          g.gain.exponentialRampToValueAtTime(vol, ctx.currentTime+t0+0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+t0+dur);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(ctx.currentTime+t0); o.stop(ctx.currentTime+t0+dur+0.05);
+        }
+        function sndPlace(){ tone(190,0,0.09,'triangle',0.35,110); tone(1200,0,0.03,'sine',0.06); }
+        function sndFlip(n){
+          for(var i=0;i<Math.min(n,8);i++) tone(520+i*70, 0.05+i*0.055, 0.07,'sine',0.14);
+        }
+        function sndBad(){ tone(160,0,0.14,'square',0.08,120); }
+        function sndWin(){ var seq=[523,659,784,1046,784,1046]; for(var i=0;i<seq.length;i++) tone(seq[i], i*0.13, 0.22,'triangle',0.2); }
+        function sndLose(){ var seq=[392,330,262,196]; for(var i=0;i<seq.length;i++) tone(seq[i], i*0.16, 0.26,'triangle',0.18); }
+
+        /* ---------- Rendering ---------- */
+        var cells=[];
+        function buildCells(){
+          boardEl.innerHTML=''; cells=[];
+          for(var r=0;r<8;r++) for(var c=0;c<8;c++){
+            (function(r,c){
+              var b=document.createElement('button');
+              b.type='button'; b.className='cell'; b.setAttribute('role','gridcell');
+              b.setAttribute('aria-label','Row '+(r+1)+' column '+(c+1));
+              b.addEventListener('click', function(){ onCell(r,c); });
+              boardEl.appendChild(b); cells.push(b);
+            })(r,c);
+          }
+        }
+        function render(animFlips, placedIdx){
+          var hints = (turn===GOLD && !gameOver && !busy) ? legalMoves(board,GOLD) : [];
+          var hintSet={};
+          hints.forEach(function(m){ hintSet[idx(m.r,m.c)]=true; });
+          for(var i=0;i<64;i++){
+            var cell=cells[i];
+            cell.classList.toggle('hint', !!hintSet[i]);
+            cell.classList.toggle('lastmove', i===lastMove);
+            var v=board[i];
+            var disc=cell.firstChild;
+            if(v===EMPTY){
+              if(disc) cell.removeChild(disc);
+            } else {
+              var cls = v===GOLD?'gold':'ivory';
+              if(!disc){
+                disc=document.createElement('div');
+                disc.className='disc '+cls;
+                cell.appendChild(disc);
+                if(i===placedIdx) disc.classList.add('placed');
+              } else if(disc.className.indexOf(cls)===-1){
+                disc.className='disc '+cls+(animFlips && animFlips.indexOf(i)>-1?' flipping':'');
+              } else if(i===placedIdx){
+                disc.classList.remove('placed'); void disc.offsetWidth; disc.classList.add('placed');
+              }
+            }
+          }
+          var gy=countDiscs(board,GOLD), iv=countDiscs(board,IVORY);
+          countYou.textContent=gy; countCpu.textContent=iv;
+          cardYou.classList.toggle('active', turn===GOLD && !gameOver);
+          cardCpu.classList.toggle('active', turn===IVORY && !gameOver);
+          undoBtn.disabled = busy || history.length<2 || gameOver;
+        }
+
+        function setStatus(t){ statusEl.textContent=t; }
+
+        /* ---------- Game flow ---------- */
+        function newGame(){
+          board=new Array(64).fill(EMPTY);
+          board[idx(3,3)]=IVORY; board[idx(3,4)]=GOLD;
+          board[idx(4,3)]=GOLD;  board[idx(4,4)]=IVORY;
+          turn=GOLD; history=[]; gameOver=false; busy=false; lastMove=-1;
+          overlay.classList.remove('show');
+          setStatus('Your move — tap a glowing square.');
+          render(null,-1);
+        }
+        function snapshot(){ history.push({board:board.slice(), lastMove:lastMove}); }
+
+        function doMove(m, p){
+          snapshot();
+          var flips=m.flips.slice();
+          board=applyMove(board, m, p);
+          lastMove=idx(m.r,m.c);
+          sndPlace();
+          render(flips, lastMove);
+          if(flips.length) setTimeout(function(){ sndFlip(flips.length); }, 90);
+          return flips.length;
+        }
+
+        function advance(){
+          if(gameOver) return;
+          var next=opp(turn);
+          var nextMoves=legalMoves(board,next);
+          var curMoves=legalMoves(board,turn);
+          if(nextMoves.length===0 && curMoves.length===0){ endGame(); return; }
+          if(nextMoves.length===0){
+            // next player passes, turn stays
+            setStatus(next===GOLD ? 'You have no move — turn passes to the computer.'
+                                  : 'Computer has no move — your turn again!');
+            render(null,-1);
+            if(next===IVORY){ /* computer passed, player goes again */ }
+            else { setTimeout(cpuTurn, 900); }
+            return;
+          }
+          turn=next;
+          render(null,-1);
+          if(turn===IVORY){ setStatus('Computer is thinking…'); setTimeout(cpuTurn, 480); }
+          else setStatus('Your move — tap a glowing square.');
+        }
+
+        function cpuTurn(){
+          if(gameOver) return;
+          busy=true; render(null,-1);
+          var m=cpuPick();
+          busy=false;
+          if(!m){ advance(); return; }
+          var n=doMove(m, IVORY);
+          setStatus('Computer flipped '+n+' disc'+(n===1?'':'s')+'. Your move.');
+          advanceAfterCpu();
+        }
+        function advanceAfterCpu(){
+          // After CPU move, check pass/game-over for the player.
+          var pMoves=legalMoves(board,GOLD);
+          var cMoves=legalMoves(board,IVORY);
+          if(pMoves.length===0 && cMoves.length===0){ endGame(); return; }
+          if(pMoves.length===0){
+            turn=IVORY;
+            setStatus('You have no move — turn passes to the computer.');
+            render(null,-1);
+            setTimeout(cpuTurn, 900);
+            return;
+          }
+          turn=GOLD;
+          render(null,-1);
+        }
+
+        function onCell(r,c){
+          if(gameOver || busy || turn!==GOLD) return;
+          var m=null, ms=legalMoves(board,GOLD);
+          for(var i=0;i<ms.length;i++) if(ms[i].r===r && ms[i].c===c){ m=ms[i]; break; }
+          if(!m){ sndBad(); return; }
+          var n=doMove(m, GOLD);
+          setStatus('You flipped '+n+' disc'+(n===1?'':'s')+'.');
+          advance();
+        }
+
+        function endGame(){
+          gameOver=true; render(null,-1);
+          var gy=countDiscs(board,GOLD), iv=countDiscs(board,IVORY);
+          var title, text;
+          if(gy>iv){ title='You Win!'; text='Gold takes the board '+gy+' to '+iv+'. Every flip counted — champion play.'; sndWin(); confetti(); }
+          else if(iv>gy){ title='Computer Wins'; text='Ivory takes it '+iv+' to '+gy+'. Grab the corners early next game and the board turns fast.'; sndLose(); }
+          else { title="It's a Tie!"; text='Dead even at '+gy+' discs each. Run it back and break the deadlock.'; }
+          setStatus(title+' Final score — You '+gy+' · Computer '+iv+'.');
+          modalTitle.textContent=title;
+          modalText.textContent=text;
+          setTimeout(function(){ overlay.classList.add('show'); }, 650);
+        }
+
+        function confetti(){
+          var wrap=document.getElementById('confetti');
+          var colors=['#ffe27a','#e8b93c','#fff3c4','#c9a227','#ffffff'];
+          for(var i=0;i<70;i++){
+            var s=document.createElement('span');
+            s.className='confetto';
+            s.style.left=(Math.random()*100)+'%';
+            s.style.background=colors[i%colors.length];
+            s.style.animationDuration=(1.6+Math.random()*1.6)+'s';
+            s.style.animationDelay=(Math.random()*0.5)+'s';
+            wrap.appendChild(s);
+            (function(el){ setTimeout(function(){ el.remove(); }, 4200); })(s);
+          }
+        }
+
+        /* ---------- Opt-in ad (player presses the button on purpose) ---------- */
+        var adOverlay=document.getElementById('ad-overlay');
+        var adTimerEl=document.getElementById('ad-timer');
+        var adCloseBtn=document.getElementById('btn-ad-close');
+        var adInterval=null;
+        function openAd(){
+          ac();
+          var left=5;
+          adCloseBtn.disabled=true;
+          adTimerEl.textContent='Ad ends in '+left+'\u2026';
+          adOverlay.classList.add('show');
+          if(adInterval) clearInterval(adInterval);
+          adInterval=setInterval(function(){
+            left--;
+            if(left<=0){
+              clearInterval(adInterval); adInterval=null;
+              adTimerEl.textContent='Thanks for watching.';
+              adCloseBtn.disabled=false;
+            } else {
+              adTimerEl.textContent='Ad ends in '+left+'\u2026';
+            }
+          }, 1000);
+        }
+        function closeAd(){
+          if(adInterval){ clearInterval(adInterval); adInterval=null; }
+          adOverlay.classList.remove('show');
+        }
+        document.getElementById('btn-ad-menu').addEventListener('click', openAd);
+        document.getElementById('btn-ad-over').addEventListener('click', openAd);
+        adCloseBtn.addEventListener('click', closeAd);
+
+        document.getElementById('btn-new').addEventListener('click', function(){ ac(); newGame(); });
+        document.getElementById('btn-again').addEventListener('click', function(){ ac(); newGame(); });
+        undoBtn.addEventListener('click', function(){
+          if(busy || history.length<2) return;
+          // Undo back to the last position where it was the player's turn:
+          // pop the CPU move and the player move.
+          var target=null;
+          for(var i=0;i<2 && history.length;i++) target=history.pop();
+          if(target){ board=target.board; lastMove=target.lastMove; }
+          turn=GOLD; gameOver=false;
+          overlay.classList.remove('show');
+          setStatus('Took that round back. Your move.');
+          render(null,-1);
+        });
+        soundBtn.addEventListener('click', function(){
+          soundOn=!soundOn;
+          soundBtn.textContent='Sound: '+(soundOn?'On':'Off');
+          soundBtn.setAttribute('aria-pressed', soundOn?'true':'false');
+          if(soundOn) sndPlace();
+        });
+        diffSel.addEventListener('change', function(){ setStatus('Difficulty set. It applies to the computer\u2019s next move.'); });
+
+        buildCells();
+        newGame();
+      })();
+    </script>
+  </body>
+</html>

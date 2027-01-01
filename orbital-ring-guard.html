@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="icon" href="data:,">
+<title>Orbital Ring Guard — 10 Space Carrier Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box} :root{--gold:#f2c94c;--gold2:#ffdf7e;--bg:#04060e;--panel:#0a0f22;--line:#232a4a;--text:#eef1ff;--muted:#9aa3c7;--cyan:#37e6ff;--green:#5cff9d;--red:#ff4d6d}
+body{margin:0;background:radial-gradient(1000px 600px at 20% -10%,#16235a 0,transparent 60%),radial-gradient(800px 500px at 90% 0,#2a1450 0,transparent 55%),var(--bg);color:var(--text);font-family:Rajdhani,system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{min-height:44px}
+.top{max-width:1180px;margin:0 auto;padding:28px 18px 10px}
+.kicker{letter-spacing:.22em;font-weight:700;color:var(--gold);font-size:12px;text-transform:uppercase}
+h1{font-family:Orbitron,sans-serif;font-size:clamp(38px,7vw,72px);line-height:.9;margin:10px 0 12px;text-transform:uppercase}
+h1 span{color:var(--gold);text-shadow:0 0 30px rgba(242,201,76,.45)}
+.lead{font-size:19px;line-height:1.45;color:#cbd2f5;max-width:760px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.stat{background:#0a1026;border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:130px}
+.stat b{font-family:Orbitron;font-size:20px;display:block;color:#fff}
+.stat i{font-style:normal;color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.grid{max-width:1180px;margin:6px auto 30px;padding:0 18px;display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,#0d1430,#070a18);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.card-top{height:118px;position:relative;overflow:hidden;background:var(--c1)}
+.card-top:before{content:"";position:absolute;inset:0;background:radial-gradient(220px 120px at 20% 20%,rgba(255,255,255,.28),transparent 60%),radial-gradient(300px 160px at 80% 90%,rgba(0,0,0,.55),transparent 60%)}
+.card-top:after{content:"✦  ·  ✦   ·    ✦";position:absolute;left:14px;top:10px;color:rgba(255,255,255,.75);letter-spacing:6px;font-size:12px}
+.num{position:absolute;right:14px;top:10px;font-family:Orbitron;font-weight:900;font-size:34px;color:rgba(255,255,255,.92)}
+.ship{position:absolute;left:18px;bottom:14px;font-size:34px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+.tag{position:absolute;left:14px;top:36px;background:#00000088;border:1px solid #ffffff33;padding:5px 9px;border-radius:999px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.card-body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card-body h3{font-family:Orbitron;font-size:20px;margin:0;line-height:1.1;text-transform:uppercase}
+.plot{color:#c6cdef;line-height:1.45;font-size:16px;margin:0;flex:1}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.meta span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);padding:6px 8px;border-radius:999px;color:var(--muted)}
+.play{margin-top:6px;background:var(--gold);color:#111;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border:0;border-radius:12px;padding:13px 16px;cursor:pointer;font-family:Orbitron;font-size:14px}
+.play:hover{background:var(--gold2)}
+/* STAGE */
+.stage{max-width:1180px;margin:0 auto;padding:0 18px 28px;display:none}
+.stage.show{display:block}
+.stage-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin:10px 0 12px}
+.stage-head h2{font-family:Orbitron;font-size:clamp(24px,4vw,38px);margin:0;text-transform:uppercase}
+.stage-head p{color:#c6cdef;max-width:720px;line-height:1.45;margin:6px 0 0;font-size:17px}
+.btn{border:1px solid var(--line);background:#121a3a;color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.gold{background:var(--gold);color:#111;border-color:var(--gold)}
+.hud{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.hud div{background:#0a1026;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700}
+.hud b{color:var(--gold)}
+.canvas-wrap{position:relative;background:#02030a;border:1px solid #2b3566;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#02030a;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(2,4,14,.78);backdrop-filter:blur(3px)}
+.overlay h3{font-family:Orbitron;font-size:30px;margin:0 0 8px;text-transform:uppercase}
+.overlay p{max-width:520px;color:#d6dbff;line-height:1.5}
+.controls{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.controls{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.panel h4{margin:0 0 8px;font-family:Orbitron;letter-spacing:.06em}
+.panel p,.panel li{color:#c6cdef;line-height:1.5}
+.touch{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:6px}
+.dpad button,.fire{border-radius:14px;border:1px solid var(--line);background:#18224d;color:#fff;font-size:20px;font-weight:900}
+.fire{width:92px;height:92px;border-radius:50%;background:#ff2e4d;border-color:#ff6b81;font-family:Orbitron;font-size:14px}
+@media(max-width:700px){canvas{aspect-ratio:4/3}.overlay{justify-content:flex-start;overflow-y:auto;padding:14px}.overlay h3{font-size:22px}.overlay p{font-size:14px;line-height:1.4}}
+.foot{max-width:1180px;margin:0 auto;padding:10px 18px 30px;color:var(--muted);line-height:1.6}
+/* OPT-IN ADS */
+.watch-ad{background:#0a0f22;color:var(--gold);border:1px solid var(--gold);border-radius:12px;padding:12px 20px;font-family:Orbitron;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.watch-ad:hover{background:var(--gold);color:#111}
+.ad-overlay{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(2,4,14,.88);padding:18px}
+.ad-overlay.show{display:flex}
+.ad-box{background:#000;border:1px solid var(--gold);border-radius:16px;padding:18px;text-align:center;max-width:100%}
+.ad-slot{width:320px;max-width:82vw;height:250px;margin:10px auto;background:#0a0f22;border:1px dashed #3a4470;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px}
+.ad-slot .ad-label{font-size:11px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+.ad-slot .ad-big{font-family:Orbitron;font-size:22px;color:var(--gold);text-transform:uppercase;line-height:1.2}
+.ad-slot p{margin:0;color:#c6cdef;font-size:14px;line-height:1.45}
+.ad-count{color:var(--muted);font-size:14px;min-height:20px}
+.ad-close{background:var(--gold);color:#111;border:0;border-radius:12px;padding:12px 22px;font-family:Orbitron;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;display:none}
+.ad-close.show{display:inline-block}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="kicker">Tony Mckendall • Carrier Fleet Command</div>
+<h1>Orbital Ring<br><span>Guard</span></h1>
+<p class="lead">10 space games. 10 different plots. 10 different ways to fight. Every mission puts you in a carrier blasting aliens and smashing big rocks — but no two battles play the same.</p>
+<div class="stats">
+<div class="stat"><b>10</b><i>Missions</i></div>
+<div class="stat"><b id="totalKills">0</b><i>Total Kills</i></div>
+<div class="stat"><b id="totalScore">0</b><i>Fleet Score</i></div>
+<div class="stat"><b>60 FPS</b><i>Smooth Play</i></div>
+</div>
+<p style="color:#9aa3c7">Tap a mission to launch. Keyboard: Arrows / WASD + Space. On phone: drag on the battle screen + use the FIRE pad.</p>
+<p style="margin:14px 0 4px"><button class="watch-ad" onclick="watchAd()">▶ Watch Ad — Support the Fleet</button></p>
+</header>
+
+<main>
+<section class="grid" id="grid"></section>
+
+<section class="stage" id="stage">
+<div class="stage-head">
+<div><h2 id="stageTitle">Mission</h2><p id="stagePlot"></p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="backToHub()">← All Missions</button><button class="btn gold" onclick="restartGame()">↻ Restart</button><button class="btn" id="pauseBtn" onclick="togglePause()">Pause</button></div>
+</div>
+<div class="hud">
+<div>Score <b id="hudScore">0</b></div><div>Hull <b id="hudHull">100%</b></div><div>Wave <b id="hudWave">1</b></div><div>Objective <b id="hudObj">—</b></div><div id="hudExtra">Ready</div>
+</div>
+<div class="canvas-wrap">
+<canvas id="game" width="960" height="540"></canvas>
+<div class="overlay" id="overlay">
+<h3 id="ovTitle">Ready?</h3><p id="ovText"></p><button class="btn gold" style="font-size:16px;padding:14px 26px" onclick="startPlay()">▶ Launch Mission</button>
+<button class="watch-ad" style="margin-top:10px" onclick="watchAd()">▶ Watch Ad — Support the Fleet</button>
+<p style="font-size:13px;color:#9aa3c7">Sound on for laser &amp; explosion effects • Tap Launch to enable audio</p>
+</div>
+</div>
+<div class="controls">
+<div class="panel"><h4>HOW THIS ONE PLAYS — IT'S DIFFERENT</h4><p id="howTo"></p><ul id="howList" style="margin:8px 0 0 18px;padding:0"></ul></div>
+<div class="panel"><h4>TOUCH CONTROLS</h4><div class="touch"><div class="dpad">
+<button data-dir="upLeft">↖</button><button data-dir="up">↑</button><button data-dir="upRight">↗</button>
+<button data-dir="left">←</button><button data-dir="center">•</button><button data-dir="right">→</button>
+<button data-dir="downLeft">↙</button><button data-dir="down">↓</button><button data-dir="downRight">↘</button>
+</div><button class="fire" id="fireBtn">FIRE</button></div><p>Or drag directly on the battle screen to steer — your carrier follows your finger.</p></div>
+</div>
+</section>
+
+<div class="ad-overlay" id="adOverlay" role="dialog" aria-label="Advertisement">
+<div class="ad-box">
+<div class="ad-slot" data-ad-client="ca-pub-9234290287559146" data-ad-slot="placeholder">
+<span class="ad-label">Advertisement</span>
+<span class="ad-big">Your Ad Here Soon</span>
+<p>Ads go live once this fleet is cleared for duty. Thanks for choosing to support the games.</p>
+</div>
+<div class="ad-count" id="adCount">Ad ends in 5…</div>
+<button class="ad-close" id="adClose" onclick="closeAd()">Close Ad ✕</button>
+</div>
+</div>
+
+<div class="foot"><strong style="color:#fff">Built different, on purpose:</strong> Orbit defense, side-scroll strike, classic asteroid splitting, invader lines, a high-speed nebula run, vertical intercept, convoy escort, ground turret, lane warfare, and a mothership boss fight. If you master one, the next one will still surprise you.</div>
+</main>
+
+<script>
+/* Ad config — Tony Mckendall's AdSense. Opt-in only: ads open solely when the
+   player taps a Watch Ad button on the hub or the mission/game-over screen,
+   never during play. Slot stays a fixed-size placeholder until AdSense
+   approval and the games run on 40playinternational.com. */
+const AD_CONFIG={publisherId:'ca-pub-9234290287559146',live:false,slotWidth:320,slotHeight:250};
+let adTimer=null;
+function watchAd(){let ov=document.getElementById('adOverlay');ov.classList.add('show');let closeBtn=document.getElementById('adClose');closeBtn.classList.remove('show');let n=5;let count=document.getElementById('adCount');count.textContent='Ad ends in '+n+'…';clearInterval(adTimer);adTimer=setInterval(()=>{n--;if(n<=0){clearInterval(adTimer);count.textContent='Thanks for watching, Commander.';closeBtn.classList.add('show')}else{count.textContent='Ad ends in '+n+'…'}},1000)}
+function closeAd(){clearInterval(adTimer);document.getElementById('adOverlay').classList.remove('show')}
+const MISSIONS=[
+{id:'ring',n:'01',title:'Orbital Ring Guard',plot:'Earth\'s last ring station is falling. You orbit the planet itself — swing around the ring, blast aliens diving for the core and shatter rocks before they crack the shield.',how:'You are locked to the ring. Move LEFT / RIGHT to swing around the planet. Fire outward. Nothing can reach the core.',bullets:['Move: ← → or A/D around the ring','Fire outward automatically aims away from planet','Protect the CORE — if its health hits 0, Earth falls'],c1:'linear-gradient(135deg,#0ea5e9,#1e3a8a)',tag:'Orbit Defense',diff:'Medium',ctrl:'Orbit'},
+{id:'strike',n:'02',title:'Carrier Strike',plot:'A captured carrier fleet is fleeing through the Mars canyon. This is a side-scrolling chase — fly left-to-right, dodge canyon rocks, and cut the fleet down before it escapes.',how:'Classic side-scroller. Fly up / down / forward / back while the world scrolls past you. Survive the distance meter to win.',bullets:['Move in all directions, world scrolls left','Shoot fighters coming head-on','Reach 100% distance to complete the strike'],c1:'linear-gradient(135deg,#f97316,#7c2d12)',tag:'Side-Scroller',diff:'Medium',ctrl:'Free Fly'},
+{id:'breaker',n:'03',title:'Rock Breaker Prime',plot:'A mining colony sent one word: ROCKS. Giant asteroids are tumbling in — every big rock you blast splits into faster, meaner pieces. Clear the field, don\'t get crushed.',how:'The original asteroid physics game. Rotate, thrust, drift with real momentum. Big rocks split into two, then four.',bullets:['← → rotate, ↑ thrust — you drift like real space','Big rock = 20 pts, medium = 50, small = 100','Clear every rock to clear the wave'],c1:'linear-gradient(135deg,#78716c,#292524)',tag:'Physics • Momentum',diff:'Hard',ctrl:'Rotate + Thrust'},
+{id:'swarm',n:'04',title:'Swarm Line',plot:'They are coming in formation. Rows of alien ships marching across the sky, dropping closer every time they hit the edge. Hold the line at the bottom — if they land, the city is gone.',how:'Formation shooter. You slide left / right along the ground line. Aliens march side-to-side and descend. Shoot the whole formation.',bullets:['Move: ← → only — hold the line','Aliens speed up as you thin them out','Don\'t let any row touch the ground'],c1:'linear-gradient(135deg,#22c55e,#14532d)',tag:'Formation Defense',diff:'Medium',ctrl:'Slide + Shoot'},
+{id:'nebula',n:'05',title:'Nebula Run',plot:'Your carrier is out of brakes inside a nebula storm. You are flying faster every second. Weave through rock walls, blast the blockades, and outrun the collapse behind you.',how:'Endless runner. You auto-fly forward at rising speed. Steer up / down to thread gaps and shoot blockades out of your lane.',bullets:['Speed never stops rising — survive as long as you can','Steer ↑ ↓, fire to clear blockades','One clean hit costs hull — three hits ends the run'],c1:'linear-gradient(135deg,#a855f7,#581c87)',tag:'Endless Runner',diff:'Fast',ctrl:'Weave + Blast'},
+{id:'intercept',n:'06',title:'Void Intercept',plot:'Deep-space sensors picked up a vertical invasion shaft above Titan. Dive straight into it — enemies pour from above in a top-down vertical assault.',how:'Vertical shooter. Scroll is top-to-bottom. You own the lower sky, enemies dive, spiral and shoot back.',bullets:['Move everywhere in the lower half','Enemies dive from the top in waves','Grab ★ power cores for double fire'],c1:'linear-gradient(135deg,#06b6d4,#164e63)',tag:'Vertical Shooter',diff:'Hard',ctrl:'Free Fly'},
+{id:'convoy',n:'07',title:'Convoy Escort',plot:'Six unarmed medical ships have to cross pirate space. You are their only gun. Stay close, intercept raiders, and get every convoy ship across alive.',how:'Escort mission. Convoy ships fly left-to-right on their own. You fly free — your score depends on how many survive.',bullets:['Convoy moves on its own — protect it','Raiders target the convoy, not just you','Each ship that exits right = +500 bonus'],c1:'linear-gradient(135deg,#eab308,#713f12)',tag:'Escort Mission',diff:'Hard',ctrl:'Protect'},
+{id:'turret',n:'08',title:'Turret Command',plot:'Your carrier is grounded on Luna. All that\'s left working is one massive plasma turret. Aliens and rocks are raining from the sky — you don\'t fly, you AIM.',how:'You cannot move. Rotate the turret barrel with your pointer / drag and blast everything falling toward the base.',bullets:['Aim: move mouse / drag on screen','Fire: click / Space / FIRE button','Protect the base at the bottom'],c1:'linear-gradient(135deg,#64748b,#0f172a)',tag:'Aim & Defend',diff:'Medium',ctrl:'Turret Aim'},
+{id:'warp',n:'09',title:'Warp Lane Wars',plot:'Four warp lanes. Enemies charge down them straight at you. You can only be in one lane at a time — jump lanes, blast the charge, never get caught in the wrong lane.',how:'Lane warfare. Tap ↑ / ↓ to jump between 4 lanes instantly. Enemies rush toward you growing bigger. Shoot them before they arrive.',bullets:['↑ ↓ jumps lanes — no smooth flying here','Enemies come down YOUR lane and the others','If a rusher reaches you, you take the hit'],c1:'linear-gradient(135deg,#ec4899,#831843)',tag:'Lane Battle',diff:'Fast',ctrl:'Lane Jump'},
+{id:'dread',n:'10',title:'Dreadnought',plot:'It fills the sky. One alien mothership, armor like a moon, spawning fighters while its main cannon charges. This is the boss fight — bring it down or the fleet dies here.',how:'Boss battle. The Dreadnought has a huge health bar, moves, spawns minions and fires spreads. Chip it down phase by phase.',bullets:['Boss HP bar at the top — empty it to win','Boss gets faster & angrier under 50% and 25%','Dodge the triple-spread cannon fire'],c1:'linear-gradient(135deg,#ef4444,#450a0a)',tag:'Boss Fight',diff:'Boss',ctrl:'Boss Battle'},
+];
+const grid=document.getElementById('grid');
+grid.innerHTML=MISSIONS.map(m=>`<article class="card"><div class="card-top" style="--c1:${m.c1};background:${m.c1}"><span class="tag">${m.tag}</span><span class="num">${m.n}</span><span class="ship">🚀</span></div><div class="card-body"><h3>${m.title}</h3><p class="plot">${m.plot}</p><div class="meta"><span>${m.ctrl}</span><span>${m.diff}</span><span>Aliens + Rocks</span></div><button class="play" onclick="openGame('${m.id}')">▶ Play ${m.title}</button></div></article>`).join('');
+
+let fleetScore=0,fleetKills=0;
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=960,H=540;
+let current=null,running=false,paused=false,raf=null,last=0;
+let keys={},pointer={x:W/2,y:H/2,down:false};
+let G=null,audio=null;
+function sfx(f,d=0.08,type='square',v=0.12){try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+function boom(){sfx(90,.25,'sawtooth',.18);sfx(55,.3,'square',.12)}
+function shootSfx(){sfx(880,.06,'square',.07)}
+
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; if(e.key===' ')e.preventDefault()});
+window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+canvas.addEventListener('pointermove',e=>{let r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*W;pointer.y=(e.clientY-r.top)/r.height*H});
+canvas.addEventListener('pointerdown',e=>{pointer.down=true;let r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*W;pointer.y=(e.clientY-r.top)/r.height*H});
+window.addEventListener('pointerup',()=>pointer.down=false);
+document.querySelectorAll('[data-dir]').forEach(b=>{let d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();touchDir=d});b.addEventListener('pointerup',()=>touchDir=null);b.addEventListener('pointerleave',()=>touchDir=null)});
+let touchDir=null,touchFire=false;
+document.getElementById('fireBtn').addEventListener('pointerdown',e=>{e.preventDefault();touchFire=true});document.getElementById('fireBtn').addEventListener('pointerup',()=>touchFire=false);
+
+function firing(){return keys[' ']||pointer.down||touchFire}
+function moveVec(){let x=0,y=0;if(keys['arrowleft']||keys['a'])x-=1;if(keys['arrowright']||keys['d'])x+=1;if(keys['arrowup']||keys['w'])y-=1;if(keys['arrowdown']||keys['s'])y+=1;if(touchDir){if(touchDir.includes('left'))x-=1;if(touchDir.includes('right'))x+=1;if(touchDir.includes('up'))y-=1;if(touchDir.includes('down'))y+=1}return{x,y}}
+function openGame(id){current=MISSIONS.find(m=>m.id===id);document.getElementById('stage').classList.add('show');document.getElementById('stageTitle').textContent=current.n+' — '+current.title;document.getElementById('stagePlot').textContent=current.plot;document.getElementById('howTo').textContent=current.how;document.getElementById('howList').innerHTML=current.bullets.map(b=>`<li>${b}</li>`).join('');document.getElementById('ovTitle').textContent=current.title;document.getElementById('ovText').textContent=current.plot+' — '+current.how;document.getElementById('overlay').style.display='flex';document.getElementById('stage').scrollIntoView({behavior:'smooth'});initGame();drawFrame()}
+function backToHub(){running=false;if(raf)cancelAnimationFrame(raf);document.getElementById('stage').classList.remove('show');window.scrollTo({top:0,behavior:'smooth'})}
+function restartGame(){initGame();document.getElementById('overlay').style.display='none';running=true;paused=false;last=performance.now();loop(last)}
+function togglePause(){if(!running)return;paused=!paused;document.getElementById('pauseBtn').textContent=paused?'Resume':'Pause';if(!paused){last=performance.now();loop(last)}}
+function startPlay(){if(audio&&audio.state==='suspended')audio.resume();sfx(520,.12,'square',.1);initGame();document.getElementById('overlay').style.display='none';running=true;paused=false;last=performance.now();loop(last)}
+
+function stars(n){return Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+.4,v:Math.random()*1+0.3}))}
+function initGame(){
+ G={score:0,hull:100,wave:1,t:0,spawn:0,fireCd:0,shake:0,bullets:[],ebullets:[],enemies:[],rocks:[],parts:[],powers:[],stars:stars(110),over:false,won:false,player:{x:120,y:270,angle:-Math.PI/2,vx:0,vy:0,lane:1},boss:null,convoy:[],dist:0,speed:2,invuln:0,alienDir:1,alienStep:0};
+ if(current.id==='ring'){G.player.angle= -Math.PI/2; G.core=100; G.obj='Core 100%'}
+ if(current.id==='breaker'){G.player.x=W/2;G.player.y=H/2;for(let i=0;i<5;i++)spawnRock(W/2+ (Math.random()*600-300),Math.random()*H,3)}
+ if(current.id==='swarm'){for(let r=0;r<4;r++)for(let c=0;c<8;c++)G.enemies.push({x:140+c*78,y:70+r*52,w:34,h:24,hp:1,type:'alien',row:r});G.player.x=W/2;G.player.y=H-36}
+ if(current.id==='convoy'){for(let i=0;i<6;i++)G.convoy.push({x:-80-i*110,y:110+ (i%3)*110,hp:2,alive:true});G.player.x=200;G.player.y=270}
+ if(current.id==='dread'){G.boss={x:W/2,y:110,hp:600,max:600,dir:1,fire:0,spawn:0};G.player.x=W/2;G.player.y=H-60}
+ if(current.id==='turret'){G.base=100;G.player.x=W/2;G.player.y=H-30;G.player.angle=-Math.PI/2}
+ if(current.id==='warp'){G.player.x=170;G.player.lane=1}
+ updateHUD();
+}
+function spawnRock(x,y,size){G.rocks.push({x,y,size,r:size===3?46:size===2?28:16,vx:(Math.random()-.5)*1.6,vy:(Math.random()-.5)*1.6,rot:Math.random()*6,vr:(Math.random()-.5)*.03,hp:size})}
+function spawnAlien(x,y,opts={}){G.enemies.push(Object.assign({x,y,w:36,h:24,hp:2,vx:0,vy:1,t:Math.random()*100,type:'alien'},opts))}
+function addParts(x,y,col,n=14){for(let i=0;i<n;i++)G.parts.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,life:28,col})}
+function updateHUD(){if(!G)return;document.getElementById('hudScore').textContent=G.score;document.getElementById('hudHull').textContent=Math.max(0,Math.round(G.hull))+'%';document.getElementById('hudWave').textContent=G.wave;let obj='Survive';if(current.id==='ring')obj='Core '+Math.max(0,Math.round(G.core||0))+'%';if(current.id==='strike')obj=Math.min(100,Math.floor(G.dist/10))+'% distance';if(current.id==='breaker')obj=G.rocks.length+' rocks left';if(current.id==='swarm')obj=G.enemies.length+' aliens left';if(current.id==='convoy')obj=G.convoy.filter(c=>c.alive).length+' convoy alive';if(current.id==='dread'&&G.boss)obj='Boss '+Math.max(0,G.boss.hp)+' HP';if(current.id==='turret')obj='Base '+Math.max(0,Math.round(G.base))+'%';if(current.id==='nebula')obj=Math.floor(G.t)+'s survived';document.getElementById('hudObj').textContent=obj;document.getElementById('hudExtra').textContent=G.over?(G.won?'🏆 MISSION COMPLETE':'💥 MISSION FAILED'):'In battle — good luck, Commander';document.getElementById('totalScore').textContent=fleetScore+G.score;document.getElementById('totalKills').textContent=fleetKills+(G.kills||0)}
+function endGame(won){if(G.over)return;G.over=true;G.won=won;fleetScore+=G.score;fleetKills+=(G.kills||0);document.getElementById('totalScore').textContent=fleetScore;document.getElementById('totalKills').textContent=fleetKills;setTimeout(()=>{document.getElementById('ovTitle').textContent=won?'🏆 Mission Complete!':'💥 Carrier Down';document.getElementById('ovText').textContent=(won?'You did it, Commander. ':'The fleet will recover your carrier. ')+'Final score: '+G.score+'. Tap Launch to fly again.';document.getElementById('overlay').style.display='flex';running=false},700);updateHUD()}
+
+function fireBullet(x,y,vx,vy,col='#ffe66d'){G.bullets.push({x,y,vx,vy,life:80,col,r:4});shootSfx()}
+function damage(amount){if(G.invuln>0)return;G.hull-=amount;G.shake=8;boom();if(G.hull<=0)endGame(false)}
+function collisions(){
+ // bullets vs enemies/rocks/boss
+ for(let bi=G.bullets.length-1;bi>=0;bi--){let b=G.bullets[bi];let hit=false;
+  for(let ei=G.enemies.length-1;ei>=0;ei--){let e=G.enemies[ei];if(Math.hypot(b.x-e.x,b.y-e.y)<26){e.hp-=1;G.bullets.splice(bi,1);hit=true;if(e.hp<=0){addParts(e.x,e.y,'#5cff9d',16);G.enemies.splice(ei,1);G.score+=100;G.kills=(G.kills||0)+1;boom()}break}}
+  if(hit)continue;
+  for(let ri=G.rocks.length-1;ri>=0;ri--){let r=G.rocks[ri];if(Math.hypot(b.x-r.x,b.y-r.y)<r.r+4){G.bullets.splice(bi,1);hit=true;r.hp-=1;if(r.hp<=0){addParts(r.x,r.y,'#cbd5e1',18);if(current.id==='breaker'&&r.size>1){spawnRock(r.x+10,r.y,r.size-1);spawnRock(r.x-10,r.y,r.size-1)}G.rocks.splice(ri,1);G.score+=r.size===3?20:r.size===2?50:100;G.kills=(G.kills||0)+1;boom()}break}}
+  if(hit)continue;
+  if(G.boss&&Math.abs(b.x-G.boss.x)<150&&Math.abs(b.y-G.boss.y)<55){G.bullets.splice(bi,1);G.boss.hp-=2;G.score+=10;addParts(b.x,b.y,'#fca5a5',3);if(G.boss.hp<=0){addParts(G.boss.x,G.boss.y,'#ff4d6d',60);G.score+=5000;G.boss=null;endGame(true)}}
+ }
+ // ebullets vs player (not ring/turret/warp special handled)
+ for(let i=G.ebullets.length-1;i>=0;i--){let b=G.ebullets[i];let px=G.player.x,py=G.player.y;if(current.id==='ring'){px=W/2;py=H/2} if(Math.hypot(b.x-px,b.y-py)<22){G.ebullets.splice(i,1);if(current.id==='ring'){G.core-=8;if(G.core<=0)endGame(false)}else damage(10)}}
+}
+function loop(ts){if(!running||paused)return;let dt=Math.min(32,ts-last);last=ts;update(dt/16.6);drawFrame();updateHUD();if(!G.over)raf=requestAnimationFrame(loop);else drawFrame()}
+function update(dt){G.t+=dt/60;G.fireCd-=dt;G.shake=Math.max(0,G.shake-.5);G.invuln=Math.max(0,G.invuln-dt);
+ G.stars.forEach(s=>{s.y+=s.v*dt*(current.id==='nebula'?3:1);if(s.y>H){s.y=0;s.x=Math.random()*W}});
+ G.bullets.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt});G.bullets=G.bullets.filter(b=>b.life>0&&b.x>-20&&b.x<W+20&&b.y>-20&&b.y<H+20);
+ G.ebullets.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt});G.ebullets=G.ebullets.filter(b=>b.x>-20&&b.x<W+20&&b.y>-20&&b.y<H+20);
+ G.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});G.parts=G.parts.filter(p=>p.life>0);
+ let mv=moveVec(),p=G.player;
+ switch(current.id){
+  case 'ring':{ p.angle+=mv.x*.045*dt; if(firing()&&G.fireCd<=0){let x=W/2+Math.cos(p.angle)*118,y=H/2+Math.sin(p.angle)*118;fireBullet(x,y,Math.cos(p.angle)*9,Math.sin(p.angle)*9);G.fireCd=9} p.x=W/2+Math.cos(p.angle)*118;p.y=H/2+Math.sin(p.angle)*118; G.spawn-=dt; if(G.spawn<=0){G.spawn=55;let a=Math.random()*Math.PI*2,x=W/2+Math.cos(a)*520,y=H/2+Math.sin(a)*340;if(Math.random()<.55)spawnAlien(x,y,{vx:-Math.cos(a)*1.2,vy:-Math.sin(a)*1.2,hp:2});else spawnRock(x,y,3)} G.enemies.forEach(e=>{e.x+=e.vx*dt;e.y+=e.vy*dt;if(Math.hypot(e.x-W/2,e.y-H/2)<78){G.core-=12;addParts(e.x,e.y,'#ff4d6d',14);e.hp=0}});G.enemies=G.enemies.filter(e=>e.hp>0);G.rocks.forEach(r=>{let a=Math.atan2(H/2-r.y,W/2-r.x);r.x+=Math.cos(a)*.9*dt;r.y+=Math.sin(a)*.9*dt;if(Math.hypot(r.x-W/2,r.y-H/2)<78){G.core-=10;r.hp=0;addParts(r.x,r.y,'#ff4d6d',14)}});G.rocks=G.rocks.filter(r=>r.hp>0);if(G.core<=0)endGame(false); if(G.t>75)endGame(true); break}
+  case 'strike':{p.x=Math.max(30,Math.min(W-60,p.x+mv.x*5*dt));p.y=Math.max(30,Math.min(H-30,p.y+mv.y*5*dt));if(pointer.down){p.y+= (pointer.y-p.y)*.08*dt} G.dist+=dt*2.2;if(firing()&&G.fireCd<=0){fireBullet(p.x+28,p.y,10,0);G.fireCd=8} G.spawn-=dt;if(G.spawn<=0){G.spawn=42;let y=Math.random()*H;if(Math.random()<.6)spawnAlien(W+40,y,{vx:-3.5,vy:0,hp:2});else spawnRock(W+40,y,2)} G.enemies.forEach(e=>e.x+=e.vx*dt);G.rocks.forEach(r=>{r.x-=3.2*dt;r.y+=r.vy*dt});checkCrash();if(G.dist>=1000)endGame(true);break}
+  case 'breaker':{if(mv.x<0)p.angle-=.06*dt;if(mv.x>0)p.angle+=.06*dt;if(mv.y<0){p.vx+=Math.cos(p.angle)*.18*dt;p.vy+=Math.sin(p.angle)*.18*dt}if(pointer.down){p.angle=Math.atan2(pointer.y-p.y,pointer.x-p.x)} p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.995;p.vy*=.995;wrap(p);if(firing()&&G.fireCd<=0){fireBullet(p.x+Math.cos(p.angle)*20,p.y+Math.sin(p.angle)*20,Math.cos(p.angle)*9,Math.sin(p.angle)*9);G.fireCd=10} G.rocks.forEach(r=>{r.x+=r.vx*dt;r.y+=r.vy*dt;r.rot+=r.vr*dt;wrap(r);if(Math.hypot(r.x-p.x,r.y-p.y)<r.r+14)damage(18)});if(G.rocks.length===0){G.wave++;for(let i=0;i<4+G.wave;i++)spawnRock(Math.random()*W,Math.random()*H,3);G.score+=500} break}
+  case 'swarm':{p.x=Math.max(30,Math.min(W-30,p.x+mv.x*6*dt));if(pointer.down)p.x=pointer.x;if(firing()&&G.fireCd<=0){fireBullet(p.x,p.y-20,0,-10);G.fireCd=14} G.alienStep+=dt; let edge=false;G.enemies.forEach(e=>{if(e.x> W-50||e.x<50)edge=true});if(edge){G.alienDir*=-1;G.enemies.forEach(e=>e.y+=22)} let spd=.35+ (32-G.enemies.length)*.02; G.enemies.forEach(e=>e.x+=G.alienDir*spd*dt); if(Math.random()<.008&&G.enemies.length){let s=G.enemies[Math.floor(Math.random()*G.enemies.length)];G.ebullets.push({x:s.x,y:s.y+16,vx:0,vy:4})} if(G.enemies.some(e=>e.y> H-70))endGame(false); if(G.enemies.length===0){G.wave++;initSwarmWave()} break}
+  case 'nebula':{G.speed=2+G.t*.06;p.y=Math.max(30,Math.min(H-30,p.y+mv.y*6*dt));p.x=140;if(pointer.down)p.y+=(pointer.y-p.y)*.1*dt; if(firing()&&G.fireCd<=0){fireBullet(p.x+26,p.y,10,0,'#e9d5ff');G.fireCd=9} G.spawn-=dt;if(G.spawn<=0){G.spawn=Math.max(22,48-G.t*.3);let y=Math.random()*H;if(Math.random()<.5)spawnRock(W+40,y,3);else spawnAlien(W+40,y,{vx:-G.speed-2,vy:0,hp:2})} G.rocks.forEach(r=>r.x-= (3+G.speed)*dt);G.enemies.forEach(e=>e.x+=e.vx*dt);G.score+=Math.floor(dt);checkCrash();G.rocks=G.rocks.filter(r=>r.x>-60);G.enemies=G.enemies.filter(e=>e.x>-60);break}
+  case 'intercept':{p.x=Math.max(30,Math.min(W-30,p.x+mv.x*5.5*dt));p.y=Math.max(H/2,Math.min(H-30,p.y+mv.y*5.5*dt));if(pointer.down){p.x+=(pointer.x-p.x)*.09*dt;p.y+=(pointer.y-p.y)*.09*dt} if(firing()&&G.fireCd<=0){fireBullet(p.x-10,p.y-18,0,-10,'#67e8f9');fireBullet(p.x+10,p.y-18,0,-10,'#67e8f9');G.fireCd=11} G.spawn-=dt;if(G.spawn<=0){G.spawn=38;spawnAlien(Math.random()*W, -30,{vy:2+Math.random()*1.5,vx:Math.sin(G.t)*1,hp:2})} G.enemies.forEach(e=>{e.y+=e.vy*dt;e.x+=Math.sin(e.t+=.05)*1.2*dt;if(Math.random()<.006)G.ebullets.push({x:e.x,y:e.y+14,vx:0,vy:4})});checkCrash();if(G.score>=3000)endGame(true);break}
+  case 'convoy':{p.x=Math.max(20,Math.min(W-20,p.x+mv.x*6*dt));p.y=Math.max(20,Math.min(H-20,p.y+mv.y*6*dt));if(firing()&&G.fireCd<=0){let a=Math.atan2(pointer.y-p.y,pointer.x-p.x);if(!pointer.down)a=-Math.PI/2;fireBullet(p.x,p.y,Math.cos(a)*9,Math.sin(a)*9);G.fireCd=9} G.convoy.forEach(c=>{if(!c.alive)return;c.x+=1.1*dt;if(c.x>W+40){c.alive=false;c.escaped=true;G.score+=500}}); G.spawn-=dt;if(G.spawn<=0){G.spawn=50;spawnAlien(W+30,Math.random()*H,{vx:-2.5,vy:0,hp:2})} G.enemies.forEach(e=>{let target=G.convoy.find(c=>c.alive);if(target){let a=Math.atan2(target.y-e.y,target.x-e.x);e.x+=Math.cos(a)*2*dt;e.y+=Math.sin(a)*2*dt;if(Math.hypot(e.x-target.x,e.y-target.y)<30){target.hp-=1;e.hp=0;addParts(target.x,target.y,'#fbbf24',12);if(target.hp<=0)target.alive=false}}else e.x+=e.vx*dt});G.enemies=G.enemies.filter(e=>e.hp>0);checkCrash();if(G.convoy.every(c=>!c.alive)){if(G.convoy.some(c=>c.escaped))endGame(true);else endGame(false)} break}
+  case 'turret':{p.angle=Math.atan2(pointer.y-p.y,pointer.x-p.x);if(!pointer.down&&mv.x)p.angle+=mv.x*.04*dt; if(firing()&&G.fireCd<=0){fireBullet(p.x+Math.cos(p.angle)*34,p.y+Math.sin(p.angle)*34,Math.cos(p.angle)*11,Math.sin(p.angle)*11,'#fda4af');G.fireCd=8} G.spawn-=dt;if(G.spawn<=0){G.spawn=44;let x=Math.random()*W;if(Math.random()<.55)spawnAlien(x,-30,{vy:1.4,vx:0,hp:2});else spawnRock(x,-30,2)} G.enemies.forEach(e=>e.y+=e.vy*dt);G.rocks.forEach(r=>r.y+=1.6*dt); G.enemies=G.enemies.filter(e=>{if(e.y>H-44){G.base-=10;boom();return false}return true});G.rocks=G.rocks.filter(r=>{if(r.y>H-44){G.base-=12;boom();return false}return true});if(G.base<=0)endGame(false);if(G.t>80)endGame(true);break}
+  case 'warp':{if(keys['arrowup']||keys['w']||touchDir==='up'){if(!G.laneLock){p.lane=Math.max(0,p.lane-1);G.laneLock=true}}else if(keys['arrowdown']||keys['s']||touchDir==='down'){if(!G.laneLock){p.lane=Math.min(3,p.lane+1);G.laneLock=true}}else G.laneLock=false; p.y=110+p.lane*110;p.x=150; if(pointer.down){p.lane=Math.max(0,Math.min(3,Math.floor(pointer.y/135)))} if(firing()&&G.fireCd<=0){fireBullet(p.x+30,p.y,11,0,'#f9a8d4');G.fireCd=9} G.spawn-=dt;if(G.spawn<=0){G.spawn=36;let lane=Math.floor(Math.random()*4);G.enemies.push({x:W+40,y:110+lane*110,lane,w:36,h:24,hp:2,vx:-3.8,vy:0,type:'alien',scale:.6})} G.enemies.forEach(e=>{e.x+=e.vx*dt;e.scale+=.008*dt;if(e.x<p.x+30&&e.lane===p.lane){damage(16);e.hp=0}});G.enemies=G.enemies.filter(e=>e.hp>0&&e.x>-40);G.score+=Math.floor(dt);if(G.t>70)endGame(true);break}
+  case 'dread':{p.x=Math.max(30,Math.min(W-30,p.x+mv.x*6*dt));p.y=Math.max(H-160,Math.min(H-30,p.y+mv.y*5*dt));if(pointer.down){p.x+=(pointer.x-p.x)*.1*dt} if(firing()&&G.fireCd<=0){fireBullet(p.x,p.y-20,0,-11,'#fecaca');G.fireCd=8} if(G.boss){let b=G.boss;b.x+=b.dir*(b.hp<300?2.2:1.4)*dt;if(b.x> W-170||b.x<170)b.dir*=-1;b.fire-=dt;if(b.fire<=0){b.fire=b.hp<150?55:80;for(let s=-1;s<=1;s++)G.ebullets.push({x:b.x,y:b.y+50,vx:s*1.8,vy:4})} b.spawn-=dt;if(b.spawn<=0){b.spawn=180;spawnAlien(b.x+(Math.random()*200-100),b.y+60,{vy:1.8,vx:0,hp:1})}} G.enemies.forEach(e=>e.y+=e.vy*dt);checkCrash();break}
+ }
+ collisions();
+}
+function initSwarmWave(){for(let r=0;r<4;r++)for(let c=0;c<8;c++)G.enemies.push({x:140+c*78,y:70+r*52,w:34,h:24,hp:1,type:'alien'})}
+function checkCrash(){let p=G.player;[...G.enemies,...G.rocks].forEach(o=>{if(Math.hypot(o.x-p.x,o.y-p.y)<(o.r||24)+16){if(o.hp!==undefined)o.hp=0;damage(14)}});G.enemies=G.enemies.filter(e=>e.hp>0);G.rocks=G.rocks.filter(r=>r.hp>0)}
+function wrap(o){if(o.x<0)o.x+=W;if(o.x>W)o.x-=W;if(o.y<0)o.y+=H;if(o.y>H)o.y-=H}
+function drawShip(x,y,ang,col='#f2c94c'){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(-14,-11);ctx.lineTo(-8,0);ctx.lineTo(-14,11);ctx.closePath();ctx.fill();ctx.fillStyle='#7dd3fc';ctx.beginPath();ctx.arc(6,0,5,0,7);ctx.fill();ctx.restore()}
+function drawAlien(x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#22c55e';ctx.beginPath();ctx.ellipse(0,0,24,10,0,0,7);ctx.fill();ctx.fillStyle='#a7f3d0';ctx.beginPath();ctx.ellipse(0,-7,12,8,0,0,7);ctx.fill();ctx.fillStyle='#facc15';[-14,0,14].forEach(dx=>{ctx.beginPath();ctx.arc(dx,7,3,0,7);ctx.fill()});ctx.restore()}
+function drawRock(r){ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.rot);ctx.fillStyle='#78716c';ctx.strokeStyle='#d6d3d1';ctx.beginPath();for(let i=0;i<8;i++){let a=i/8*Math.PI*2,rad=r.r*(0.8+((i*37)%10)/25);ctx.lineTo(Math.cos(a)*rad,Math.sin(a)*rad)}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+function drawFrame(){ctx.save();ctx.clearRect(0,0,W,H);let grd=ctx.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#05081a');grd.addColorStop(1,'#02030a');ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);if(G&&G.shake)ctx.translate((Math.random()-.5)*G.shake,(Math.random()-.5)*G.shake);
+ ctx.fillStyle='#fff';G&&G.stars.forEach(s=>{ctx.globalAlpha=.5+s.s/3;ctx.fillRect(s.x,s.y,s.s,s.s)});ctx.globalAlpha=1;
+ if(!G){ctx.restore();return}
+ // special scenery
+ if(current.id==='ring'){ctx.strokeStyle='#334155';ctx.lineWidth=18;ctx.beginPath();ctx.arc(W/2,H/2,118,0,7);ctx.stroke();ctx.strokeStyle='#f2c94c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,H/2,118,0,7);ctx.stroke();let eg=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,68);eg.addColorStop(0,'#7dd3fc');eg.addColorStop(.6,'#2563eb');eg.addColorStop(1,'#14532d');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(W/2,H/2,66,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 13px Orbitron';ctx.textAlign='center';ctx.fillText('EARTH CORE',W/2,H/2+4)}
+ if(current.id==='turret'){ctx.fillStyle='#1e293b';ctx.fillRect(0,H-38,W,38);ctx.fillStyle='#f2c94c';ctx.fillRect(W/2-90,H-38,180,6)}
+ if(current.id==='warp'){for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#11102a':'#0d1b33';ctx.fillRect(0,i*135,W,135);ctx.strokeStyle='#ec489955';ctx.beginPath();ctx.moveTo(0,i*135);ctx.lineTo(W,i*135);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 14px Orbitron';ctx.fillText('LANE '+(i+1),22,i*135+22)}}
+ if(current.id==='dread'&&G.boss){let b=G.boss;ctx.save();ctx.translate(b.x,b.y);ctx.fillStyle='#7f1d1d';ctx.beginPath();ctx.ellipse(0,0,155,48,0,0,7);ctx.fill();ctx.fillStyle='#ef4444';ctx.beginPath();ctx.ellipse(0,-18,80,30,0,0,7);ctx.fill();ctx.fillStyle='#facc15';for(let i=-3;i<=3;i++){ctx.beginPath();ctx.arc(i*36,18,7,0,7);ctx.fill()}ctx.restore();ctx.fillStyle='#450a0a';ctx.fillRect(140,14,W-280,16);ctx.fillStyle='#ef4444';ctx.fillRect(140,14,(W-280)*Math.max(0,b.hp/b.max),16);ctx.strokeStyle='#fff';ctx.strokeRect(140,14,W-280,16)}
+ if(current.id==='convoy'){G.convoy.forEach(c=>{if(!c.alive)return;ctx.fillStyle='#e0f2fe';ctx.beginPath();ctx.ellipse(c.x,c.y,34,14,0,0,7);ctx.fill();ctx.fillStyle='#ef4444';ctx.fillRect(c.x-4,c.y-12,8,24);ctx.fillRect(c.x-12,c.y-4,24,8)})}
+ // entities
+ G.rocks.forEach(drawRock);G.enemies.forEach(e=>drawAlien(e.x,e.y,e.scale||1));
+ G.bullets.forEach(b=>{ctx.fillStyle=b.col;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();ctx.shadowColor=b.col;ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0});
+ G.ebullets.forEach(b=>{ctx.fillStyle='#ff4d6d';ctx.beginPath();ctx.arc(b.x,b.y,5,0,7);ctx.fill()});
+ G.parts.forEach(p=>{ctx.fillStyle=p.col;ctx.globalAlpha=p.life/28;ctx.fillRect(p.x,p.y,4,4)});ctx.globalAlpha=1;
+ // player
+ let p=G.player;
+ if(current.id==='ring')drawShip(p.x,p.y,p.angle);
+ else if(current.id==='breaker')drawShip(p.x,p.y,p.angle);
+ else if(current.id==='turret'){ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#334155';ctx.beginPath();ctx.arc(0,0,28,0,7);ctx.fill();ctx.rotate(p.angle);ctx.fillStyle='#fda4af';ctx.fillRect(0,-7,46,14);ctx.restore()}
+ else if(current.id==='swarm')drawShip(p.x,p.y,-Math.PI/2,'#5cff9d');
+ else drawShip(p.x,p.y,current.id==='strike'||current.id==='nebula'||current.id==='warp'?0:-Math.PI/2);
+ if(current.id==='nebula'){ctx.fillStyle='#a855f7';ctx.globalAlpha=.25;ctx.fillRect(W-18,0,18,H);ctx.globalAlpha=1}
+ ctx.restore();
+ if(paused){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='900 42px Orbitron';ctx.textAlign='center';ctx.fillText('PAUSED',W/2,H/2)}
+}
+drawFrame();
+</script>
+</body>
+</html>

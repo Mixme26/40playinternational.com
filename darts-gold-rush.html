@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Darts Gold Rush</title>
+    <style>
+      button, [role="button"] { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root{
+        --bg:#0a0805;
+        --panel:#171208;
+        --panel-2:#1f1809;
+        --gold:#e6b93d;
+        --gold-bright:#ffd964;
+        --gold-dim:#9a7b24;
+        --ink:#f5ead0;
+        --ink-dim:#b8a67e;
+        --red:#a52a2a;
+        --line:#3a2d10;
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; }
+      body{
+        background:
+          radial-gradient(120% 90% at 50% -10%, #241a08 0%, var(--bg) 55%) fixed,
+          var(--bg);
+        color:var(--ink);
+        font-family: Georgia, "Times New Roman", serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .wrap{
+        max-width:560px;
+        margin:0 auto;
+        padding:14px 14px 28px;
+      }
+
+      /* ---------- score strip ---------- */
+      .scorebar{
+        display:flex; align-items:stretch; gap:8px;
+        margin-bottom:10px;
+      }
+      .stat{
+        flex:1;
+        background:linear-gradient(180deg, var(--panel-2), var(--panel));
+        border:1px solid var(--line);
+        border-radius:12px;
+        padding:8px 10px;
+        text-align:center;
+      }
+      .stat .label{
+        font-family: Verdana, Geneva, sans-serif;
+        font-size:.6rem; letter-spacing:.14em; text-transform:uppercase;
+        color:var(--ink-dim);
+      }
+      .stat .value{
+        font-size:1.45rem; font-weight:bold; color:var(--gold-bright);
+        line-height:1.15; font-variant-numeric: tabular-nums;
+      }
+      .stat .value.small{ font-size:1.05rem; padding-top:.2rem; }
+
+      .target-row{
+        display:flex; align-items:center; gap:10px;
+        font-family: Verdana, Geneva, sans-serif;
+        font-size:.72rem; color:var(--ink-dim);
+        margin:2px 2px 10px;
+      }
+      .target-track{
+        flex:1; height:10px; border-radius:6px;
+        background:#241b08; border:1px solid var(--line);
+        overflow:hidden;
+      }
+      .target-fill{
+        height:100%; width:0%;
+        background:linear-gradient(90deg, var(--gold-dim), var(--gold), var(--gold-bright));
+        transition:width .45s ease;
+      }
+      .target-row b{ color:var(--gold); font-variant-numeric: tabular-nums; }
+
+      .gold-callout{
+        text-align:center;
+        font-family: Verdana, Geneva, sans-serif;
+        font-size:.78rem; letter-spacing:.05em;
+        color:var(--gold-bright);
+        margin:0 0 8px;
+        min-height:1.1em;
+      }
+      .gold-callout .coin{
+        display:inline-block; width:.85em; height:.85em; border-radius:50%;
+        background:radial-gradient(circle at 35% 35%, var(--gold-bright), var(--gold-dim));
+        vertical-align:-.08em; margin-right:.35em;
+        box-shadow:0 0 6px rgba(230,185,61,.7);
+      }
+
+      /* ---------- board ---------- */
+      .board-frame{
+        position:relative;
+        border-radius:18px;
+        padding:10px;
+        background:linear-gradient(160deg, #2b2008, #120d04 60%);
+        border:1px solid var(--line);
+        box-shadow:0 10px 34px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,217,100,.15);
+      }
+      canvas#board{
+        display:block; width:100%; height:auto;
+        border-radius:50%;
+        touch-action:none;
+        cursor:crosshair;
+      }
+
+      /* floating score popups */
+      .pop{
+        position:absolute; pointer-events:none;
+        font-weight:bold; font-size:1.25rem; color:var(--gold-bright);
+        text-shadow:0 2px 8px #000, 0 0 14px rgba(230,185,61,.55);
+        transform:translate(-50%,-50%);
+        animation:popfloat 1s ease-out forwards;
+        white-space:nowrap;
+      }
+      .pop.goldpop{ color:#fff; font-size:1.5rem; text-shadow:0 2px 8px #000, 0 0 20px rgba(255,217,100,.95); }
+      @keyframes popfloat{
+        0%{ opacity:0; transform:translate(-50%,-30%) scale(.7); }
+        15%{ opacity:1; transform:translate(-50%,-60%) scale(1.1); }
+        100%{ opacity:0; transform:translate(-50%,-190%) scale(1); }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .pop{ animation-duration:.01s; }
+        .target-fill{ transition:none; }
+      }
+
+      /* ---------- darts tray / last throws ---------- */
+      .tray{
+        display:flex; align-items:center; gap:10px;
+        margin-top:12px;
+      }
+      .darts-left{ display:flex; gap:6px; }
+      .dart-pip{
+        width:30px; height:30px; border-radius:50%;
+        border:1px solid var(--gold-dim);
+        display:flex; align-items:center; justify-content:center;
+        font-size:.95rem; color:var(--gold);
+        background:#120d04;
+      }
+      .dart-pip.spent{ opacity:.22; }
+      .last-throws{
+        flex:1; text-align:right;
+        font-family: Verdana, Geneva, sans-serif;
+        font-size:.8rem; color:var(--ink-dim);
+        min-height:1.2em; font-variant-numeric: tabular-nums;
+      }
+      .last-throws b{ color:var(--ink); }
+
+      /* ---------- controls ---------- */
+      .controls{ margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+      .btn{
+        font-family: Verdana, Geneva, sans-serif;
+        font-weight:bold; letter-spacing:.06em;
+        border-radius:12px; border:1px solid var(--gold-dim);
+        padding:12px 18px; font-size:1rem;
+        background:#241a08; color:var(--gold-bright);
+        cursor:pointer; min-height:52px;
+      }
+      .btn:active{ transform:translateY(1px); }
+      .btn-throw{
+        font-size:1.2rem; color:#1a1204;
+        background:linear-gradient(180deg, var(--gold-bright), var(--gold) 55%, #c1922a);
+        border-color:#7a5c14;
+        box-shadow:0 4px 18px rgba(230,185,61,.35);
+      }
+      .btn-throw:disabled{ filter:grayscale(.6) brightness(.6); box-shadow:none; cursor:default; }
+      .btn-row{ display:flex; gap:10px; }
+      .btn-row .btn{ flex:1; }
+      .btn-ad{
+        background:#171208; color:var(--gold);
+        border:1px dashed var(--gold-dim);
+        font-size:.9rem;
+      }
+      .hint{
+        text-align:center; color:var(--ink-dim);
+        font-family: Verdana, Geneva, sans-serif; font-size:.75rem; line-height:1.5;
+        margin:2px 6px 0;
+      }
+
+      /* ---------- overlays ---------- */
+      .overlay{
+        position:fixed; inset:0; z-index:30;
+        display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+        gap:12px; text-align:center; padding:22px;
+        background:radial-gradient(120% 90% at 50% -10%, #241a08 0%, #0a0805 55%);
+        overflow-y:auto;
+      }
+      .overlay::before{ content:""; margin-top:auto; }
+      .overlay::after{ content:""; margin-bottom:auto; }
+      .overlay > *{ flex-shrink:0; }
+      .overlay[hidden]{ display:none; }
+      .overlay h1{
+        margin:0; font-size:2rem; line-height:1.1; color:var(--gold-bright);
+        text-shadow:0 0 24px rgba(230,185,61,.4);
+      }
+      .overlay h2{ margin:0; font-size:1.6rem; color:var(--gold-bright); }
+      .overlay p{ margin:0; color:var(--ink); max-width:34ch; line-height:1.55; font-size:.98rem; }
+      .overlay p.dim{ color:var(--ink-dim); font-size:.85rem; }
+      .overlay .final-score{ font-size:2.6rem; font-weight:bold; color:var(--gold-bright); line-height:1; font-variant-numeric: tabular-nums; }
+      .overlay .btn{ min-width:210px; }
+
+      .rules{
+        text-align:left; margin:0; padding:0 0 0 1.1em;
+        color:var(--ink-dim); font-size:.86rem; line-height:1.6; max-width:36ch;
+      }
+      .rules b{ color:var(--gold); }
+
+      /* ---------- ad modal ---------- */
+      .ad-backdrop{
+        position:fixed; inset:0; z-index:40;
+        background:rgba(0,0,0,.78);
+        display:flex; align-items:center; justify-content:center; padding:18px;
+      }
+      .ad-backdrop[hidden]{ display:none; }
+      .ad-box{
+        background:#100c05; border:1px solid var(--gold-dim); border-radius:14px;
+        padding:14px; width:100%; max-width:336px; text-align:center;
+      }
+      .ad-slot{
+        width:300px; max-width:100%; height:250px; margin:0 auto;
+        border:1px dashed #5c4a1c; border-radius:8px;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+        color:var(--ink-dim);
+        font-family: Verdana, Geneva, sans-serif; font-size:.78rem; line-height:1.5;
+        background:repeating-linear-gradient(45deg, #14100a 0 14px, #171208 14px 28px);
+        padding:14px;
+      }
+      .ad-slot .ad-tag{ letter-spacing:.22em; font-size:.62rem; text-transform:uppercase; color:var(--gold-dim); }
+      .ad-box .btn{ margin-top:12px; width:100%; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="scorebar" aria-label="Game status">
+        <div class="stat"><div class="label">Score</div><div class="value" id="uiScore">0</div></div>
+        <div class="stat"><div class="label">Round</div><div class="value" id="uiRound">1 / 5</div></div>
+        <div class="stat"><div class="label">Best Dart</div><div class="value small" id="uiBest">—</div></div>
+      </div>
+
+      <div class="target-row">
+        <span>Target <b>400</b></span>
+        <div class="target-track"><div class="target-fill" id="uiTargetFill"></div></div>
+        <span id="uiTargetLeft">400 to go</span>
+      </div>
+
+      <p class="gold-callout" id="uiGoldCallout"></p>
+
+      <div class="board-frame" id="boardFrame">
+        <canvas id="board" width="720" height="720" aria-label="Dartboard. Drag to aim, hold to steady your hand, release to throw."></canvas>
+
+        <div class="overlay" id="menuOverlay">
+          <h1>Darts<br>Gold Rush</h1>
+          <p>Five rounds, three darts a round. Beat the <b style="color:var(--gold)">400-point target</b> to strike gold.</p>
+          <ul class="rules">
+            <li><b>Drag</b> on the board to aim — your hand sways.</li>
+            <li><b>Hold</b> to steady the sway, <b>release</b> to throw.</li>
+            <li>Outer ring doubles, inner ring trebles, bull is 25 / 50.</li>
+            <li>Each round one number is <b>solid gold</b> — hit it for double points.</li>
+          </ul>
+          <button class="btn btn-throw" id="btnPlay" type="button">▶ &nbsp;Play</button>
+          <button class="btn btn-ad" id="btnAdMenu" type="button">▶ Watch Ad</button>
+        </div>
+
+        <div class="overlay" id="overOverlay" hidden>
+          <h2 id="overTitle">Gold Rush!</h2>
+          <div class="final-score" id="overScore">0</div>
+          <p id="overText"></p>
+          <p class="dim" id="overStats"></p>
+          <button class="btn btn-throw" id="btnAgain" type="button">↻ &nbsp;Play Again</button>
+          <button class="btn btn-ad" id="btnAdOver" type="button">▶ Watch Ad</button>
+        </div>
+      </div>
+
+      <div class="tray">
+        <div class="darts-left" id="uiDarts" aria-label="Darts remaining this round">
+          <span class="dart-pip">➤</span><span class="dart-pip">➤</span><span class="dart-pip">➤</span>
+        </div>
+        <div class="last-throws" id="uiLast">Step up to the line.</div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-throw" id="btnThrow" type="button" disabled>🎯 &nbsp;THROW</button>
+        <div class="btn-row">
+          <button class="btn" id="btnNew" type="button">New Game</button>
+          <button class="btn" id="btnSound" type="button">Sound: On</button>
+        </div>
+        <p class="hint">Aim with your finger or mouse — the crosshair sways like a real hand.<br>
+        Hold on the board to steady, let go to throw. Later rounds sway harder.</p>
+      </div>
+    </main>
+
+    <div class="ad-backdrop" id="adBackdrop" hidden>
+      <div class="ad-box" role="dialog" aria-modal="true" aria-label="Advertisement">
+        <div class="ad-slot">
+          <span class="ad-tag">Advertisement</span>
+          <span>Ad slot ready.<br>Live ads switch on once Google approves the site — this placeholder earns nothing until then.</span>
+        </div>
+        <button class="btn" id="btnAdClose" type="button">Close</button>
+      </div>
+    </div>
+
+    <script>
+    (function(){
+      "use strict";
+
+      /* Ad setup — opt-in placeholder only. Live ads stay OFF until Google
+         approves the site; this slot earns nothing until then. */
+      var AD_CONFIG = { publisherId: "ca-pub-9234290287559146", live: false };
+
+      /* ---------------- constants ---------------- */
+      var SEGMENTS = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+      var ROUNDS = 5, DARTS_PER_ROUND = 3, TARGET = 400;
+      var SIZE = 720, C = SIZE/2, R = 318; /* R = outer double radius, px */
+      var R_BULL_IN = 0.074, R_BULL_OUT = 0.17, R_TR_IN = 0.53, R_TR_OUT = 0.61, R_DB_IN = 0.91;
+
+      var canvas = document.getElementById('board');
+      var ctx = canvas.getContext('2d');
+      var frame = document.getElementById('boardFrame');
+
+      var uiScore = document.getElementById('uiScore'),
+          uiRound = document.getElementById('uiRound'),
+          uiBest = document.getElementById('uiBest'),
+          uiTargetFill = document.getElementById('uiTargetFill'),
+          uiTargetLeft = document.getElementById('uiTargetLeft'),
+          uiGold = document.getElementById('uiGoldCallout'),
+          uiDarts = document.getElementById('uiDarts'),
+          uiLast = document.getElementById('uiLast'),
+          btnThrow = document.getElementById('btnThrow'),
+          menuOverlay = document.getElementById('menuOverlay'),
+          overOverlay = document.getElementById('overOverlay');
+
+      /* ---------------- audio ---------------- */
+      var audioCtx = null, soundOn = true;
+      function ac(){
+        if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+        if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+      function tone(freq, dur, type, vol, when, slideTo){
+        if(!soundOn) return; var a = ac(); if(!a) return;
+        var t = a.currentTime + (when||0);
+        var o = a.createOscillator(), g = a.createGain();
+        o.type = type||'sine'; o.frequency.setValueAtTime(freq, t);
+        if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t+dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol||0.15, t+0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+        o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+0.05);
+      }
+      function noiseBurst(dur, vol, freqFrom, freqTo){
+        if(!soundOn) return; var a = ac(); if(!a) return;
+        var n = Math.floor(a.sampleRate*dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+        for(var i=0;i<n;i++) d[i] = (Math.random()*2-1) * (1 - i/n);
+        var src = a.createBufferSource(); src.buffer = buf;
+        var f = a.createBiquadFilter(); f.type='bandpass'; f.Q.value = 1.1;
+        f.frequency.setValueAtTime(freqFrom, a.currentTime);
+        f.frequency.exponentialRampToValueAtTime(freqTo, a.currentTime+dur);
+        var g = a.createGain(); g.gain.value = vol;
+        src.connect(f); f.connect(g); g.connect(a.destination); src.start();
+      }
+      function sndThrow(){ noiseBurst(0.16, 0.20, 2400, 500); }
+      function sndThud(){ tone(120, 0.14, 'sine', 0.35, 0, 45); noiseBurst(0.06, 0.12, 700, 200); }
+      function sndMiss(){ tone(190, 0.2, 'triangle', 0.12, 0, 90); }
+      function sndGold(){ tone(1318, 0.12, 'sine', 0.16); tone(1760, 0.2, 'sine', 0.16, 0.09); tone(2637, 0.3, 'sine', 0.1, 0.18); }
+      function sndRound(){ tone(660, 0.1, 'triangle', 0.12); tone(880, 0.14, 'triangle', 0.12, 0.09); }
+      function sndWin(){ var n=[523,659,784,1046,1318]; for(var i=0;i<n.length;i++) tone(n[i], 0.24, 'triangle', 0.16, i*0.11); sndGold(); }
+      function sndLose(){ tone(392, 0.2, 'triangle', 0.12); tone(330, 0.2, 'triangle', 0.12, 0.16); tone(262, 0.34, 'triangle', 0.12, 0.32); }
+
+      /* ---------------- board artwork (offscreen) ---------------- */
+      var boardImg = document.createElement('canvas'); boardImg.width = SIZE; boardImg.height = SIZE;
+      (function drawBoard(){
+        var b = boardImg.getContext('2d');
+        function ring(rIn, rOut, colorFn){
+          for(var i=0;i<20;i++){
+            var a0 = (i*18 - 9) * Math.PI/180, a1 = (i*18 + 9) * Math.PI/180;
+            b.beginPath();
+            b.arc(C, C, rOut*R, -Math.PI/2 + a0, -Math.PI/2 + a1);
+            b.arc(C, C, rIn*R, -Math.PI/2 + a1, -Math.PI/2 + a0, true);
+            b.closePath(); b.fillStyle = colorFn(i); b.fill();
+          }
+        }
+        var dark = '#191008', pale = '#d9c48c', gold = '#c9962a', red = '#8e2323';
+        /* surround */
+        b.fillStyle = '#0d0903'; b.fillRect(0,0,SIZE,SIZE);
+        var grad = b.createRadialGradient(C,C,R*0.9, C,C,R*1.13);
+        grad.addColorStop(0,'#2b1f08'); grad.addColorStop(1,'#0d0903');
+        b.fillStyle = grad; b.beginPath(); b.arc(C,C,R*1.13,0,7); b.fill();
+        /* scoring area */
+        ring(R_BULL_OUT, R_TR_IN, function(i){ return i%2 ? pale : dark; });
+        ring(R_TR_IN, R_TR_OUT, function(i){ return i%2 ? red : gold; });
+        ring(R_TR_OUT, R_DB_IN, function(i){ return i%2 ? pale : dark; });
+        ring(R_DB_IN, 1, function(i){ return i%2 ? red : gold; });
+        /* wire lines */
+        b.strokeStyle = 'rgba(230,200,110,.4)'; b.lineWidth = 1.4;
+        [R_BULL_OUT, R_TR_IN, R_TR_OUT, R_DB_IN, 1].forEach(function(rr){
+          b.beginPath(); b.arc(C,C,rr*R,0,7); b.stroke();
+        });
+        for(var i=0;i<20;i++){
+          var a = (i*18 - 9 - 90) * Math.PI/180;
+          b.beginPath();
+          b.moveTo(C + Math.cos(a)*R_BULL_OUT*R, C + Math.sin(a)*R_BULL_OUT*R);
+          b.lineTo(C + Math.cos(a)*R, C + Math.sin(a)*R);
+          b.stroke();
+        }
+        /* bull */
+        b.fillStyle = red; b.beginPath(); b.arc(C,C,R_BULL_OUT*R,0,7); b.fill();
+        b.fillStyle = '#e6b93d'; b.beginPath(); b.arc(C,C,R_BULL_IN*R,0,7); b.fill();
+        b.strokeStyle = 'rgba(230,200,110,.55)';
+        b.beginPath(); b.arc(C,C,R_BULL_OUT*R,0,7); b.stroke();
+        b.beginPath(); b.arc(C,C,R_BULL_IN*R,0,7); b.stroke();
+        /* outer rim */
+        b.strokeStyle = '#e6b93d'; b.lineWidth = 3;
+        b.beginPath(); b.arc(C,C,R*1.005,0,7); b.stroke();
+        b.strokeStyle = 'rgba(230,185,61,.35)'; b.lineWidth = 1.5;
+        b.beginPath(); b.arc(C,C,R*1.12,0,7); b.stroke();
+        /* numbers */
+        b.fillStyle = '#f0d488'; b.font = 'bold 34px Georgia, serif';
+        b.textAlign = 'center'; b.textBaseline = 'middle';
+        for(var j=0;j<20;j++){
+          var ang = (j*18 - 90) * Math.PI/180, nr = R*1.065;
+          b.fillText(String(SEGMENTS[j]), C + Math.cos(ang)*nr, C + Math.sin(ang)*nr);
+        }
+      })();
+
+      /* ---------------- game state ---------------- */
+      var state = 'menu'; /* menu | aim | flying | roundEnd | over */
+      var score = 0, round = 1, dartInRound = 0, best = 0, bestLabel = '—';
+      var goldNum = 20, thrown = []; /* {x,y} in board px, this round */
+      var roundScores = [];
+      var aim = { x: C, y: C - R*0.2 };
+      var holding = false, steady = 1; /* steady: 1 = full sway, lower = steadier */
+      var flight = null; /* {x,y,t} */
+      var confetti = [];
+      var lastHit = null;
+
+      function newGold(){ goldNum = SEGMENTS[Math.floor(Math.random()*20)]; }
+      function swayAmp(){ return (0.030 + (round-1)*0.007) * R * (0.25 + 0.75*steady); }
+      function swayAt(t){
+        var a = swayAmp();
+        return {
+          x: aim.x + (Math.sin(t*0.0016)*0.62 + Math.sin(t*0.0029+1.3)*0.38) * a,
+          y: aim.y + (Math.cos(t*0.0013+0.6)*0.62 + Math.sin(t*0.0037+2.1)*0.38) * a * 0.82
+        };
+      }
+
+      function scoreAt(px, py){
+        var dx = px - C, dy = py - C;
+        var r = Math.sqrt(dx*dx + dy*dy) / R;
+        if(r > 1) return { pts:0, label:'Miss', mult:0, seg:0 };
+        if(r <= R_BULL_IN) return { pts:50, label:'BULLSEYE!', mult:0, seg:25 };
+        if(r <= R_BULL_OUT) return { pts:25, label:'Outer Bull', mult:0, seg:25 };
+        var deg = (Math.atan2(dx, -dy) * 180/Math.PI + 360) % 360;
+        var idx = Math.floor((deg + 9) / 18) % 20;
+        var seg = SEGMENTS[idx], mult = 1, word = '';
+        if(r >= R_TR_IN && r <= R_TR_OUT){ mult = 3; word = 'Treble '; }
+        else if(r >= R_DB_IN){ mult = 2; word = 'Double '; }
+        return { pts: seg*mult, label: word + seg, mult: mult, seg: seg };
+      }
+
+      /* ---------------- flow ---------------- */
+      function startGame(){
+        score = 0; round = 1; dartInRound = 0; best = 0; bestLabel = '—';
+        thrown = []; roundScores = []; confetti = []; flight = null; lastHit = null;
+        newGold(); state = 'aim'; holding = false; steady = 1;
+        menuOverlay.hidden = true; overOverlay.hidden = true;
+        btnThrow.disabled = false;
+        uiLast.innerHTML = 'Round 1 — three darts. Make them count.';
+        updateUI();
+      }
+
+      function throwDart(now){
+        if(state !== 'aim') return;
+        var p = swayAt(now);
+        /* small human scatter, shrinks while steadied */
+        var scatter = (2 + steady*7);
+        p.x += (Math.random()*2-1) * scatter;
+        p.y += (Math.random()*2-1) * scatter;
+        flight = { x: p.x, y: p.y, t: 0 };
+        state = 'flying';
+        holding = false;
+        sndThrow();
+        btnThrow.disabled = true;
+      }
+
+      function landDart(){
+        var hit = scoreAt(flight.x, flight.y);
+        var isGold = hit.seg === goldNum && hit.mult > 0;
+        if(isGold) hit.pts *= 2;
+        thrown.push({ x: flight.x, y: flight.y });
+        flight = null;
+        score += hit.pts; dartInRound++;
+        roundScores.push(hit.pts);
+        if(hit.pts > best){ best = hit.pts; bestLabel = hit.label + ' · ' + hit.pts; }
+        lastHit = hit;
+        if(hit.pts === 0) sndMiss(); else if(isGold) sndGold(); else sndThud();
+        popScore(flightSafeX(), flightSafeY(), hit, isGold);
+        state = 'aim'; steady = 1;
+        btnThrow.disabled = false;
+
+        if(dartInRound >= DARTS_PER_ROUND){
+          state = 'roundEnd'; btnThrow.disabled = true;
+          var sum = roundScores.reduce(function(a,v){return a+v;},0);
+          uiLast.innerHTML = 'Round ' + round + ' total: <b>' + sum + '</b> — ' +
+            (round < ROUNDS ? 'fresh darts coming…' : 'tallying the gold…');
+          setTimeout(nextRound, 1400);
+        } else {
+          uiLast.innerHTML = 'Dart ' + dartInRound + ' of 3: <b>' + hit.label + (isGold ? ' — GOLD ×2!' : '') + ' · ' + hit.pts + ' pts</b>';
+        }
+        updateUI();
+      }
+      var lastFlightPos = { x: C, y: C };
+      function flightSafeX(){ return lastFlightPos.x; }
+      function flightSafeY(){ return lastFlightPos.y; }
+
+      function nextRound(){
+        roundScores = []; thrown = []; dartInRound = 0;
+        if(round >= ROUNDS){ endGame(); return; }
+        round++; newGold(); state = 'aim'; btnThrow.disabled = false;
+        sndRound();
+        uiLast.innerHTML = 'Round ' + round + ' — the sway is wilder now.';
+        updateUI();
+      }
+
+      function endGame(){
+        state = 'over';
+        var won = score >= TARGET;
+        document.getElementById('overTitle').textContent = won ? '🏆 Gold Rush!' : 'The Rush Ends';
+        document.getElementById('overScore').textContent = score;
+        document.getElementById('overText').textContent = won
+          ? 'You beat the 400-point target and struck gold. The board is yours tonight.'
+          : 'You finished ' + (TARGET - score) + ' points short of the 400 target. Steady that hand and run it back.';
+        document.getElementById('overStats').textContent =
+          'Best dart: ' + bestLabel + ' · 15 darts thrown';
+        overOverlay.hidden = false;
+        if(won){ sndWin(); spawnConfetti(); } else sndLose();
+        updateUI();
+      }
+
+      function spawnConfetti(){
+        confetti = [];
+        for(var i=0;i<130;i++){
+          confetti.push({
+            x: Math.random()*SIZE, y: -20 - Math.random()*SIZE*0.4,
+            w: 5 + Math.random()*6, h: 8 + Math.random()*8,
+            vy: 1.6 + Math.random()*2.6, vx: (Math.random()*2-1)*0.7,
+            rot: Math.random()*Math.PI, vr: (Math.random()*2-1)*0.12,
+            col: ['#ffd964','#e6b93d','#fff3c4','#c9962a'][i % 4]
+          });
+        }
+      }
+
+      function popScore(px, py, hit, isGold){
+        var el = document.createElement('div');
+        el.className = 'pop' + (isGold ? ' goldpop' : '');
+        el.textContent = hit.pts === 0 ? 'MISS' : (isGold ? 'GOLD +' + hit.pts : '+' + hit.pts);
+        var rect = canvas.getBoundingClientRect(), frect = frame.getBoundingClientRect();
+        el.style.left = (rect.left - frect.left + px/SIZE*rect.width) + 'px';
+        el.style.top = (rect.top - frect.top + py/SIZE*rect.height) + 'px';
+        frame.appendChild(el);
+        setTimeout(function(){ el.remove(); }, 1050);
+      }
+
+      function updateUI(){
+        uiScore.textContent = score;
+        uiRound.textContent = Math.min(round, ROUNDS) + ' / ' + ROUNDS;
+        uiBest.textContent = bestLabel;
+        var pct = Math.min(100, score / TARGET * 100);
+        uiTargetFill.style.width = pct + '%';
+        uiTargetLeft.textContent = score >= TARGET ? 'Target smashed!' : (TARGET - score) + ' to go';
+        uiGold.innerHTML = state === 'menu' ? '' :
+          '<span class="coin"></span>Gold number this round: <b>' + goldNum + '</b> — double points';
+        var pips = uiDarts.children;
+        for(var i=0;i<pips.length;i++) pips[i].classList.toggle('spent', i < dartInRound);
+      }
+
+      /* ---------------- rendering ---------------- */
+      function drawDart(x, y, s){
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = '#d8d8d8'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(16, 20); ctx.stroke();
+        ctx.fillStyle = '#e6b93d';
+        ctx.beginPath();
+        ctx.moveTo(16, 20); ctx.lineTo(30, 16); ctx.lineTo(24, 28); ctx.lineTo(30, 34); ctx.lineTo(15, 32);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(0, 0, 3.4, 0, 7); ctx.fill();
+        ctx.fillStyle = '#ffd964'; ctx.beginPath(); ctx.arc(0, 0, 1.6, 0, 7); ctx.fill();
+        ctx.restore();
+      }
+
+      function draw(now){
+        ctx.clearRect(0, 0, SIZE, SIZE);
+        ctx.drawImage(boardImg, 0, 0);
+
+        /* gold segment highlight */
+        if(state !== 'menu' && state !== 'over'){
+          var gi = SEGMENTS.indexOf(goldNum);
+          var a0 = (gi*18 - 9 - 90) * Math.PI/180, a1 = (gi*18 + 9 - 90) * Math.PI/180;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(C, C, R, a0, a1); ctx.arc(C, C, R_BULL_OUT*R, a1, a0, true);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(255,205,60,' + (0.13 + 0.07*Math.sin(now*0.005)) + ')';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,217,100,.75)'; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.restore();
+        }
+
+        /* stuck darts */
+        for(var i=0;i<thrown.length;i++) drawDart(thrown[i].x, thrown[i].y, 1);
+
+        /* flying dart */
+        if(flight){
+          var p = flight.t; /* 0..1 */
+          var fx = flight.x + (1-p)*90, fy = flight.y + (1-p)*150;
+          drawDart(fx, fy, 1 + (1-p)*1.6);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255,217,100,' + (0.25*(1-p)) + ')'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(fx + 26, fy + 30); ctx.lineTo(flight.x + 4, flight.y + 6); ctx.stroke();
+          ctx.restore();
+        }
+
+        /* crosshair */
+        if(state === 'aim'){
+          var s = swayAt(now);
+          ctx.save();
+          ctx.strokeStyle = holding ? '#fff3c4' : '#ffd964';
+          ctx.lineWidth = 2.4;
+          ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 4;
+          ctx.beginPath(); ctx.arc(s.x, s.y, holding ? 13 : 17, 0, 7); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(s.x - 26, s.y); ctx.lineTo(s.x - 8, s.y);
+          ctx.moveTo(s.x + 8, s.y); ctx.lineTo(s.x + 26, s.y);
+          ctx.moveTo(s.x, s.y - 26); ctx.lineTo(s.x, s.y - 8);
+          ctx.moveTo(s.x, s.y + 8); ctx.lineTo(s.x, s.y + 26);
+          ctx.stroke();
+          ctx.fillStyle = '#ffd964';
+          ctx.beginPath(); ctx.arc(s.x, s.y, 2.4, 0, 7); ctx.fill();
+          /* steady ring */
+          if(holding){
+            ctx.strokeStyle = 'rgba(255,249,220,.9)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(s.x, s.y, 22, -Math.PI/2, -Math.PI/2 + (1-steady)/0.75*Math.PI*2); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        /* confetti */
+        if(confetti.length){
+          for(var k=0;k<confetti.length;k++){
+            var cf = confetti[k];
+            cf.y += cf.vy; cf.x += cf.vx + Math.sin(cf.y*0.02)*0.6; cf.rot += cf.vr;
+            if(cf.y > SIZE + 24){ cf.y = -20; cf.x = Math.random()*SIZE; }
+            ctx.save(); ctx.translate(cf.x, cf.y); ctx.rotate(cf.rot);
+            ctx.fillStyle = cf.col; ctx.fillRect(-cf.w/2, -cf.h/2, cf.w, cf.h);
+            ctx.restore();
+          }
+        }
+      }
+
+      var lastFrame = 0;
+      function loop(now){
+        if(holding && state === 'aim') steady = Math.max(0.25, steady - 0.016);
+        if(!holding && state === 'aim') steady = Math.min(1, steady + 0.03);
+        if(flight){
+          flight.t += 0.14;
+          lastFlightPos.x = flight.x; lastFlightPos.y = flight.y;
+          if(flight.t >= 1) landDart();
+        }
+        draw(now);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      /* ---------------- input ---------------- */
+      function canvasPos(evt){
+        var rect = canvas.getBoundingClientRect();
+        var cx = (evt.touches ? evt.touches[0].clientX : evt.clientX);
+        var cy = (evt.touches ? evt.touches[0].clientY : evt.clientY);
+        return { x: (cx - rect.left) / rect.width * SIZE, y: (cy - rect.top) / rect.height * SIZE };
+      }
+      function clampAim(p){
+        var dx = p.x - C, dy = p.y - C, d = Math.sqrt(dx*dx + dy*dy), max = R*1.12;
+        if(d > max){ p.x = C + dx/d*max; p.y = C + dy/d*max; }
+        return p;
+      }
+      canvas.addEventListener('pointerdown', function(e){
+        if(state !== 'aim') return;
+        e.preventDefault(); ac();
+        aim = clampAim(canvasPos(e));
+        holding = true;
+        canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', function(e){
+        if(state !== 'aim') return;
+        aim = clampAim(canvasPos(e));
+      });
+      function release(e){
+        if(state !== 'aim' || !holding) return;
+        holding = false;
+        throwDart(performance.now());
+      }
+      canvas.addEventListener('pointerup', release);
+      canvas.addEventListener('pointercancel', function(){ holding = false; steady = 1; });
+
+      window.addEventListener('keydown', function(e){
+        if(state !== 'aim') return;
+        var step = 9;
+        if(e.key === 'ArrowLeft'){ aim.x -= step; aim = clampAim(aim); e.preventDefault(); }
+        else if(e.key === 'ArrowRight'){ aim.x += step; aim = clampAim(aim); e.preventDefault(); }
+        else if(e.key === 'ArrowUp'){ aim.y -= step; aim = clampAim(aim); e.preventDefault(); }
+        else if(e.key === 'ArrowDown'){ aim.y += step; aim = clampAim(aim); e.preventDefault(); }
+        else if(e.key === ' ' && !holding){ holding = true; e.preventDefault(); }
+      });
+      window.addEventListener('keyup', function(e){
+        if(e.key === ' ' && holding) release(e);
+      });
+
+      btnThrow.addEventListener('click', function(){ ac(); throwDart(performance.now()); });
+      document.getElementById('btnPlay').addEventListener('click', function(){ ac(); tone(880, .12, 'triangle', .12); startGame(); });
+      document.getElementById('btnAgain').addEventListener('click', function(){ ac(); startGame(); });
+      document.getElementById('btnNew').addEventListener('click', function(){ ac(); startGame(); });
+      document.getElementById('btnSound').addEventListener('click', function(){
+        soundOn = !soundOn;
+        this.textContent = 'Sound: ' + (soundOn ? 'On' : 'Off');
+        if(soundOn){ ac(); tone(880, .1, 'triangle', .12); }
+      });
+
+      /* ---------------- ad placeholder ---------------- */
+      var adBackdrop = document.getElementById('adBackdrop');
+      function openAd(){ if(!AD_CONFIG.live){ adBackdrop.hidden = false; } }
+      function closeAd(){ adBackdrop.hidden = true; }
+      document.getElementById('btnAdMenu').addEventListener('click', openAd);
+      document.getElementById('btnAdOver').addEventListener('click', openAd);
+      document.getElementById('btnAdClose').addEventListener('click', closeAd);
+      adBackdrop.addEventListener('click', function(e){ if(e.target === adBackdrop) closeAd(); });
+
+      updateUI();
+    })();
+    </script>
+  </body>
+</html>

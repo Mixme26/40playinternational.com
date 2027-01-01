@@ -1,0 +1,1727 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="google-adsense-account" content="ca-pub-9234290287559146" />
+    <link rel="icon" href="data:," />
+    <title>Solar Storm Run — 10 Space Carrier Games</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root{
+        --bg:#eef1f6; --bg2:#dde5f0; --panel:#ffffff; --panel2:#f4f6fb;
+        --ink:#131a2a; --ink-dim:#4c5a75; --line:#c9d3e4;
+        --gold:#b8860b; --gold-bright:#e9a820; --cyan:#0e7f9e; --danger:#c22f4e;
+        --card-shadow:0 10px 30px rgba(20,35,70,.12);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#05070d; --bg2:#0a0f1e; --panel:#0d1424; --panel2:#111a30;
+          --ink:#eef2ff; --ink-dim:#93a3c4; --line:#22304f;
+          --gold:#f5c542; --gold-bright:#ffd76a; --cyan:#39d5f0; --danger:#ff5d7a;
+          --card-shadow:0 10px 30px rgba(0,0,0,.5);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; }
+      body{
+        font-family:"Rajdhani", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(1100px 500px at 85% -10%, rgba(245,197,66,.10), transparent 60%),
+          radial-gradient(900px 600px at -10% 30%, rgba(57,213,240,.08), transparent 60%),
+          linear-gradient(180deg, var(--bg), var(--bg2));
+        color:var(--ink);
+        min-height:100vh;
+      }
+      .wrap{ max-width:1180px; margin:0 auto; padding:22px 16px 40px; }
+
+      /* ---------- Hub ---------- */
+      .hero{ padding:10px 2px 6px; }
+      .hero h1{
+        font-family:"Orbitron", sans-serif; font-weight:900; letter-spacing:.04em;
+        font-size:clamp(30px, 6vw, 54px); line-height:1.05; margin:0 0 8px;
+        text-transform:uppercase;
+      }
+      .hero h1 .gold{ color:var(--gold); }
+      .hero p{ font-size:clamp(16px,2.4vw,20px); color:var(--ink-dim); max-width:760px; margin:0; font-weight:600; }
+      .hero .stats{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+      .chip{
+        border:1px solid var(--line); background:var(--panel); border-radius:999px;
+        padding:7px 14px; font-weight:700; font-size:15px; letter-spacing:.03em;
+      }
+      .chip b{ color:var(--gold); font-family:"Orbitron",sans-serif; font-size:14px; }
+
+      .grid{
+        display:grid; gap:16px; margin-top:22px;
+        grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));
+      }
+      .card{
+        background:var(--panel); border:1px solid var(--line); border-radius:16px;
+        padding:18px 18px 16px; box-shadow:var(--card-shadow);
+        display:flex; flex-direction:column; gap:9px; position:relative; overflow:hidden;
+      }
+      .card::before{
+        content:""; position:absolute; inset:0 0 auto 0; height:3px;
+        background:linear-gradient(90deg, var(--gold), transparent 70%);
+      }
+      .card .num{
+        font-family:"Orbitron",sans-serif; font-size:12px; font-weight:700; letter-spacing:.22em;
+        color:var(--cyan); text-transform:uppercase;
+      }
+      .card h2{
+        font-family:"Orbitron",sans-serif; font-size:21px; font-weight:700; margin:0; line-height:1.2;
+      }
+      .card .tag{
+        align-self:flex-start; font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+        color:var(--gold); border:1px solid var(--gold); border-radius:999px; padding:3px 10px;
+      }
+      .card p{ margin:0; color:var(--ink-dim); font-size:16.5px; line-height:1.45; font-weight:600; flex:1; }
+      .card .play{
+        margin-top:4px; min-height:48px; border:0; border-radius:12px; cursor:pointer;
+        background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+        color:#1a1200; font-family:"Orbitron",sans-serif; font-weight:700; font-size:16px; letter-spacing:.06em;
+        box-shadow:0 6px 18px rgba(184,134,11,.35);
+      }
+      .card .play:active{ transform:translateY(1px); }
+      .foot{ margin-top:26px; color:var(--ink-dim); font-size:15px; font-weight:600; text-align:center; }
+
+      /* ---------- Game screen ---------- */
+      #gameScreen{ display:none; }
+      #gameScreen.on{ display:block; }
+      #hub.off{ display:none; }
+      .gbar{
+        display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;
+      }
+      .gbar .title{
+        font-family:"Orbitron",sans-serif; font-weight:700; font-size:clamp(17px,3.4vw,24px);
+        letter-spacing:.03em; flex:1; min-width:180px;
+      }
+      .gbtn{
+        min-height:44px; padding:0 16px; border-radius:10px; cursor:pointer;
+        border:1px solid var(--line); background:var(--panel); color:var(--ink);
+        font-family:"Rajdhani",sans-serif; font-weight:700; font-size:16px; letter-spacing:.04em;
+      }
+      .gbtn.gold{ background:linear-gradient(180deg, var(--gold-bright), var(--gold)); color:#1a1200; border-color:transparent; }
+      .hud{
+        display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;
+      }
+      .hud .cell{
+        background:var(--panel); border:1px solid var(--line); border-radius:10px;
+        padding:6px 14px; font-weight:700; font-size:16px; min-width:110px;
+      }
+      .hud .cell span{ display:block; font-size:11.5px; letter-spacing:.18em; color:var(--ink-dim); text-transform:uppercase; font-family:"Orbitron",sans-serif; }
+      .hud .cell b{ font-family:"Orbitron",sans-serif; font-size:19px; color:var(--gold); }
+      .stage{
+        position:relative; border-radius:16px; overflow:hidden;
+        border:1px solid var(--line); background:#04060d;
+        box-shadow:var(--card-shadow);
+      }
+      canvas#cv{ display:block; width:100%; height:auto; aspect-ratio:16/9; touch-action:none; }
+      .overlay{
+        position:absolute; inset:0; display:flex;
+        background:rgba(3,6,14,.78); backdrop-filter:blur(2px); padding:14px; text-align:center;
+        overflow-y:auto;
+      }
+      .overlay[hidden]{ display:none; }
+      .panel{ max-width:560px; margin:auto; width:100%; }
+      @media (max-width:560px){
+        .panel h3{ font-size:20px; }
+        .panel p{ font-size:14.5px; line-height:1.4; margin-bottom:7px; }
+        .panel .how{ font-size:13.5px; }
+        .panel .big{ min-height:46px; font-size:16px; padding:0 22px; }
+      }
+      .panel h3{
+        font-family:"Orbitron",sans-serif; font-size:clamp(22px,4.6vw,32px); margin:0 0 8px;
+        color:var(--gold-bright); text-transform:uppercase; letter-spacing:.04em;
+      }
+      .panel p{ color:#cdd8f2; font-size:clamp(15.5px,2.6vw,18.5px); line-height:1.5; font-weight:600; margin:0 0 10px; }
+      .panel .how{ color:#8fd8ec; font-size:15.5px; }
+      .panel .big{
+        min-height:52px; padding:0 30px; font-size:18px; margin-top:8px;
+      }
+      .controls{
+        display:flex; gap:10px; align-items:stretch; margin-top:12px; flex-wrap:wrap;
+      }
+      .controls .hint{
+        flex:1; min-width:200px; color:var(--ink-dim); font-weight:600; font-size:15.5px;
+        display:flex; align-items:center;
+      }
+      #fireBtn{
+        min-height:64px; min-width:128px; border-radius:14px; border:0; cursor:pointer;
+        background:linear-gradient(180deg, #ff7d92, var(--danger)); color:#fff;
+        font-family:"Orbitron",sans-serif; font-weight:700; font-size:18px; letter-spacing:.08em;
+        user-select:none; -webkit-user-select:none; touch-action:none;
+      }
+      #fireBtn:active{ filter:brightness(1.2); }
+      @media (hover:hover) and (pointer:fine){ #fireBtn{ display:none; } }
+
+      /* ---------- Opt-in ads (hub + game-over only, gold-on-black) ---------- */
+      .adbar{
+        margin-top:22px; border-radius:16px; padding:16px 18px;
+        background:#070b16; border:1px solid var(--gold);
+        display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+        box-shadow:var(--card-shadow);
+      }
+      .adbar .adtext{ flex:1; min-width:200px; }
+      .adbar .adtext b{
+        display:block; font-family:"Orbitron",sans-serif; color:var(--gold-bright);
+        font-size:17px; letter-spacing:.05em; text-transform:uppercase; margin-bottom:2px;
+      }
+      .adbar .adtext span{ color:#aebadd; font-weight:600; font-size:15px; }
+      .watchad{
+        min-height:48px; padding:0 22px; border:0; border-radius:12px; cursor:pointer;
+        background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+        color:#1a1200; font-family:"Orbitron",sans-serif; font-weight:700; font-size:16px; letter-spacing:.06em;
+        white-space:nowrap; box-shadow:0 6px 18px rgba(184,134,11,.35);
+      }
+      .watchad:active{ transform:translateY(1px); }
+      #adWatchBtnOv{ display:block; margin:12px auto 0; }
+      #adWatchBtnOv[hidden]{ display:none; }
+      #adOverlay{
+        position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center;
+        background:rgba(2,4,10,.88); padding:16px;
+        padding-bottom:max(env(safe-area-inset-bottom, 0px), 16px);
+      }
+      #adOverlay[hidden]{ display:none; }
+      .adbox{ text-align:center; max-width:94vw; }
+      .adslot{
+        width:min(336px, 92vw); height:280px; margin:0 auto; position:relative; overflow:hidden;
+        background:#0a0f1e; border:1px solid var(--gold); border-radius:10px;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+        color:var(--gold-bright);
+      }
+      .adslot .adlabel{
+        position:absolute; top:8px; left:0; right:0; text-align:center;
+        font-size:11px; letter-spacing:.3em; color:#8b96b5; font-weight:700; text-transform:uppercase;
+      }
+      .adslot .adbig{ font-family:"Orbitron",sans-serif; font-size:26px; font-weight:900; letter-spacing:.08em; }
+      .adslot .adsmall{ color:#aebadd; font-weight:600; font-size:14.5px; line-height:1.4; padding:0 18px; }
+      .adslot ins.adsbygoogle{ display:block; width:100%; height:100%; }
+      #adCount{ margin-top:12px; color:#cdd8f2; font-weight:700; font-size:15px; min-height:22px; }
+      #adCloseBtn{ margin-top:6px; min-height:48px; padding:0 26px; font-size:16px; }
+      #adCloseBtn:disabled{ opacity:.45; cursor:default; }
+    </style>
+  </head>
+  <body>
+    <!-- ============ HUB ============ -->
+    <main id="hub" class="wrap">
+      <section class="hero">
+        <h1>Solar Storm <span class="gold">Run</span></h1>
+        <p>Ten different space battles in one fleet hub. Every mission puts you in command of a star carrier — blasting alien fleets and smashing big rocks — but no two missions play the same. Pick your battle, Captain.</p>
+        <div class="stats">
+          <div class="chip"><b>10</b> MISSIONS</div>
+          <div class="chip"><b>10</b> DIFFERENT PLOTS</div>
+          <div class="chip"><b>10</b> WAYS TO PLAY</div>
+          <div class="chip">KEYBOARD + TOUCH</div>
+        </div>
+      </section>
+      <section class="adbar" aria-label="Watch an ad">
+        <div class="adtext">
+          <b>Support the Fleet</b>
+          <span>Ads run only when you press the button — never in the middle of a mission.</span>
+        </div>
+        <button class="watchad" id="adWatchBtnHub" type="button">▶ Watch Ad</button>
+      </section>
+      <section class="grid" id="grid" aria-label="Game list"></section>
+      <p class="foot">Every carrier is armed. Every rock is in the way. Good hunting, Captain.</p>
+    </main>
+
+    <!-- ============ GAME SCREEN ============ -->
+    <main id="gameScreen" class="wrap">
+      <div class="gbar">
+        <button class="gbtn" id="backBtn" type="button">← All Games</button>
+        <div class="title" id="gameTitle">Mission</div>
+        <button class="gbtn" id="pauseBtn" type="button">Pause</button>
+        <button class="gbtn" id="soundBtn" type="button">Sound: On</button>
+      </div>
+      <div class="hud">
+        <div class="cell"><span>Score</span><b id="hudScore">0</b></div>
+        <div class="cell"><span id="hudHullLabel">Hull</span><b id="hudHull">100</b></div>
+        <div class="cell"><span id="hudExtraLabel">Mission</span><b id="hudExtra">—</b></div>
+      </div>
+      <div class="stage">
+        <canvas id="cv" width="960" height="540"></canvas>
+        <div class="overlay" id="overlay">
+          <div class="panel">
+            <h3 id="ovTitle">Mission</h3>
+            <p id="ovPlot"></p>
+            <p class="how" id="ovHow"></p>
+            <button class="gbtn gold big" id="ovBtn" type="button">Launch Mission</button>
+            <button class="watchad" id="adWatchBtnOv" type="button" hidden>▶ Watch Ad</button>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="hint" id="ctrlHint"></div>
+        <button id="fireBtn" type="button">FIRE</button>
+      </div>
+    </main>
+
+    <!-- ============ OPT-IN AD SLOT ============ -->
+    <div id="adOverlay" hidden role="dialog" aria-modal="true" aria-label="Advertisement">
+      <div class="adbox">
+        <div class="adslot" id="adSlot"></div>
+        <div id="adCount" aria-live="polite"></div>
+        <button class="gbtn gold" id="adCloseBtn" type="button">Close Ad</button>
+      </div>
+    </div>
+
+<script>
+"use strict";
+/* ================================================================
+   SOLAR STORM RUN — 10 space carrier games, one fleet hub.
+   Shared engine: canvas, input, synth sound, particles.
+   Each mission is its own factory with its own plot & mechanics.
+   ================================================================ */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = 960, H = 540;
+
+/* ---------- tiny utils ---------- */
+const clamp = (v,a,b)=> v<a?a : v>b?b : v;
+const R = (a,b)=> a + Math.random()*(b-a);
+const RI = (a,b)=> Math.floor(R(a,b+1));
+const TAU = Math.PI*2;
+function srand(seed){ let s = seed%2147483647; if(s<=0) s+=2147483646; return ()=> (s = s*16807%2147483647)/2147483647; }
+function hit(ax,ay,ar,bx,by,br){ const dx=ax-bx, dy=ay-by, r=ar+br; return dx*dx+dy*dy < r*r; }
+
+/* ---------- synth sound ---------- */
+const Snd = {
+  ctx:null, muted:false,
+  ensure(){
+    if(!this.ctx){ try{ this.ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+    if(this.ctx && this.ctx.state==='suspended') this.ctx.resume();
+  },
+  tone(f, d, type, v, slide){
+    if(this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type||'square'; o.frequency.setValueAtTime(f, t);
+    if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, f+slide), t+d);
+    g.gain.setValueAtTime(v||0.08, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+d);
+    o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t+d);
+  },
+  noise(d, v){
+    if(this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime, len = Math.floor(this.ctx.sampleRate*d);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for(let i=0;i<len;i++) ch[i] = (Math.random()*2-1)*(1-i/len);
+    const src = this.ctx.createBufferSource(); src.buffer = buf;
+    const g = this.ctx.createGain(); g.gain.value = v||0.16;
+    const f = this.ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value = 900;
+    src.connect(f); f.connect(g); g.connect(this.ctx.destination); src.start(t);
+  },
+  shoot(){ this.tone(R(680,760), .09, 'square', .045, -420); },
+  boom(){ this.noise(.28, .20); this.tone(90, .25, 'sawtooth', .10, -50); },
+  bigBoom(){ this.noise(.6, .3); this.tone(60, .55, 'sawtooth', .16, -30); },
+  hit(){ this.tone(160, .12, 'sawtooth', .09, -60); },
+  hurt(){ this.tone(220, .2, 'sawtooth', .12, -140); },
+  pickup(){ this.tone(660, .09, 'sine', .09); setTimeout(()=>this.tone(990,.12,'sine',.09), 70); },
+  alarm(){ this.tone(520,.14,'square',.07); setTimeout(()=>this.tone(392,.16,'square',.07),150); },
+  win(){ [523,659,784,1046].forEach((f,i)=> setTimeout(()=>this.tone(f,.22,'triangle',.11), i*130)); },
+  lose(){ [392,330,262,196].forEach((f,i)=> setTimeout(()=>this.tone(f,.26,'triangle',.11), i*150)); }
+};
+
+/* ---------- input ---------- */
+const keys = {};
+const pointer = { x: W/2, y: H/2, down:false, seen:false };
+let fireBtnHeld = false;
+window.addEventListener('keydown', e=>{
+  keys[e.code] = true;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code) && session.active) e.preventDefault();
+  if(e.code==='KeyP' && session.active) togglePause();
+});
+window.addEventListener('keyup', e=>{ keys[e.code] = false; });
+function canvasPos(e){
+  const r = cv.getBoundingClientRect();
+  return { x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height };
+}
+cv.addEventListener('pointerdown', e=>{ Snd.ensure(); const p=canvasPos(e); pointer.x=p.x; pointer.y=p.y; pointer.down=true; pointer.seen=true; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e=>{ const p=canvasPos(e); pointer.x=p.x; pointer.y=p.y; pointer.seen=true; });
+cv.addEventListener('pointerup', ()=>{ pointer.down=false; });
+cv.addEventListener('pointercancel', ()=>{ pointer.down=false; });
+const fireBtn = document.getElementById('fireBtn');
+fireBtn.addEventListener('pointerdown', e=>{ e.preventDefault(); Snd.ensure(); fireBtnHeld = true; });
+['pointerup','pointerleave','pointercancel'].forEach(ev=> fireBtn.addEventListener(ev, ()=>{ fireBtnHeld = false; }));
+const firing = ()=> !!(keys['Space'] || pointer.down || fireBtnHeld);
+const axisX = ()=> (keys['ArrowRight']||keys['KeyD']?1:0) - (keys['ArrowLeft']||keys['KeyA']?1:0);
+const axisY = ()=> (keys['ArrowDown']||keys['KeyS']?1:0) - (keys['ArrowUp']||keys['KeyW']?1:0);
+
+/* ---------- shared drawing ---------- */
+function starLayer(n, speed){
+  const stars = [];
+  for(let i=0;i<n;i++) stars.push({ x:R(0,W), y:R(0,H), z:R(.3,1), s:speed });
+  return {
+    update(dt, dx, dy){
+      for(const st of stars){
+        st.x -= (dx||0)*st.s*dt; st.y -= (dy||0)*st.s*dt;
+        if(st.x<0) st.x+=W; if(st.x>W) st.x-=W; if(st.y<0) st.y+=H; if(st.y>H) st.y-=H;
+      }
+    },
+    draw(){
+      for(const st of stars){
+        ctx.globalAlpha = .35 + st.z*.65;
+        ctx.fillStyle = st.z>.8 ? '#ffe9a8' : '#cfe0ff';
+        const s = st.z*2.1;
+        ctx.fillRect(st.x, st.y, s, s);
+      }
+      ctx.globalAlpha = 1;
+    }
+  };
+}
+function drawCarrier(x, y, ang, s, t){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(ang); ctx.scale(s,s);
+  // engine flame
+  const fl = 8 + Math.sin(t*40)*3 + Math.random()*3;
+  ctx.fillStyle = 'rgba(255,150,40,.85)';
+  ctx.beginPath(); ctx.moveTo(-22,-4); ctx.lineTo(-22-fl,0); ctx.lineTo(-22,4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(120,220,255,.9)';
+  ctx.beginPath(); ctx.moveTo(-22,-2); ctx.lineTo(-22-fl*.55,0); ctx.lineTo(-22,2); ctx.closePath(); ctx.fill();
+  // hull
+  const grad = ctx.createLinearGradient(0,-13,0,13);
+  grad.addColorStop(0,'#3d5a80'); grad.addColorStop(.5,'#9db8dd'); grad.addColorStop(1,'#2c4066');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(28,0); ctx.lineTo(8,-7); ctx.lineTo(-14,-13); ctx.lineTo(-24,-6);
+  ctx.lineTo(-24,6); ctx.lineTo(-14,13); ctx.lineTo(8,7); ctx.closePath(); ctx.fill();
+  // gold trim
+  ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(28,0); ctx.lineTo(8,-7); ctx.lineTo(-14,-13); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(28,0); ctx.lineTo(8,7); ctx.lineTo(-14,13); ctx.stroke();
+  // cockpit
+  ctx.fillStyle = '#7ef0ff';
+  ctx.beginPath(); ctx.ellipse(10,0,6,3.6,0,0,TAU); ctx.fill();
+  // wing guns
+  ctx.fillStyle = '#f5c542';
+  ctx.fillRect(-2,-14.5,10,2.4); ctx.fillRect(-2,12.1,10,2.4);
+  ctx.restore();
+}
+function drawSaucer(x, y, r, t){
+  ctx.save(); ctx.translate(x,y);
+  ctx.fillStyle = '#8b5cf6';
+  ctx.beginPath(); ctx.ellipse(0, r*.28, r, r*.42, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#c4b5fd';
+  ctx.beginPath(); ctx.ellipse(0, -r*.18, r*.52, r*.42, 0, Math.PI, TAU); ctx.fill();
+  ctx.fillStyle = '#67e8f9';
+  ctx.beginPath(); ctx.ellipse(0, -r*.3, r*.26, r*.2, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#ffd76a';
+  const n = 5;
+  for(let i=0;i<n;i++){
+    const lx = -r*.7 + i*(r*1.4/(n-1));
+    ctx.globalAlpha = .55 + .45*Math.sin(t*6 + i*1.3);
+    ctx.beginPath(); ctx.arc(lx, r*.3, r*.09, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1; ctx.restore();
+}
+function drawDart(x, y, ang, s, col){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(ang); ctx.scale(s,s);
+  ctx.fillStyle = col || '#e0509a';
+  ctx.beginPath();
+  ctx.moveTo(16,0); ctx.lineTo(-10,-9); ctx.lineTo(-5,0); ctx.lineTo(-10,9); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffd76a';
+  ctx.beginPath(); ctx.arc(3,0,2.6,0,TAU); ctx.fill();
+  ctx.restore();
+}
+function drawRock(x, y, r, seed, rot){
+  const rnd = srand(seed);
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+  ctx.beginPath();
+  const n = 9;
+  for(let i=0;i<=n;i++){
+    const a = i/n*TAU, rr = r*(0.72 + rnd()*0.45);
+    const px = Math.cos(a)*rr, py = Math.sin(a)*rr;
+    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.closePath();
+  const g = ctx.createRadialGradient(-r*.3,-r*.3,r*.15, 0,0,r*1.15);
+  g.addColorStop(0,'#9a8b78'); g.addColorStop(.6,'#6e6152'); g.addColorStop(1,'#453b30');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,.22)';
+  ctx.beginPath(); ctx.arc(r*.25, r*.15, r*.2, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(-r*.3, -r*.2, r*.13, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function drawBullet(x, y, col){
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.arc(x, y, 3.4, 0, TAU); ctx.fill();
+  ctx.globalAlpha = .35; ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+}
+
+/* ---------- particles & floating text (framework-owned) ---------- */
+const fx = { parts:[], texts:[] };
+function boom(x, y, col, n, spd){
+  for(let i=0;i<(n||14);i++){
+    const a = R(0,TAU), v = R(20, spd||190);
+    fx.parts.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:R(.3,.8), max:.8, col, r:R(1.5,3.6) });
+  }
+}
+function floatText(x, y, str, col){
+  fx.texts.push({ x, y, str, col: col||'#ffd76a', life:1.1 });
+}
+function updateFx(dt){
+  for(let i=fx.parts.length-1;i>=0;i--){
+    const p = fx.parts[i]; p.life -= dt;
+    if(p.life<=0){ fx.parts.splice(i,1); continue; }
+    p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= .96; p.vy *= .96;
+  }
+  for(let i=fx.texts.length-1;i>=0;i--){
+    const t = fx.texts[i]; t.life -= dt; t.y -= 34*dt;
+    if(t.life<=0) fx.texts.splice(i,1);
+  }
+}
+function drawFx(){
+  for(const p of fx.parts){
+    ctx.globalAlpha = Math.max(0, p.life/p.max);
+    ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.font = '700 17px Rajdhani, sans-serif'; ctx.textAlign = 'center';
+  for(const t of fx.texts){
+    ctx.globalAlpha = Math.min(1, t.life);
+    ctx.fillStyle = t.col; ctx.fillText(t.str, t.x, t.y);
+  }
+  ctx.globalAlpha = 1;
+}
+/* ================================================================
+   SESSION FRAMEWORK
+   ================================================================ */
+const session = { active:false, id:null, game:null, raf:0, last:0, paused:false, over:false, hudT:0 };
+const el = id => document.getElementById(id);
+const overlay = el('overlay');
+
+const api = {
+  W, H, keys, pointer,
+  firing, axisX, axisY,
+  boom, floatText,
+  end(win, title, msg){ endGame(win, title, msg); }
+};
+
+function showOverlay(title, plot, how, btnLabel){
+  el('ovTitle').textContent = title;
+  el('ovPlot').textContent = plot || '';
+  el('ovHow').textContent = how || '';
+  el('ovBtn').textContent = btnLabel;
+  el('adWatchBtnOv').hidden = true;
+  overlay.hidden = false;
+}
+function hideOverlay(){ overlay.hidden = true; }
+
+function startGame(id){
+  const meta = GAMES.find(g=>g.id===id);
+  if(!meta) return;
+  Snd.ensure();
+  cancelAnimationFrame(session.raf);
+  fx.parts.length = 0; fx.texts.length = 0;
+  for(const k in keys) keys[k] = false;
+  pointer.down = false; fireBtnHeld = false;
+  session.id = id; session.active = true; session.paused = false; session.over = false;
+  session.game = meta.make(api);
+  el('hub').classList.add('off');
+  el('gameScreen').classList.add('on');
+  el('gameTitle').textContent = meta.num + ' — ' + meta.title;
+  el('hudHullLabel').textContent = meta.hullLabel || 'Hull';
+  el('hudExtraLabel').textContent = meta.extraLabel || 'Mission';
+  el('ctrlHint').textContent = meta.hint;
+  el('pauseBtn').textContent = 'Pause';
+  showOverlay(meta.title, meta.plot, meta.how, 'Launch Mission');
+  window.scrollTo(0,0);
+  session.last = performance.now();
+  session.raf = requestAnimationFrame(loop);
+}
+function loop(now){
+  if(!session.active) return;
+  session.raf = requestAnimationFrame(loop);
+  let dt = (now - session.last)/1000; session.last = now;
+  dt = Math.min(dt, .033);
+  const running = !session.paused && !session.over && overlay.hidden;
+  ctx.fillStyle = '#04060d'; ctx.fillRect(0,0,W,H);
+  if(session.game){
+    if(running){ session.game.update(dt); updateFx(dt); }
+    session.game.draw();
+    drawFx();
+    session.hudT += dt;
+    if(session.hudT > .1){ session.hudT = 0; pushHud(); }
+  }
+}
+function pushHud(){
+  if(!session.game || !session.game.hud) return;
+  const h = session.game.hud();
+  el('hudScore').textContent = h.score;
+  el('hudHull').textContent = h.hull;
+  el('hudExtra').textContent = h.extra;
+}
+function endGame(win, title, msg){
+  if(session.over) return;
+  session.over = true;
+  if(win) Snd.win(); else Snd.lose();
+  const h = session.game && session.game.hud ? session.game.hud() : { score:0 };
+  showOverlay(title, msg + '  Final score: ' + h.score + '.', '', win ? 'Play Again' : 'Try Again');
+  el('adWatchBtnOv').hidden = false;
+  pushHud();
+}
+function togglePause(){
+  if(!session.active || session.over || !overlay.hidden) return;
+  session.paused = !session.paused;
+  el('pauseBtn').textContent = session.paused ? 'Resume' : 'Pause';
+  if(session.paused) showOverlay('Paused', 'The battle waits for no one, Captain — but it will wait for you.', '', 'Resume');
+  else hideOverlay();
+}
+el('ovBtn').addEventListener('click', ()=>{
+  Snd.ensure();
+  if(session.over){ startGame(session.id); return; }
+  if(session.paused){ togglePause(); return; }
+  hideOverlay();
+});
+el('pauseBtn').addEventListener('click', ()=>{ Snd.ensure(); togglePause(); });
+el('backBtn').addEventListener('click', ()=>{
+  session.active = false; cancelAnimationFrame(session.raf);
+  el('gameScreen').classList.remove('on');
+  el('hub').classList.remove('off');
+  window.scrollTo(0,0);
+});
+el('soundBtn').addEventListener('click', function(){
+  Snd.muted = !Snd.muted;
+  this.textContent = 'Sound: ' + (Snd.muted ? 'Off' : 'On');
+  Snd.ensure();
+});
+
+/* ================================================================
+   OPT-IN ADS — the player presses Watch Ad on purpose; an ad
+   never interrupts a mission. The buttons live on the hub and
+   the game-over screen only. AdSense publisher
+   ca-pub-9234290287559146. Real ads are requested only when the
+   games run on 40playinternational.com (the domain Google is
+   reviewing); everywhere else the slot is a fixed-size simulated
+   placeholder that earns nothing.
+   ================================================================ */
+const ADSENSE_PUBLISHER_ID = 'ca-pub-9234290287559146';
+const AD_PLACEHOLDER_HTML =
+  '<div class="adlabel">Advertisement</div>' +
+  '<div class="adbig">YOUR AD HERE</div>' +
+  '<div class="adsmall">Simulated slot — real ads switch on once Google approves 40playinternational.com.</div>';
+function adsLive(){
+  const h = location.hostname;
+  return h === '40playinternational.com' || h === 'www.40playinternational.com';
+}
+let adTimer = 0, adScriptLoaded = false;
+function openAd(){
+  Snd.ensure();
+  const ov = el('adOverlay'), slot = el('adSlot'), count = el('adCount'), closeBtn = el('adCloseBtn');
+  ov.hidden = false;
+  clearInterval(adTimer);
+  if(adsLive()){
+    if(!adScriptLoaded){
+      adScriptLoaded = true;
+      const s = document.createElement('script');
+      s.async = true; s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID;
+      document.head.appendChild(s);
+    }
+    slot.innerHTML = '';
+    const ins = document.createElement('ins');
+    ins.className = 'adsbygoogle';
+    ins.setAttribute('data-ad-client', ADSENSE_PUBLISHER_ID);
+    ins.setAttribute('data-ad-format', 'auto');
+    ins.setAttribute('data-full-width-responsive', 'true');
+    slot.appendChild(ins);
+    try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){}
+    count.textContent = '';
+    closeBtn.disabled = false;
+  } else {
+    slot.innerHTML = AD_PLACEHOLDER_HTML;
+    let secs = 5;
+    closeBtn.disabled = true;
+    count.textContent = 'Ad ends in ' + secs + 's';
+    adTimer = setInterval(()=>{
+      secs--;
+      if(secs <= 0){
+        clearInterval(adTimer);
+        count.textContent = 'Thanks for watching, Captain.';
+        closeBtn.disabled = false;
+      } else {
+        count.textContent = 'Ad ends in ' + secs + 's';
+      }
+    }, 1000);
+  }
+}
+function closeAd(){
+  clearInterval(adTimer);
+  el('adOverlay').hidden = true;
+}
+el('adWatchBtnHub').addEventListener('click', openAd);
+el('adWatchBtnOv').addEventListener('click', openAd);
+el('adCloseBtn').addEventListener('click', closeAd);
+
+/* ================================================================
+   GAME 1 — SOLAR STORM RUN
+   Side-scrolling gauntlet. Solar flare walls sweep the lane —
+   dodge the burning band, blast aliens and big rocks, fly far.
+   ================================================================ */
+function gameStorm(api){
+  const stars = starLayer(130, 60);
+  const ship = { x:140, y:H/2, hull:100 };
+  let bullets = [], ebullets = [], rocks = [], aliens = [];
+  let dist = 0, kills = 0, score = 0, speed = 190, fireT = 0, spawnT = 0;
+  let flare = { state:'idle', t:5, y:0, h:120 };
+  let hurtCd = 0, t = 0;
+  function damage(n){
+    if(hurtCd > 0) return;
+    ship.hull -= n; hurtCd = .35; Snd.hurt();
+    boom(ship.x, ship.y, '#ff8a5c', 10, 160);
+    if(ship.hull <= 0){ ship.hull = 0; Snd.bigBoom(); boom(ship.x, ship.y, '#ffb35c', 40, 300);
+      api.end(false, 'Carrier Lost', 'The solar storm claimed the carrier at ' + Math.floor(dist) + ' km.'); }
+  }
+  return {
+    hud(){ return { score: score, hull: Math.ceil(ship.hull), extra: Math.floor(dist) + ' km' }; },
+    update(dt){
+      t += dt; dist += speed*dt/38; speed = Math.min(340, speed + dt*3.2);
+      score = Math.floor(dist)*2 + kills*50;
+      hurtCd = Math.max(0, hurtCd - dt);
+      // ship movement
+      let vx = api.axisX(), vy = api.axisY();
+      if(api.pointer.down){ vy = clamp((api.pointer.y - ship.y)/60, -1.4, 1.4); vx = clamp((api.pointer.x - ship.x)/90, -1, 1); }
+      ship.x = clamp(ship.x + vx*300*dt, 50, W*.55);
+      ship.y = clamp(ship.y + vy*330*dt, 26, H-26);
+      stars.update(dt, speed*.9, 0);
+      // firing
+      fireT -= dt;
+      if(api.firing() && fireT <= 0){ fireT = .14; bullets.push({ x:ship.x+28, y:ship.y, vx:640 }); Snd.shoot(); }
+      // spawns
+      spawnT -= dt;
+      if(spawnT <= 0){
+        spawnT = R(.45, .95);
+        if(Math.random() < .55) rocks.push({ x:W+50, y:R(30,H-30), r:R(22,46), seed:RI(1,99999), rot:R(0,TAU), vx:-(speed+R(20,90)), spin:R(-1,1) });
+        else aliens.push({ x:W+50, y:R(40,H-40), baseY:0, ph:R(0,TAU), hp:2, fireT:R(1,2.2) });
+        for(const a of aliens) if(!a.baseY) a.baseY = a.y;
+      }
+      // solar flare cycle
+      flare.t -= dt;
+      if(flare.state==='idle' && flare.t <= 0){ flare.state='warn'; flare.t = 1.5; flare.y = R(50, H-170); Snd.alarm(); }
+      else if(flare.state==='warn' && flare.t <= 0){ flare.state='fire'; flare.t = 1.25; Snd.alarm(); }
+      else if(flare.state==='fire'){
+        if(ship.y > flare.y && ship.y < flare.y + flare.h){ ship.hull -= 26*dt; if(ship.hull<=0){ ship.hull=0; Snd.bigBoom(); api.end(false,'Burned Up','The flare wall caught the carrier at ' + Math.floor(dist) + ' km.'); } }
+        if(flare.t <= 0){ flare.state='idle'; flare.t = R(6,10); }
+      }
+      // bullets
+      for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; b.x += b.vx*dt; if(b.x>W+20) bullets.splice(i,1); }
+      for(let i=ebullets.length-1;i>=0;i--){ const b=ebullets[i]; b.x += b.vx*dt; b.y += b.vy*dt;
+        if(b.x<-20||b.y<-20||b.y>H+20){ ebullets.splice(i,1); continue; }
+        if(hit(b.x,b.y,5, ship.x,ship.y,20)){ ebullets.splice(i,1); damage(8); } }
+      // rocks
+      for(let i=rocks.length-1;i>=0;i--){ const r=rocks[i]; r.x += r.vx*dt; r.rot += r.spin*dt;
+        if(r.x < -70){ rocks.splice(i,1); continue; }
+        let dead = false;
+        for(let j=bullets.length-1;j>=0;j--){ if(hit(bullets[j].x,bullets[j].y,4, r.x,r.y,r.r*.9)){ bullets.splice(j,1);
+          r.r -= 13; boom(r.x,r.y,'#c9a227',8,170); Snd.boom();
+          if(r.r < 15){ rocks.splice(i,1); kills++; floatText(r.x,r.y,'+50','#ffd76a'); } dead = true; break; } }
+        if(dead) continue;
+        if(hit(ship.x,ship.y,19, r.x,r.y,r.r*.85)){ rocks.splice(i,1); boom(r.x,r.y,'#ff8a5c',18,220); damage(18); } }
+      // aliens
+      for(let i=aliens.length-1;i>=0;i--){ const a=aliens[i];
+        a.x -= (speed*.75 + 40)*dt; a.y = a.baseY + Math.sin(t*2.4 + a.ph)*36;
+        a.fireT -= dt;
+        if(a.fireT <= 0 && a.x > ship.x + 60){ a.fireT = R(1.6,2.8); const d = Math.hypot(ship.x-a.x, ship.y-a.y)||1;
+          ebullets.push({ x:a.x-20, y:a.y, vx:(ship.x-a.x)/d*260, vy:(ship.y-a.y)/d*260 }); }
+        if(a.x < -60){ aliens.splice(i,1); continue; }
+        let dead = false;
+        for(let j=bullets.length-1;j>=0;j--){ if(hit(bullets[j].x,bullets[j].y,4, a.x,a.y,22)){ bullets.splice(j,1); a.hp--;
+          if(a.hp<=0){ aliens.splice(i,1); kills++; Snd.boom(); boom(a.x,a.y,'#c4b5fd',18,230); floatText(a.x,a.y,'+50','#ffd76a'); dead=true; } break; } }
+        if(dead) continue;
+        if(hit(ship.x,ship.y,19, a.x,a.y,21)){ aliens.splice(i,1); boom(a.x,a.y,'#ff8a5c',18,220); damage(16); } }
+    },
+    draw(){
+      // deep space + sun glare
+      const g = ctx.createLinearGradient(0,0,W,0);
+      g.addColorStop(0,'#04060d'); g.addColorStop(1,'#1a0d04');
+      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+      stars.draw();
+      ctx.fillStyle = 'rgba(255,120,30,.16)';
+      ctx.beginPath(); ctx.arc(W+40, H/2, 210, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,170,60,.20)';
+      ctx.beginPath(); ctx.arc(W+40, H/2, 140, 0, TAU); ctx.fill();
+      // flare band
+      if(flare.state==='warn'){
+        ctx.fillStyle = 'rgba(255,60,40,' + (0.14 + 0.1*Math.sin(t*14)) + ')';
+        ctx.fillRect(0, flare.y, W, flare.h);
+        ctx.fillStyle = '#ff6b4a'; ctx.font = '700 16px Orbitron, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('⚠ SOLAR FLARE INCOMING', 16, flare.y - 8);
+      } else if(flare.state==='fire'){
+        const fg = ctx.createLinearGradient(0, flare.y, 0, flare.y+flare.h);
+        fg.addColorStop(0,'rgba(255,80,20,.05)'); fg.addColorStop(.5,'rgba(255,140,30,.75)'); fg.addColorStop(1,'rgba(255,80,20,.05)');
+        ctx.fillStyle = fg; ctx.fillRect(0, flare.y, W, flare.h);
+        ctx.fillStyle = 'rgba(255,220,150,.9)';
+        for(let i=0;i<26;i++) ctx.fillRect(R(0,W), flare.y + R(0,flare.h), R(14,60), 2);
+      }
+      for(const r of rocks) drawRock(r.x, r.y, r.r, r.seed, r.rot);
+      for(const a of aliens) drawSaucer(a.x, a.y, 22, t);
+      for(const b of bullets) drawBullet(b.x, b.y, '#ffd76a');
+      for(const b of ebullets) drawBullet(b.x, b.y, '#ff5d7a');
+      if(!(hurtCd > .18)) drawCarrier(ship.x, ship.y, 0, 1, t);
+      else { ctx.globalAlpha = .35; drawCarrier(ship.x, ship.y, 0, 1, t); ctx.globalAlpha = 1; }
+    }
+  };
+}
+
+/* ================================================================
+   GAME 2 — TITAN SHIELD
+   Colony defense. The carrier holds the line over a domed colony
+   while alien waves dive at it. Guard the dome AND your hull.
+   ================================================================ */
+function gameTitan(api){
+  const stars = starLayer(110, 14);
+  const ship = { x:W/2, hull:100 };
+  let dome = 100, bullets = [], ebullets = [], aliens = [], parts = [];
+  let wave = 0, toSpawn = 0, spawnT = 0, betweenT = 2.2, fireT = 0, score = 0, t = 0, hurtCd = 0;
+  const domeY = H - 34;
+  function damageShip(n){
+    if(hurtCd > 0) return;
+    ship.hull -= n; hurtCd = .3; Snd.hurt(); boom(ship.x, H-92, '#ff8a5c', 10, 160);
+    if(ship.hull <= 0){ ship.hull = 0; Snd.bigBoom(); api.end(false,'Carrier Down','The carrier fell on wave ' + wave + '. The colony mourns its shield.'); }
+  }
+  return {
+    hud(){ return { score: score, hull: Math.ceil(ship.hull), extra: 'Wave ' + Math.max(1,wave) + ' · Dome ' + Math.ceil(dome) + '%' }; },
+    update(dt){
+      t += dt; hurtCd = Math.max(0, hurtCd - dt);
+      stars.update(dt, 0, 6);
+      // carrier slides along its defense line
+      let vx = api.axisX();
+      if(api.pointer.seen) vx = clamp((api.pointer.x - ship.x)/50, -1.6, 1.6);
+      ship.x = clamp(ship.x + vx*430*dt, 40, W-40);
+      // waves
+      if(toSpawn <= 0 && aliens.length === 0){
+        betweenT -= dt;
+        if(betweenT <= 0){
+          wave++;
+          if(wave > 8){ api.end(true, 'Colony Saved!', 'All 8 waves broken. The dome of Titan Colony still stands because of you.'); return; }
+          toSpawn = 4 + wave*2; spawnT = 0; betweenT = 2.4;
+          floatText(W/2, 120, 'WAVE ' + wave, '#ffd76a'); Snd.alarm();
+        }
+      }
+      if(toSpawn > 0){ spawnT -= dt; if(spawnT <= 0){ spawnT = R(.5, 1.05);
+        aliens.push({ x:R(50, W-50), y:-30, vy:R(52, 78) + wave*4, ph:R(0,TAU), hp: wave>=5 ? 2 : 1, fireT:R(1.4,3) });
+        toSpawn--; } }
+      // fire upward
+      fireT -= dt;
+      if(api.firing() && fireT <= 0){ fireT = .15; bullets.push({ x:ship.x, y:H-108, vy:-660 }); Snd.shoot(); }
+      for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; b.y += b.vy*dt; if(b.y < -16) bullets.splice(i,1); }
+      for(let i=ebullets.length-1;i>=0;i--){ const b=ebullets[i]; b.x += b.vx*dt; b.y += b.vy*dt;
+        if(b.y > H+16 || b.x < -16 || b.x > W+16){ ebullets.splice(i,1); continue; }
+        if(hit(b.x,b.y,5, ship.x, H-92, 20)){ ebullets.splice(i,1); damageShip(9); } }
+      for(let i=aliens.length-1;i>=0;i--){ const a=aliens[i];
+        a.y += a.vy*dt; a.x += Math.sin(t*2 + a.ph)*26*dt;
+        a.fireT -= dt;
+        if(a.fireT <= 0){ a.fireT = R(1.8, 3.2); ebullets.push({ x:a.x, y:a.y+14, vx:R(-30,30), vy:250 }); }
+        let dead = false;
+        for(let j=bullets.length-1;j>=0;j--){ if(hit(bullets[j].x,bullets[j].y,4, a.x,a.y,21)){ bullets.splice(j,1); a.hp--;
+          if(a.hp<=0){ aliens.splice(i,1); score += 75; Snd.boom(); boom(a.x,a.y,'#c4b5fd',16,220); floatText(a.x,a.y,'+75','#ffd76a'); dead=true; } break; } }
+        if(dead) continue;
+        if(hit(a.x,a.y,20, ship.x, H-92, 20)){ aliens.splice(i,1); boom(a.x,a.y,'#ff8a5c',16,220); damageShip(14); continue; }
+        if(a.y > domeY - 6){ aliens.splice(i,1); dome -= 9; Snd.bigBoom(); boom(a.x, domeY, '#ff5d7a', 22, 260);
+          floatText(a.x, domeY-24, 'DOME HIT', '#ff5d7a');
+          if(dome <= 0){ dome = 0; api.end(false, 'Colony Lost', 'The dome shattered on wave ' + wave + '. Titan Colony is gone.'); } }
+      }
+    },
+    draw(){
+      stars.draw();
+      // colony dome
+      ctx.fillStyle = '#0d2038'; ctx.fillRect(0, domeY+16, W, H-domeY);
+      ctx.fillStyle = 'rgba(103,232,249,.20)';
+      ctx.beginPath(); ctx.ellipse(W/2, domeY+18, 330, 92, 0, Math.PI, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(103,232,249,.75)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(W/2, domeY+18, 330, 92, 0, Math.PI, TAU); ctx.stroke();
+      ctx.fillStyle = '#ffd76a';
+      for(let i=0;i<9;i++){ const bx = W/2 - 240 + i*60; ctx.globalAlpha = .5 + .5*Math.sin(t*2+i); ctx.fillRect(bx, domeY+2, 12, 8); }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#8fd8ec'; ctx.font = '700 14px Orbitron, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('TITAN COLONY — DOME ' + Math.ceil(dome) + '%', W/2, H - 8);
+      for(const a of aliens) drawSaucer(a.x, a.y, 21, t);
+      for(const b of bullets) drawBullet(b.x, b.y, '#ffd76a');
+      for(const b of ebullets) drawBullet(b.x, b.y, '#ff5d7a');
+      ctx.globalAlpha = hurtCd > .15 ? .4 : 1;
+      // draw carrier facing up by rotating around its center
+      ctx.save(); ctx.translate(ship.x, H-92); ctx.rotate(-Math.PI/2); ctx.translate(-ship.x, -(H-92));
+      drawCarrier(ship.x, H-92, 0, 1, t);
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+  };
+}
+
+/* ================================================================
+   GAME 3 — ROCKBREAKER PRIME
+   Classic physics asteroid field. Thrust, drift, rotate — big
+   rocks split into smaller rocks, and hunter saucers crash the party.
+   ================================================================ */
+function gameRockbreaker(api){
+  const stars = starLayer(120, 0);
+  const ship = { x:W/2, y:H/2, vx:0, vy:0, ang:-Math.PI/2, lives:3, inv:2 };
+  let rocks = [], bullets = [], saucers = [], score = 0, level = 0, fireT = 0, saucerT = 14, t = 0;
+  function spawnRocks(n){
+    for(let i=0;i<n;i++){
+      let x, y; do { x = R(0,W); y = R(0,H); } while(hit(x,y,90, ship.x, ship.y, 0));
+      rocks.push({ x, y, vx:R(-46,46), vy:R(-46,46), r:44, seed:RI(1,99999), rot:R(0,TAU), spin:R(-.8,.8) });
+    }
+  }
+  function nextLevel(){ level++; spawnRocks(3 + level); floatText(W/2, 110, 'FIELD ' + level, '#ffd76a'); }
+  nextLevel();
+  function killShip(){
+    ship.lives--; Snd.bigBoom(); boom(ship.x, ship.y, '#ffb35c', 34, 300);
+    if(ship.lives < 0){ api.end(false, 'Fleet Scattered', 'Your last carrier broke apart in Field ' + level + '.'); return; }
+    ship.x = W/2; ship.y = H/2; ship.vx = 0; ship.vy = 0; ship.inv = 2.5;
+    floatText(W/2, H/2 - 40, 'CARRIERS LEFT: ' + (ship.lives+1), '#8fd8ec');
+  }
+  return {
+    hud(){ return { score: score, hull: (ship.lives+1) + ' carriers', extra: 'Field ' + level + ' · Rocks ' + rocks.length }; },
+    update(dt){
+      t += dt; ship.inv = Math.max(0, ship.inv - dt);
+      // rotate & thrust
+      if(api.keys['ArrowLeft'] || api.keys['KeyA']) ship.ang -= 3.4*dt;
+      if(api.keys['ArrowRight'] || api.keys['KeyD']) ship.ang += 3.4*dt;
+      if(api.pointer.down){ const d = Math.atan2(api.pointer.y - ship.y, api.pointer.x - ship.x);
+        let diff = d - ship.ang; while(diff > Math.PI) diff -= TAU; while(diff < -Math.PI) diff += TAU;
+        ship.ang += clamp(diff, -4*dt, 4*dt);
+        ship.vx += Math.cos(ship.ang)*260*dt; ship.vy += Math.sin(ship.ang)*260*dt;
+      }
+      if(api.keys['ArrowUp'] || api.keys['KeyW']){ ship.vx += Math.cos(ship.ang)*300*dt; ship.vy += Math.sin(ship.ang)*300*dt; }
+      ship.vx *= .992; ship.vy *= .992;
+      ship.x = (ship.x + ship.vx*dt + W) % W; ship.y = (ship.y + ship.vy*dt + H) % H;
+      fireT -= dt;
+      if(api.firing() && fireT <= 0){ fireT = .16;
+        bullets.push({ x:ship.x + Math.cos(ship.ang)*26, y:ship.y + Math.sin(ship.ang)*26, vx:Math.cos(ship.ang)*620 + ship.vx, vy:Math.sin(ship.ang)*620 + ship.vy, life:.8 });
+        Snd.shoot(); }
+      for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; b.x=(b.x+b.vx*dt+W)%W; b.y=(b.y+b.vy*dt+H)%H; b.life-=dt; if(b.life<=0) bullets.splice(i,1); }
+      // saucers
+      saucerT -= dt;
+      if(saucerT <= 0){ saucerT = R(16, 24); const dir = Math.random()<.5 ? 1 : -1;
+        saucers.push({ x: dir>0 ? -30 : W+30, y:R(60,H-60), vx:dir*95, fireT:1.2, hp:2 }); }
+      for(let i=saucers.length-1;i>=0;i--){ const s=saucers[i]; s.x += s.vx*dt; s.y += Math.sin(t*3+i)*30*dt;
+        s.fireT -= dt;
+        if(s.fireT <= 0){ s.fireT = 1.5; const d = Math.hypot(ship.x-s.x, ship.y-s.y)||1;
+          bullets.push({ x:s.x, y:s.y, vx:(ship.x-s.x)/d*300, vy:(ship.y-s.y)/d*300, life:1.6, foe:true }); }
+        if(s.x < -50 || s.x > W+50){ saucers.splice(i,1); continue; }
+        if(ship.inv <= 0 && hit(s.x,s.y,20, ship.x,ship.y,17)){ saucers.splice(i,1); killShip(); continue; }
+        for(let j=bullets.length-1;j>=0;j--){ const b=bullets[j]; if(!b.foe && hit(b.x,b.y,4, s.x,s.y,20)){ bullets.splice(j,1); s.hp--;
+          if(s.hp<=0){ saucers.splice(i,1); score += 200; Snd.boom(); boom(s.x,s.y,'#c4b5fd',20,240); floatText(s.x,s.y,'+200','#ffd76a'); } break; } }
+      }
+      // enemy bullets vs ship
+      if(ship.inv <= 0) for(let j=bullets.length-1;j>=0;j--){ const b=bullets[j];
+        if(b.foe && hit(b.x,b.y,4, ship.x,ship.y,16)){ bullets.splice(j,1); killShip(); break; } }
+      // rocks
+      for(let i=rocks.length-1;i>=0;i--){ const r=rocks[i];
+        r.x = (r.x + r.vx*dt + W)%W; r.y = (r.y + r.vy*dt + H)%H; r.rot += r.spin*dt;
+        let smashed = false;
+        for(let j=bullets.length-1;j>=0;j--){ const b=bullets[j]; if(b.foe) continue;
+          if(hit(b.x,b.y,4, r.x,r.y,r.r*.92)){ bullets.splice(j,1); rocks.splice(i,1); smashed = true;
+            score += r.r > 34 ? 40 : r.r > 19 ? 70 : 100;
+            Snd.boom(); boom(r.x, r.y, '#c9a227', 14, 210);
+            if(r.r > 16){ const nr = r.r*.58;
+              for(let k=0;k<2;k++) rocks.push({ x:r.x, y:r.y, vx:r.vx + R(-70,70), vy:r.vy + R(-70,70), r:nr, seed:RI(1,99999), rot:R(0,TAU), spin:R(-1.2,1.2) }); }
+            floatText(r.x, r.y, '+' + (r.r > 34 ? 40 : r.r > 19 ? 70 : 100), '#ffd76a');
+            break; } }
+        if(smashed) continue;
+        if(ship.inv <= 0 && hit(r.x,r.y,r.r*.85, ship.x,ship.y,16)){ rocks.splice(i,1); boom(r.x,r.y,'#c9a227',16,220); killShip(); }
+      }
+      if(rocks.length === 0){ score += 250; nextLevel(); }
+    },
+    draw(){
+      stars.draw();
+      for(const r of rocks) drawRock(r.x, r.y, r.r, r.seed, r.rot);
+      for(const s of saucers) drawSaucer(s.x, s.y, 20, t);
+      for(const b of bullets) drawBullet(b.x, b.y, b.foe ? '#ff5d7a' : '#ffd76a');
+      if(!(ship.inv > 0 && Math.floor(t*9)%2===0)) drawCarrier(ship.x, ship.y, ship.ang, .92, t);
+    }
+  };
+}
+/* ================================================================
+   GAME 4 — NEBULA RESCUE
+   Six escape pods drift in a nebula that slows your carrier.
+   Tractor them all home while alien hunters hunt YOU.
+   ================================================================ */
+function gameNebula(api){
+  const stars = starLayer(90, 8);
+  const clouds = [];
+  for(let i=0;i<7;i++) clouds.push({ x:R(60,W-60), y:R(60,H-60), r:R(70,130), ph:R(0,TAU) });
+  const ship = { x:80, y:H/2, ang:0, hull:100 };
+  let pods = [], hunters = [], bullets = [], ebullets = [];
+  for(let i=0;i<6;i++) pods.push({ x:R(140, W-50), y:R(40, H-40), got:false, ph:R(0,TAU) });
+  let rescued = 0, score = 0, fireT = 0, huntT = 5, elapsed = 0, hurtCd = 0, t = 0;
+  function damage(n){
+    if(hurtCd > 0) return;
+    ship.hull -= n; hurtCd = .35; Snd.hurt(); boom(ship.x, ship.y, '#ff8a5c', 10, 160);
+    if(ship.hull <= 0){ ship.hull = 0; Snd.bigBoom();
+      api.end(false, 'Lost in the Nebula', 'The carrier went dark with ' + rescued + ' of 6 pods recovered.'); }
+  }
+  return {
+    hud(){ return { score: score, hull: Math.ceil(ship.hull), extra: 'Pods ' + rescued + ' / 6' }; },
+    update(dt){
+      t += dt; elapsed += dt; hurtCd = Math.max(0, hurtCd - dt);
+      stars.update(dt, 0, 0);
+      // nebula drag
+      let inCloud = false;
+      for(const c of clouds) if(hit(ship.x, ship.y, 10, c.x, c.y, c.r)) { inCloud = true; break; }
+      const spd = inCloud ? 150 : 285;
+      let vx = api.axisX(), vy = api.axisY();
+      if(api.pointer.down){ const dx = api.pointer.x - ship.x, dy = api.pointer.y - ship.y, d = Math.hypot(dx,dy);
+        if(d > 8){ vx = dx/d; vy = dy/d; } else { vx = 0; vy = 0; } }
+      if(vx || vy){ ship.ang = Math.atan2(vy, vx); ship.x = clamp(ship.x + vx*spd*dt, 24, W-24); ship.y = clamp(ship.y + vy*spd*dt, 24, H-24); }
+      fireT -= dt;
+      if(api.firing() && fireT <= 0){ fireT = .16;
+        bullets.push({ x:ship.x + Math.cos(ship.ang)*26, y:ship.y + Math.sin(ship.ang)*26, vx:Math.cos(ship.ang)*600, vy:Math.sin(ship.ang)*600 });
+        Snd.shoot(); }
+      for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; b.x += b.vx*dt; b.y += b.vy*dt;
+        if(b.x<-14||b.x>W+14||b.y<-14||b.y>H+14) bullets.splice(i,1); }
+      for(let i=ebullets.length-1;i>=0;i--){ const b=ebullets[i]; b.x += b.vx*dt; b.y += b.vy*dt;
+        if(b.x<-14||b.x>W+14||b.y<-14||b.y>H+14){ ebullets.splice(i,1); continue; }
+        if(hit(b.x,b.y,5, ship.x,ship.y,19)){ ebullets.splice(i,1); damage(8); } }
+      // pods
+      for(const p of pods){ if(p.got) continue;
+        if(hit(ship.x, ship.y, 26, p.x, p.y, 14)){ p.got = true; rescued++; score += 500; Snd.pickup();
+          boom(p.x, p.y, '#7ef0ff', 14, 150); floatText(p.x, p.y, 'POD RESCUED +500', '#7ef0ff');
+          if(rescued >= 6){ score += Math.max(0, 900 - Math.floor(elapsed)*4);
+            api.end(true, 'All Souls Home', 'Every pod recovered in ' + Math.floor(elapsed) + ' seconds. The nebula gives up its lost.'); return; } } }
+      // hunters
+      huntT -= dt;
+      if(huntT <= 0){ huntT = R(6, 9);
+        const edge = RI(0,3), hx = edge===0? -30 : edge===1? W+30 : R(0,W), hy = edge<2 ? R(0,H) : edge===2? -30 : H+30;
+        hunters.push({ x:hx, y:hy, hp:2, fireT:R(1,2) }); Snd.alarm(); floatText(W/2, 44, 'HUNTER INBOUND', '#ff5d7a'); }
+      for(let i=hunters.length-1;i>=0;i--){ const hn = hunters[i];
+        const d = Math.hypot(ship.x-hn.x, ship.y-hn.y) || 1, hs = inCloud ? 120 : 132;
+        hn.x += (ship.x-hn.x)/d*hs*dt; hn.y += (ship.y-hn.y)/d*hs*dt; hn.ang = Math.atan2(ship.y-hn.y, ship.x-hn.x);
+        hn.fireT -= dt;
+        if(hn.fireT <= 0 && d < 380){ hn.fireT = R(1.6, 2.6);
+          ebullets.push({ x:hn.x, y:hn.y, vx:(ship.x-hn.x)/d*270, vy:(ship.y-hn.y)/d*270 }); }
+        let dead = false;
+        for(let j=bullets.length-1;j>=0;j--){ if(hit(bullets[j].x,bullets[j].y,4, hn.x,hn.y,17)){ bullets.splice(j,1); hn.hp--;
+          if(hn.hp<=0){ hunters.splice(i,1); score += 150; Snd.boom(); boom(hn.x,hn.y,'#e0509a',18,230); floatText(hn.x,hn.y,'+150','#ffd76a'); dead=true; } break; } }
+        if(dead) continue;
+        if(hit(hn.x,hn.y,16, ship.x,ship.y,19)){ hunters.splice(i,1); boom(hn.x,hn.y,'#ff8a5c',16,220); damage(15); } }
+    },
+    draw(){
+      stars.draw();
+      // nebula clouds
+      for(const c of clouds){
+        const g = ctx.createRadialGradient(c.x, c.y, 10, c.x, c.y, c.r);
+        g.addColorStop(0, 'rgba(139,92,246,.30)'); g.addColorStop(.7, 'rgba(80,60,180,.16)'); g.addColorStop(1, 'rgba(80,60,180,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x + Math.sin(t*.3 + c.ph)*8, c.y, c.r, 0, TAU); ctx.fill();
+      }
+      // pods
+      for(const p of pods){ if(p.got) continue;
+        const bob = Math.sin(t*2.4 + p.ph)*4;
+        ctx.save(); ctx.translate(p.x, p.y + bob);
+        ctx.fillStyle = '#dbe7ff'; ctx.beginPath(); ctx.ellipse(0,0,13,9,0,0,TAU); ctx.fill();
+        ctx.fillStyle = '#7ef0ff'; ctx.beginPath(); ctx.ellipse(0,-2,6,4,0,0,TAU); ctx.fill();
+        ctx.fillStyle = Math.floor(t*2.4)%2 ? '#ff5d7a' : '#ffd76a';
+        ctx.beginPath(); ctx.arc(0, 10, 2.6, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+      for(const hn of hunters) drawDart(hn.x, hn.y, hn.ang || 0, 1, '#e0509a');
+      for(const b of bullets) drawBullet(b.x, b.y, '#ffd76a');
+      for(const b of ebullets) drawBullet(b.x, b.y, '#ff5d7a');
+      ctx.globalAlpha = hurtCd > .18 ? .4 : 1;
+      drawCarrier(ship.x, ship.y, ship.ang, 1, t);
+      ctx.globalAlpha = 1;
+    }
+  };
+}
+
+/* ================================================================
+   GAME 5 — VOID AMBUSH
+   Vertical assault. Formations of alien fighters dive in patterns
+   through the void. Grab power cores for spread fire.
+   ================================================================ */
+function gameVoid(api){
+  const stars = starLayer(130, 90);
+  const ship = { x:W/2, y:H-80, hull:100 };
+  let bullets = [], ebullets = [], foes = [], pickups = [];
+  let wave = 0, toSpawn = 0, spawnT = 0, pattern = 0, betweenT = 1.6;
+  let fireT = 0, score = 0, spreadT = 0, hurtCd = 0, t = 0;
+  function damage(n){
+    if(hurtCd > 0) return;
+    ship.hull -= n; hurtCd = .3; Snd.hurt(); boom(ship.x, ship.y, '#ff8a5c', 10, 160);
+    if(ship.hull <= 0){ ship.hull = 0; Snd.bigBoom(); api.end(false, 'Ambushed', 'The carrier was overwhelmed on wave ' + wave + ' in the void.'); }
+  }
+  return {
+    hud(){ return { score: score, hull: Math.ceil(ship.hull), extra: 'Wave ' + Math.max(1,wave) + (spreadT>0 ? ' · SPREAD ' + Math.ceil(spreadT) + 's' : '') }; },
+    update(dt){
+      t += dt; hurtCd = Math.max(0, hurtCd - dt); spreadT = Math.max(0, spreadT - dt);
+      stars.update(dt, 0, 130);
+      let vx = api.axisX(), vy = api.axisY();
+      if(api.pointer.down){ vx = clamp((api.pointer.x - ship.x)/46, -1.7, 1.7); vy = clamp((api.pointer.y - ship.y)/46, -1.7, 1.7); }
+      ship.x = clamp(ship.x + vx*400*dt, 26, W-26);
+      ship.y = clamp(ship.y + vy*400*dt, H*.3, H-26);
+      // waves
+      if(toSpawn <= 0 && foes.length === 0){
+        betweenT -= dt;
+        if(betweenT <= 0){
+          wave++;
+          if(wave > 10){ api.end(true, 'Void Cleared', 'Ten waves of ambushers destroyed. The void lane is open again.'); return; }
+          pattern = (wave - 1) % 3; toSpawn = 5 + wave; spawnT = 0; betweenT = 2;
+          floatText(W/2, 110, 'WAVE ' + wave, '#ffd76a'); Snd.alarm();
+        }
+      }
+      if(toSpawn > 0){ spawnT -= dt;
+        if(spawnT <= 0){ spawnT = pattern===2 ? .34 : .55;
+          const idx = toSpawn;
+          let fx0, fy0 = -30;
+          if(pattern === 0){ fx0 = 120 + (idx % 6)*140; }                    // line sweep
+          else if(pattern === 1){ fx0 = W/2 + Math.sin(idx*.9)*300; }        // sine column
+          else { fx0 = W/2 + (idx%2 ? -1 : 1) * Math.ceil(idx/2) * 62; }     // V formation
+          foes.push({ x:fx0, y:fy0, t:0, hp: wave>=6 ? 2 : 1, fireT:R(1.6,3.2), seed:idx });
+          toSpawn--; } }
+      // fire
+      fireT -= dt;
+      if(api.firing() && fireT <= 0){ fireT = spreadT > 0 ? .12 : .15;
+        bullets.push({ x:ship.x, y:ship.y-20, vx:0, vy:-640 });
+        if(spreadT > 0){ bullets.push({ x:ship.x-10, y:ship.y-14, vx:-130, vy:-610 }); bullets.push({ x:ship.x+10, y:ship.y-14, vx:130, vy:-610 }); }
+        Snd.shoot(); }
+      for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; b.x += b.vx*dt; b.y += b.vy*dt;
+        if(b.y < -16 || b.x < -16 || b.x > W+16) bullets.splice(i,1); }
+      for(let i=ebullets.length-1;i>=0;i--){ const b=ebullets[i]; b.x += b.vx*dt; b.y += b.vy*dt;
+        if(b.y > H+16 || b.x < -16 || b.x > W+16){ ebullets.splice(i,1); continue; }
+        if(hit(b.x,b.y,5, ship.x,ship.y,19)){ ebullets.splice(i,1); damage(8); } }
+      // pickups
+      for(let i=pickups.length-1;i>=0;i--){ const p=pickups[i]; p.y += 110*dt;
+        if(p.y > H+16){ pickups.splice(i,1); continue; }
+        if(hit(p.x,p.y,13, ship.x,ship.y,22)){ pickups.splice(i,1); spreadT = 14; Snd.pickup();
+          floatText(ship.x, ship.y-30, 'SPREAD FIRE!', '#7ef0ff'); } }
+      // foes
+      for(let i=foes.length-1;i>=0;i--){ const f=foes[i]; f.t += dt;
+        if(pattern === 0){ f.y += 120*dt; f.x += Math.sin(f.t*2.2 + f.seed)*40*dt; }
+        else if(pattern === 1){ f.y += 105*dt; f.x += Math.cos(f.t*3)*120*dt; }
+        else { f.y += 128*dt; }
+        f.fireT -= dt;
+        if(f.fireT <= 0 && f.y > 20 && f.y < H*.6){ f.fireT = R(2, 3.6); ebullets.push({ x:f.x, y:f.y+14, vx:R(-24,24), vy:255 }); }
+        if(f.y > H + 34){ foes.splice(i,1); continue; }
+        let dead = false;
+        for(let j=bullets.length-1;j>=0;j--){ if(hit(bullets[j].x,bullets[j].y,4, f.x,f.y,17)){ bullets.splice(j,1); f.hp--;
+          if(f.hp<=0){ foes.splice(i,1); score += 60; Snd.boom(); boom(f.x,f.y,'#e0509a',15,220); floatText(f.x,f.y,'+60','#ffd76a');
+            if(Math.random() < .13) pickups.push({ x:f.x, y:f.y });
+            dead = true; } break; } }
+        if(dead) continue;
+        if(hit(f.x,f.y,16, ship.x,ship.y,19)){ foes.splice(i,1); boom(f.x,f.y,'#ff8a5c',16,220); damage(15); } }
+    },
+    draw(){
+      stars.draw();
+      ctx.fillStyle = 'rgba(88,28,135,.10)'; ctx.fillRect(0,0,W,H);
+      for(const p of pickups){
+        ctx.save(); ctx.translate(p.x, p.y);
+        ctx.fillStyle = '#f5c542'; ctx.beginPath();
+        for(let i=0;i<8;i++){ const a = i/8*TAU + t*2, r = i%2 ? 6 : 12; ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r); }
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+      for(const f of foes) drawDart(f.x, f.y, Math.PI/2 + Math.sin(f.t*2)*.25, 1, '#e0509a');
+      for(const b of bullets) drawBullet(b.x, b.y, '#ffd76a');
+      for(const b of ebullets) drawBullet(b.x, b.y, '#ff5d7a');
+      ctx.globalAlpha = hurtCd > .15 ? .4 : 1;
+      ctx.save(); ctx.translate(ship.x, ship.y); ctx.rotate(-Math.PI/2); ctx.translate(-ship.x, -ship.y);
+      drawCarrier(ship.x, ship.y, 0, 1, t);
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+  };
+}
+
+/* ================================================================
+   GAME 6 — DREADNOUGHT SIEGE
+   One giant alien mothership. Phases, drone swarms, bullet spreads.
+   Bring the beast down before it brings you down.
+   ================================================================ */
+function gameDreadnought(api){
+  const stars = starLayer(110, 20);
+  const ship = { x:W/2, y:H-70, hull:100 };
+  const boss = { x:W/2, y:96, hp:620, max:620, dir:1, burstT:2.2, aimedT:1.4, droneT:5 };
+  let bullets = [], ebullets = [], drones = [], repairs = [];
+  let fireT = 0, score = 0, hurtCd = 0, t = 0, won = false;
+  function phase(){ return boss.hp > boss.max*.66 ? 1 : boss.hp > boss.max*.33 ? 2 : 3; }
+  function damage(n){
+    if(hurtCd > 0 || won) return;
+    ship.hull -= n; hurtCd = .3; Snd.hurt(); boom(ship.x, ship.y, '#ff8a5c', 10, 160);
+    if(ship.hull <= 0){ ship.hull = 0; Snd.bigBoom(); api.end(false, 'Dreadnought Wins', 'The mothership ground the carrier down to scrap. Its shadow still darkens the lane.'); }
+  }
+  return {
+    hud(){ return { score: score, hull: Math.ceil(ship.hull), extra: 'Boss ' + Math.max(0, Math.ceil(boss.hp/boss.max*100)) + '% · Phase ' + phase() }; },
+    update(dt){
+      t += dt; hurtCd = Math.max(0, hurtCd - dt);
+      stars.update(dt, 0, 16);
+      let vx = api.axisX(), vy = api.axisY();
+      if(api.pointer.down){ vx = clamp((api.pointer.x - ship.x)/46, -1.7, 1.7); vy = clamp((api.pointer.y - ship.y)/46, -1.7, 1.7); }
+      ship.x = clamp(ship.x + vx*410*dt, 26, W-26);
+      ship.y = clamp(ship.y + vy*410*dt, H*.42, H-26);
+      // boss movement
+      const ph = phase();
+      boss.x += boss.dir * (46 + ph*22) * dt;
+      if(boss.x > W-170) boss.dir = -1; if(boss.x < 170) boss.dir = 1;
+      boss.y = 96 + Math.sin(t*.7)*14 + (ph===3 ? Math.sin(t*1.7)*10 : 0);
+      // boss attacks
+      boss.aimedT -= dt;
+      if(boss.aimedT <= 0){ boss.aimedT = ph===1 ? 1.5 : ph===2 ? 1.15 : .85;
+        const d = Math.hypot(ship.x-boss.x, ship.y-boss.y)||1;
+        ebullets.push({ x:boss.x, y:boss.y+44, vx:(ship.x-boss.x)/d*285, vy:(ship.y-boss.y)/d*285 }); Snd.hit(); }
+      boss.burstT -= dt;
+      if(boss.burstT <= 0){ boss.burstT = ph===1 ? 3.1 : ph===2 ? 2.5 : 1.9;
+        const n = ph===1 ? 5 : ph===2 ? 7 : 9;
+        for(let i=0;i<n;i++){ const a = Math.PI/2 + (i-(n-1)/2)*.22;
+          ebullets.push({ x:boss.x + (i-(n-1)/2)*26, y:boss.y+40, vx:Math.cos(a)*235, vy:Math.sin(a)*235 }); }
+        Snd.hit(); }
+      boss.droneT -= dt;
+      if(boss.droneT <= 0){ boss.droneT = ph===1 ? 6.5 : 4.6;
+        if(drones.length < 4){ drones.push({ x:boss.x - 60, y:boss.y + 30, hp:1 }); drones.push({ x:boss.x + 60, y:boss.y + 30, hp:1 }); } }
+      // player fire
+      fireT -= dt;
+      if(api.firing() && fireT <= 0){ fireT = .13;
+        bullets.push({ x:ship.x-8, y:ship.y-18, vx:0, vy:-660 }); bullets.push({ x:ship.x+8, y:ship.y-18, vx:0, vy:-660 });
+        Snd.shoot(); }
+      for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; b.y += b.vy*dt;
+        if(b.y < -14){ bullets.splice(i,1); continue; }
+        if(!won && Math.abs(b.x - boss.x) < 158 && Math.abs(b.y - boss.y) < 46){
+          bullets.splice(i,1); boss.hp -= 4; score += 10; boom(b.x, b.y, '#ffd76a', 3, 110);
+          if(boss.hp <= 0){ won = true; boss.hp = 0; score += 2000; Snd.bigBoom();
+            boom(boss.x, boss.y, '#ffb35c', 70, 380); boom(boss.x-80, boss.y, '#ff5d7a', 40, 300); boom(boss.x+80, boss.y, '#c4b5fd', 40, 300);
+            api.end(true, 'Dreadnought Down!', 'The mothership breaks apart in fire. The lane belongs to humanity again. +2000 bonus.'); }
+          continue; }
+        for(let j=drones.length-1;j>=0;j--){ if(hit(b.x,b.y,4, drones[j].x,drones[j].y,15)){ bullets.splice(i,1);
+          drones.splice(j,1); score += 100; Snd.boom(); boom(b.x,b.y,'#e0509a',14,210);
+          if(Math.random() < .3) repairs.push({ x:b.x, y:b.y }); break; } }
+      }
+      for(let i=ebullets.length-1;i>=0;i--){ const b=ebullets[i]; b.x += b.vx*dt; b.y += b.vy*dt;
+        if(b.y > H+14 || b.y < -14 || b.x < -14 || b.x > W+14){ ebullets.splice(i,1); continue; }
+        if(hit(b.x,b.y,5, ship.x,ship.y,19)){ ebullets.splice(i,1); damage(8); } }
+      for(let i=drones.length-1;i>=0;i--){ const d=drones[i];
+        const dd = Math.hypot(ship.x-d.x, ship.y-d.y)||1;
+        d.x += (ship.x-d.x)/dd*120*dt; d.y += (ship.y-d.y)/dd*120*dt + 20*dt; d.ang = Math.atan2(ship.y-d.y, ship.x-d.x);
+        if(hit(d.x,d.y,14, ship.x,ship.y,19)){ drones.splice(i,1); boom(d.x,d.y,'#ff8a5c',14,210); damage(12); } }
+      for(let i=repairs.length-1;i>=0;i--){ const rp=repairs[i]; rp.y += 95*dt;
+        if(rp.y > H+14){ repairs.splice(i,1); continue; }
+        if(hit(rp.x,rp.y,12, ship.x,ship.y,22)){ repairs.splice(i,1); ship.hull = Math.min(100, ship.hull + 15);
+          Snd.pickup(); floatText(ship.x, ship.y-30, '+15 HULL', '#7dff9a'); } }
+    },
+    draw(){
+      stars.draw();
+      // mothership
+      ctx.save(); ctx.translate(boss.x, boss.y);
+      ctx.fillStyle = '#3b1154';
+      ctx.beginPath(); ctx.ellipse(0, 0, 165, 44, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#5b21b6';
+      ctx.beginPath(); ctx.ellipse(0, -8, 120, 36, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#7c3aed';
+      ctx.beginPath(); ctx.ellipse(0, -22, 56, 26, 0, Math.PI, TAU); ctx.fill();
+      ctx.fillStyle = '#67e8f9';
+      ctx.beginPath(); ctx.ellipse(0, -30, 26, 12, 0, 0, TAU); ctx.fill();
+      // core — pulses faster as it weakens
+      const pulse = .6 + .4*Math.sin(t*(3 + (3-phase())*2.4));
+      ctx.fillStyle = 'rgba(255,93,122,' + pulse + ')';
+      ctx.beginPath(); ctx.arc(0, 16, 15, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ffd76a';
+      for(let i=0;i<7;i++){ const lx = -132 + i*44; ctx.globalAlpha = .5 + .5*Math.sin(t*5 + i*1.1);
+        ctx.beginPath(); ctx.arc(lx, 26, 4.4, 0, TAU); ctx.fill(); }
+      ctx.globalAlpha = 1; ctx.restore();
+      // boss HP bar
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(W/2-220, 14, 440, 12);
+      ctx.fillStyle = phase()===3 ? '#ff5d7a' : '#c084fc'; ctx.fillRect(W/2-220, 14, 440*Math.max(0, boss.hp/boss.max), 12);
+      ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.strokeRect(W/2-220, 14, 440, 12);
+      for(const d of drones) drawDart(d.x, d.y, d.ang || Math.PI/2, .9, '#e0509a');
+      for(const rp of repairs){
+        ctx.fillStyle = '#7dff9a'; ctx.fillRect(rp.x-3, rp.y-10, 6, 20); ctx.fillRect(rp.x-10, rp.y-3, 20, 6);
+      }
+      for(const b of bullets) drawBullet(b.x, b.y, '#ffd76a');
+      for(const b of ebullets) drawBullet(b.x, b.y, '#ff5d7a');
+      ctx.globalAlpha = hurtCd > .15 ? .4 : 1;
+      ctx.save(); ctx.translate(ship.x, ship.y); ctx.rotate(-Math.PI/2); ctx.translate(-ship.x, -ship.y);
+      drawCarrier(ship.x, ship.y, 0, 1, t);
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+  };
+}
+
+/* ================================================================
+   GAME 7 — METEOR GATE RUN
+   A timed slalom. Twenty gates, a draining clock, and rocks
+   parked in every gap. Blast through or run out of sky.
+   ================================================================ */
+function gameGates(api){
+  const stars = starLayer(140, 200);
+  const ship = { x:W/2, y:H-110, hull:100 };
+  let gates = [], bullets = [];
+  let gateIdx = 0, passed = 0, timeLeft = 48, fireT = 0, score = 0, hurtCd = 0, t = 0, scroll = 0;
+  const GATE_GAP = 300;
+  function makeGate(i){
+    const gapX = R(190, W-190), gapW = Math.max(120, 168 - i*2);
+    const g = { y: -i*GATE_GAP - 160, gapX, gapW, rocks:[] };
+    const n = RI(1, 3);
+    for(let k=0;k<n;k++){ const offY = R(-16, 16);
+      g.rocks.push({ x: gapX + R(-gapW/2 + 24, gapW/2 - 24), y: g.y + offY, offY, r: R(17, 26), seed: RI(1,99999), rot: R(0,TAU), hp: 2 }); }
+    return g;
+  }
+  for(let i=0;i<4;i++) gates.push(makeGate(i));
+  function damage(n){
+    if(hurtCd > 0) return;
+    ship.hull -= n; hurtCd = .4; Snd.hurt(); boom(ship.x, ship.y, '#ff8a5c', 10, 160);
+    if(ship.hull <= 0){ ship.hull = 0; Snd.bigBoom(); api.end(false, 'Run Over', 'The carrier broke up at gate ' + (passed+1) + ' of 20.'); }
+  }
+  return {
+    hud(){ return { score: score, hull: Math.ceil(ship.hull), extra: 'Gate ' + Math.min(20, passed+1) + '/20 · ' + Math.ceil(timeLeft) + 's' }; },
+    update(dt){
+      t += dt; hurtCd = Math.max(0, hurtCd - dt);
+      timeLeft -= dt;
+      if(timeLeft <= 0){ timeLeft = 0; Snd.bigBoom(); api.end(false, 'Out of Time', 'The clock died at gate ' + (passed+1) + ' of 20. So close to open sky.'); return; }
+      const scrollSpd = 148;
+      scroll += scrollSpd*dt;
+      stars.update(dt, 0, scrollSpd);
+      let vx = api.axisX(), vy = api.axisY();
+      if(api.pointer.down){ vx = clamp((api.pointer.x - ship.x)/44, -1.7, 1.7); vy = clamp((api.pointer.y - ship.y)/44, -1.7, 1.7); }
+      ship.x = clamp(ship.x + vx*430*dt, 26, W-26);
+      ship.y = clamp(ship.y + vy*380*dt, 60, H-26);
+      fireT -= dt;
+      if(api.firing() && fireT <= 0){ fireT = .14; bullets.push({ x:ship.x, y:ship.y-20, vy:-660 }); Snd.shoot(); }
+      for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; b.y += b.vy*dt; if(b.y < -14) bullets.splice(i,1); }
+      // gates descend
+      for(const g of gates){ g.y += scrollSpd*dt; for(const r of g.rocks) r.y = g.y + r.offY; }
+      const lead = gates[0];
+      if(lead && lead.y > ship.y + 10 && !lead.counted){
+        lead.counted = true;
+        const inGap = Math.abs(ship.x - lead.gapX) < lead.gapW/2;
+        if(inGap){ passed++; score += 150; timeLeft += 2.5; Snd.pickup();
+          floatText(ship.x, ship.y - 34, 'GATE CLEAR +150 · +2.5s', '#7dff9a');
+          if(passed >= 20){ score += 500; api.end(true, 'Open Sky!', 'All 20 gates cleared with ' + Math.ceil(timeLeft) + ' seconds to spare. The run is yours.'); return; }
+        } else { damage(10); floatText(ship.x, ship.y - 34, 'PILLAR HIT', '#ff5d7a'); }
+      }
+      if(lead && lead.y > H + 90){
+        gates.shift();
+        gateIdx++;
+        const ng = makeGate(gateIdx + 3);
+        // place the new gate one gap above the current top gate
+        ng.y = gates[gates.length-1].y - GATE_GAP;
+        for(const r of ng.rocks) r.y = ng.y + r.offY;
+        gates.push(ng);
+      }
+      // pillar collision
+      for(const g of gates){
+        if(Math.abs(g.y - ship.y) < 20){
+          const inGap = Math.abs(ship.x - g.gapX) < g.gapW/2 - 8;
+          if(!inGap) damage(12);
+        }
+        for(let i=g.rocks.length-1;i>=0;i--){ const r=g.rocks[i];
+          let dead = false;
+          for(let j=bullets.length-1;j>=0;j--){ if(hit(bullets[j].x,bullets[j].y,4, r.x,r.y,r.r*.9)){ bullets.splice(j,1); r.hp--;
+            if(r.hp<=0){ g.rocks.splice(i,1); score += 60; Snd.boom(); boom(r.x,r.y,'#c9a227',13,200); floatText(r.x,r.y,'+60','#ffd76a'); dead=true; } break; } }
+          if(dead) continue;
+          if(hit(ship.x,ship.y,18, r.x,r.y,r.r*.85)){ g.rocks.splice(i,1); boom(r.x,r.y,'#ff8a5c',14,210); damage(14); } }
+      }
+    },
+    draw(){
+      stars.draw();
+      for(const g of gates){
+        // pillars
+        ctx.fillStyle = '#274b73';
+        const leftW = g.gapX - g.gapW/2, rightX = g.gapX + g.gapW/2;
+        ctx.fillRect(0, g.y - 13, leftW, 26);
+        ctx.fillRect(rightX, g.y - 13, W - rightX, 26);
+        ctx.fillStyle = '#f5c542';
+        ctx.fillRect(leftW - 5, g.y - 15, 5, 30); ctx.fillRect(rightX, g.y - 15, 5, 30);
+        ctx.fillStyle = 'rgba(245,197,66,.85)'; ctx.font = '700 13px Orbitron, sans-serif'; ctx.textAlign = 'center';
+        for(const r of g.rocks) drawRock(r.x, r.y, r.r, r.seed, r.rot + t*.4);
+      }
+      for(const b of bullets) drawBullet(b.x, b.y, '#ffd76a');
+      // clock bar
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(W/2-200, H-20, 400, 9);
+      ctx.fillStyle = timeLeft < 10 ? '#ff5d7a' : '#39d5f0'; ctx.fillRect(W/2-200, H-20, 400*clamp(timeLeft/48,0,1), 9);
+      ctx.globalAlpha = hurtCd > .2 ? .4 : 1;
+      ctx.save(); ctx.translate(ship.x, ship.y); ctx.rotate(-Math.PI/2); ctx.translate(-ship.x, -ship.y);
+      drawCarrier(ship.x, ship.y, 0, 1, t);
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+  };
+}
+/* ================================================================
+   GAME 8 — STAR FORGE WARDENS
+   Lane defense. Aliens march down five lanes toward the Star
+   Forge. Slide your carrier lane to lane and hold the line.
+   ================================================================ */
+function gameForge(api){
+  const stars = starLayer(100, 10);
+  const LANES = 5, laneY = i => 84 + i*88;
+  const ship = { lane:2, y:laneY(2), hull:100 };
+  let forge = 100, foes = [], bullets = [];
+  let kills = 0, score = 0, spawned = 0, spawnT = 1, fireT = 0, hurtCd = 0, t = 0;
+  const TOTAL = 55;
+  function damageForge(n){
+    forge -= n; Snd.bigBoom(); boom(96, ship.y, '#ff5d7a', 18, 240);
+    if(forge <= 0){ forge = 0; api.end(false, 'Forge Extinguished', 'The Star Forge went dark after ' + kills + ' kills. The fleet flies blind tonight.'); }
+  }
+  function damageShip(n){
+    if(hurtCd > 0) return;
+    ship.hull -= n; hurtCd = .3; Snd.hurt();
+    if(ship.hull <= 0){ ship.hull = 0; Snd.bigBoom(); api.end(false, 'Warden Down', 'Your carrier fell defending the forge at ' + kills + ' kills.'); }
+  }
+  return {
+    hud(){ return { score: score, hull: Math.ceil(ship.hull), extra: 'Kills ' + kills + '/' + TOTAL + ' · Forge ' + Math.ceil(forge) + '%' }; },
+    update(dt){
+      t += dt; hurtCd = Math.max(0, hurtCd - dt);
+      stars.update(dt, 4, 0);
+      // lane switching
+      if((api.keys['ArrowUp'] || api.keys['KeyW']) && ship.lane > 0){ ship.lane--; api.keys['ArrowUp'] = api.keys['KeyW'] = false; }
+      if((api.keys['ArrowDown'] || api.keys['KeyS']) && ship.lane < LANES-1){ ship.lane++; api.keys['ArrowDown'] = api.keys['KeyS'] = false; }
+      if(api.pointer.seen){ const target = clamp(Math.floor((api.pointer.y - 40)/88), 0, LANES-1); ship.lane = target; }
+      ship.y += (laneY(ship.lane) - ship.y) * Math.min(1, dt*14);
+      // spawning — armored brutes join later
+      if(spawned < TOTAL){ spawnT -= dt;
+        if(spawnT <= 0){ spawnT = Math.max(.5, 1.25 - kills*.012);
+          const brute = spawned > 30 && Math.random() < .3;
+          foes.push({ lane: RI(0, LANES-1), x: W + 40, hp: brute ? 4 : 1, spd: brute ? 34 : R(46, 66), brute, fireT: R(2,4) });
+          spawned++; } }
+      // auto + manual fire down the lane
+      fireT -= dt;
+      if(fireT <= 0){ fireT = .17; bullets.push({ x:150, y:ship.y, vx:640 }); if(api.firing()) Snd.shoot(); }
+      for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; b.x += b.vx*dt; if(b.x > W+16) bullets.splice(i,1); }
+      for(let i=foes.length-1;i>=0;i--){ const f=foes[i]; const fy = laneY(f.lane);
+        f.x -= f.spd*dt;
+        f.fireT -= dt;
+        if(f.fireT <= 0 && f.lane === ship.lane && f.x > 240){ f.fireT = R(2.4, 4); damageShip(6); boom(132, ship.y, '#ff5d7a', 6, 130); }
+        let dead = false;
+        for(let j=bullets.length-1;j>=0;j--){ const b=bullets[j];
+          if(Math.abs(b.y - fy) < 22 && hit(b.x, b.y, 5, f.x, fy, f.brute ? 26 : 19)){ bullets.splice(j,1); f.hp--;
+            if(f.hp <= 0){ foes.splice(i,1); kills++; const pts = f.brute ? 200 : 80; score += pts;
+              Snd.boom(); boom(f.x, fy, f.brute ? '#c4b5fd' : '#e0509a', 16, 220); floatText(f.x, fy-24, '+'+pts, '#ffd76a'); dead = true; }
+            break; } }
+        if(dead) continue;
+        if(f.x < 118){ foes.splice(i,1); damageForge(f.brute ? 16 : 9);
+          if(forge <= 0) return; }
+      }
+      if(kills >= TOTAL){ score += Math.ceil(forge)*5;
+        api.end(true, 'Forge Holds!', 'The whole raiding fleet — all ' + TOTAL + ' ships — broke against your line. The forge still burns.'); }
+    },
+    draw(){
+      stars.draw();
+      // forge at left
+      const fg = ctx.createRadialGradient(52, H/2, 6, 52, H/2, 92);
+      fg.addColorStop(0, 'rgba(255,190,60,.85)'); fg.addColorStop(.45, 'rgba(255,120,30,.35)'); fg.addColorStop(1, 'rgba(255,120,30,0)');
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(52, H/2, 92, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ffb35c'; ctx.beginPath(); ctx.arc(52, H/2, 24 + Math.sin(t*5)*2.5, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.arc(52, H/2, 11, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(14, H-24, 120, 8);
+      ctx.fillStyle = '#ffb35c'; ctx.fillRect(14, H-24, 120*clamp(forge/100,0,1), 8);
+      ctx.fillStyle = '#ffd76a'; ctx.font = '700 12px Orbitron, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('STAR FORGE', 14, H - 32);
+      // defense line + lanes
+      ctx.strokeStyle = 'rgba(245,197,66,.5)'; ctx.setLineDash([6,8]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(118, 30); ctx.lineTo(118, H-40); ctx.stroke(); ctx.setLineDash([]);
+      for(let i=0;i<LANES;i++){ ctx.strokeStyle = 'rgba(120,150,220,.13)';
+        ctx.beginPath(); ctx.moveTo(118, laneY(i)); ctx.lineTo(W, laneY(i)); ctx.stroke(); }
+      for(const f of foes){ const fy = laneY(f.lane);
+        if(f.brute) drawSaucer(f.x, fy, 27, t); else drawDart(f.x, fy, Math.PI, 1.05, '#e0509a'); }
+      for(const b of bullets) drawBullet(b.x, b.y, '#ffd76a');
+      ctx.globalAlpha = hurtCd > .15 ? .4 : 1;
+      drawCarrier(118, ship.y, 0, .95, t);
+      ctx.globalAlpha = 1;
+    }
+  };
+}
+
+/* ================================================================
+   GAME 9 — EVENT HORIZON
+   A black hole is eating the sector. Gravity drags your carrier
+   in — thrust against it, blast the debris, and charge the jump
+   drive with energy cells to escape.
+   ================================================================ */
+function gameHorizon(api){
+  const stars = starLayer(150, 0);
+  const hole = { x:W/2, y:H/2, r:44 };
+  const ship = { x:W/2 - 250, y:H/2, vx:0, vy:120, hull:100, ang:0 };
+  let rocks = [], cells = [], bullets = [], foes = [];
+  let charge = 0, score = 0, fireT = 0, rockT = 1.5, cellT = 3, foeT = 9, hurtCd = 0, t = 0;
+  function damage(n){
+    if(hurtCd > 0) return;
+    ship.hull -= n; hurtCd = .35; Snd.hurt(); boom(ship.x, ship.y, '#ff8a5c', 10, 160);
+    if(ship.hull <= 0){ ship.hull = 0; Snd.bigBoom(); api.end(false, 'Hull Failure', 'The carrier broke apart at ' + Math.floor(charge) + '% jump charge, close to the dark.'); }
+  }
+  return {
+    hud(){ return { score: score, hull: Math.ceil(ship.hull), extra: 'Jump charge ' + Math.floor(charge) + '%' }; },
+    update(dt){
+      t += dt; hurtCd = Math.max(0, hurtCd - dt);
+      // gravity
+      const dx = hole.x - ship.x, dy = hole.y - ship.y, d = Math.hypot(dx, dy) || 1;
+      const pull = 26000 / Math.max(90, d);
+      ship.vx += dx/d * pull * dt; ship.vy += dy/d * pull * dt;
+      // thrust
+      const tx = api.axisX(), ty = api.axisY();
+      ship.vx += tx * 330 * dt; ship.vy += ty * 330 * dt;
+      if(api.pointer.down){ const px = api.pointer.x - ship.x, py = api.pointer.y - ship.y, pd = Math.hypot(px,py);
+        if(pd > 10){ ship.vx += px/pd * 330 * dt; ship.vy += py/pd * 330 * dt; } }
+      ship.vx *= .996; ship.vy *= .996;
+      ship.x += ship.vx*dt; ship.y += ship.vy*dt;
+      if(Math.hypot(ship.vx, ship.vy) > 4) ship.ang = Math.atan2(ship.vy, ship.vx);
+      ship.x = clamp(ship.x, 18, W-18); ship.y = clamp(ship.y, 18, H-18);
+      if(d < hole.r + 12){ Snd.bigBoom(); boom(ship.x, ship.y, '#c4b5fd', 40, 320);
+        api.end(false, 'Consumed', 'The event horizon took the carrier at ' + Math.floor(charge) + '% charge. Nothing comes back from there.'); return; }
+      // fire toward motion / aim
+      fireT -= dt;
+      if(api.firing() && fireT <= 0){ fireT = .15;
+        const fa = api.pointer.seen && api.pointer.down ? Math.atan2(api.pointer.y-ship.y, api.pointer.x-ship.x) : ship.ang;
+        bullets.push({ x:ship.x + Math.cos(fa)*24, y:ship.y + Math.sin(fa)*24, vx:Math.cos(fa)*600 + ship.vx, vy:Math.sin(fa)*600 + ship.vy });
+        Snd.shoot(); }
+      for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; b.x += b.vx*dt; b.y += b.vy*dt;
+        if(b.x<-14||b.x>W+14||b.y<-14||b.y>H+14) bullets.splice(i,1); }
+      // spawns at the rim, falling inward
+      rockT -= dt;
+      if(rockT <= 0){ rockT = R(1.1, 2); const a = R(0, TAU);
+        rocks.push({ x: hole.x + Math.cos(a)*R(430,520), y: hole.y + Math.sin(a)*R(300,360), vx:-Math.cos(a)*R(24,44), vy:-Math.sin(a)*R(24,44), r:R(18,34), seed:RI(1,99999), rot:R(0,TAU) }); }
+      cellT -= dt;
+      if(cellT <= 0){ cellT = R(3.4, 5.4); const a = R(0, TAU);
+        cells.push({ x: hole.x + Math.cos(a)*R(180, 330), y: hole.y + Math.sin(a)*R(140, 230), vx:-Math.cos(a)*16, vy:-Math.sin(a)*16, ph:R(0,TAU) }); }
+      foeT -= dt;
+      if(foeT <= 0){ foeT = R(8, 12); const a = R(0, TAU);
+        foes.push({ x: hole.x + Math.cos(a)*460, y: hole.y + Math.sin(a)*300, hp:2, fireT:1.6 }); }
+      // rocks fall in
+      for(let i=rocks.length-1;i>=0;i--){ const r=rocks[i];
+        const rx = hole.x - r.x, ry = hole.y - r.y, rd = Math.hypot(rx, ry) || 1;
+        r.vx += rx/rd * 9000/Math.max(80,rd) * dt; r.vy += ry/rd * 9000/Math.max(80,rd) * dt;
+        r.x += r.vx*dt; r.y += r.vy*dt; r.rot += dt*.7;
+        if(rd < hole.r){ rocks.splice(i,1); continue; }
+        let dead = false;
+        for(let j=bullets.length-1;j>=0;j--){ if(hit(bullets[j].x,bullets[j].y,4, r.x,r.y,r.r*.9)){ bullets.splice(j,1);
+          rocks.splice(i,1); score += 40; Snd.boom(); boom(r.x,r.y,'#c9a227',13,200); floatText(r.x,r.y,'+40','#ffd76a'); dead = true; break; } }
+        if(dead) continue;
+        if(hit(ship.x,ship.y,18, r.x,r.y,r.r*.85)){ rocks.splice(i,1); boom(r.x,r.y,'#ff8a5c',14,210); damage(14); } }
+      // cells
+      for(let i=cells.length-1;i>=0;i--){ const c=cells[i];
+        const cx = hole.x - c.x, cy = hole.y - c.y, cd = Math.hypot(cx, cy) || 1;
+        c.vx += cx/cd * 5000/Math.max(80,cd) * dt; c.vy += cy/cd * 5000/Math.max(80,cd) * dt;
+        c.x += c.vx*dt; c.y += c.vy*dt;
+        if(cd < hole.r){ cells.splice(i,1); continue; }
+        if(hit(ship.x,ship.y,24, c.x,c.y,11)){ cells.splice(i,1); charge = Math.min(100, charge + 13); score += 120;
+          Snd.pickup(); floatText(c.x, c.y, 'CELL +13% CHARGE', '#7ef0ff');
+          if(charge >= 100){ score += 750; api.end(true, 'Jump Successful!', 'Drive at full charge — the carrier tears free of the horizon and jumps to clear space.'); return; } } }
+      // alien scavengers
+      for(let i=foes.length-1;i>=0;i--){ const f=foes[i];
+        const fd = Math.hypot(ship.x-f.x, ship.y-f.y) || 1;
+        f.x += (ship.x-f.x)/fd * 105 * dt; f.y += (ship.y-f.y)/fd * 105 * dt; f.ang = Math.atan2(ship.y-f.y, ship.x-f.x);
+        f.fireT -= dt;
+        if(f.fireT <= 0 && fd < 360){ f.fireT = 2.1; bullets.push({ x:f.x, y:f.y, vx:(ship.x-f.x)/fd*280, vy:(ship.y-f.y)/fd*280, foe:true }); }
+        let dead = false;
+        for(let j=bullets.length-1;j>=0;j--){ const b=bullets[j]; if(b.foe) continue;
+          if(hit(b.x,b.y,4, f.x,f.y,17)){ bullets.splice(j,1); f.hp--;
+            if(f.hp<=0){ foes.splice(i,1); score += 150; Snd.boom(); boom(f.x,f.y,'#e0509a',16,220); floatText(f.x,f.y,'+150','#ffd76a'); dead = true; } break; } }
+        if(dead) continue;
+        if(hit(f.x,f.y,16, ship.x,ship.y,18)){ foes.splice(i,1); boom(f.x,f.y,'#ff8a5c',14,210); damage(13); } }
+      // their shots vs ship
+      for(let j=bullets.length-1;j>=0;j--){ const b=bullets[j];
+        if(b.foe && hit(b.x,b.y,4, ship.x,ship.y,17)){ bullets.splice(j,1); damage(8); } }
+    },
+    draw(){
+      // swirling starfield around the hole
+      ctx.save(); ctx.translate(hole.x, hole.y); ctx.rotate(t*.05);
+      ctx.translate(-hole.x, -hole.y); stars.draw(); ctx.restore();
+      // accretion disk
+      for(let i=0;i<3;i++){
+        ctx.strokeStyle = 'rgba(255,' + (140 - i*30) + ',40,' + (.34 - i*.09) + ')';
+        ctx.lineWidth = 7 - i*1.6;
+        ctx.beginPath(); ctx.ellipse(hole.x, hole.y, hole.r + 26 + i*17, (hole.r + 26 + i*17)*.42, -.32, t*(0.7 - i*.14), t*(0.7 - i*.14) + 4.4); ctx.stroke();
+      }
+      // the hole itself
+      const hg = ctx.createRadialGradient(hole.x, hole.y, hole.r*.4, hole.x, hole.y, hole.r*1.7);
+      hg.addColorStop(0, '#000'); hg.addColorStop(.62, '#000'); hg.addColorStop(.8, 'rgba(124,58,237,.5)'); hg.addColorStop(1, 'rgba(124,58,237,0)');
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hole.x, hole.y, hole.r*1.7, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(hole.x, hole.y, hole.r, 0, TAU); ctx.fill();
+      for(const c of cells){
+        ctx.fillStyle = '#7ef0ff';
+        ctx.save(); ctx.translate(c.x, c.y + Math.sin(t*3 + c.ph)*3); ctx.rotate(t*2);
+        ctx.fillRect(-7, -7, 14, 14); ctx.restore();
+        ctx.fillStyle = '#fff'; ctx.fillRect(c.x-2.5, c.y-2.5, 5, 5);
+      }
+      for(const r of rocks) drawRock(r.x, r.y, r.r, r.seed, r.rot);
+      for(const f of foes) drawDart(f.x, f.y, f.ang || 0, 1, '#e0509a');
+      for(const b of bullets) drawBullet(b.x, b.y, b.foe ? '#ff5d7a' : '#ffd76a');
+      // charge ring
+      ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(W/2, 34, 0, 0, 0); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(W/2-210, 26, 420, 13);
+      ctx.fillStyle = '#39d5f0'; ctx.fillRect(W/2-210, 26, 420*charge/100, 13);
+      ctx.fillStyle = '#dff6ff'; ctx.font = '700 12px Orbitron, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('JUMP CHARGE ' + Math.floor(charge) + '%', W/2, 20);
+      ctx.globalAlpha = hurtCd > .18 ? .4 : 1;
+      drawCarrier(ship.x, ship.y, ship.ang, 1, t);
+      ctx.globalAlpha = 1;
+    }
+  };
+}
+
+/* ================================================================
+   GAME 10 — LAST STAND ARENA
+   The fleet is gone. One carrier, one arena, enemies from every
+   direction in eight rising waves. Auto-aim turrets — you fly,
+   the guns track. Survive it all.
+   ================================================================ */
+function gameLastStand(api){
+  const stars = starLayer(120, 6);
+  const ship = { x:W/2, y:H/2, ang:0, hull:100 };
+  let foes = [], bullets = [], ebullets = [];
+  let wave = 0, toSpawn = 0, spawnT = 0, betweenT = 1.8, fireT = 0, score = 0, hurtCd = 0, t = 0;
+  function damage(n){
+    if(hurtCd > 0) return;
+    ship.hull -= n; hurtCd = .28; Snd.hurt(); boom(ship.x, ship.y, '#ff8a5c', 10, 160);
+    if(ship.hull <= 0){ ship.hull = 0; Snd.bigBoom(); api.end(false, 'The Stand Ends', 'The last carrier fell on wave ' + wave + '. They will sing about this one.'); }
+  }
+  function nearest(){
+    let best = null, bd = 1e12;
+    for(const f of foes){ const d = (f.x-ship.x)**2 + (f.y-ship.y)**2; if(d < bd){ bd = d; best = f; } }
+    return best;
+  }
+  return {
+    hud(){ return { score: score, hull: Math.ceil(ship.hull), extra: 'Wave ' + Math.max(1,wave) + ' / 8' }; },
+    update(dt){
+      t += dt; hurtCd = Math.max(0, hurtCd - dt);
+      stars.update(dt, 0, 0);
+      let vx = api.axisX(), vy = api.axisY();
+      if(api.pointer.down){ const dx = api.pointer.x - ship.x, dy = api.pointer.y - ship.y, d = Math.hypot(dx,dy);
+        if(d > 10){ vx = dx/d; vy = dy/d; } else { vx = 0; vy = 0; } }
+      if(vx || vy){ ship.ang = Math.atan2(vy, vx); ship.x = clamp(ship.x + vx*300*dt, 34, W-34); ship.y = clamp(ship.y + vy*300*dt, 34, H-34); }
+      // waves
+      if(toSpawn <= 0 && foes.length === 0){
+        betweenT -= dt;
+        if(betweenT <= 0){
+          wave++;
+          if(wave > 8){ api.end(true, 'The Fleet Is Broken', 'Eight waves, one carrier, zero surrender. The last stand becomes a legend.'); return; }
+          toSpawn = 4 + wave*2; spawnT = 0; betweenT = 2.6;
+          ship.hull = Math.min(100, ship.hull + 10);
+          floatText(W/2, 120, 'WAVE ' + wave + '  ·  +10 HULL', '#ffd76a'); Snd.alarm();
+        }
+      }
+      if(toSpawn > 0){ spawnT -= dt;
+        if(spawnT <= 0){ spawnT = .7;
+          const side = RI(0,3);
+          const x = side===0 ? -26 : side===1 ? W+26 : R(0,W);
+          const y = side<2 ? R(0,H) : side===2 ? -26 : H+26;
+          const kind = wave >= 3 && Math.random() < .24 ? 'shooter' : wave >= 5 && Math.random() < .16 ? 'tank' : 'chaser';
+          foes.push({ x, y, kind, hp: kind==='tank' ? 6 : kind==='shooter' ? 2 : 1, fireT: R(1.4, 2.4), ph: R(0, TAU) });
+          toSpawn--; } }
+      // auto-aim fire (hold to shoot)
+      fireT -= dt;
+      const tgt = nearest();
+      if(api.firing() && tgt && fireT <= 0){ fireT = .13;
+        const a = Math.atan2(tgt.y - ship.y, tgt.x - ship.x);
+        bullets.push({ x:ship.x + Math.cos(a)*24, y:ship.y + Math.sin(a)*24, vx:Math.cos(a)*640, vy:Math.sin(a)*640 });
+        Snd.shoot(); }
+      for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; b.x += b.vx*dt; b.y += b.vy*dt;
+        if(b.x<-14||b.x>W+14||b.y<-14||b.y>H+14) bullets.splice(i,1); }
+      for(let i=ebullets.length-1;i>=0;i--){ const b=ebullets[i]; b.x += b.vx*dt; b.y += b.vy*dt;
+        if(b.x<-14||b.x>W+14||b.y<-14||b.y>H+14){ ebullets.splice(i,1); continue; }
+        if(hit(b.x,b.y,5, ship.x,ship.y,19)){ ebullets.splice(i,1); damage(8); } }
+      for(let i=foes.length-1;i>=0;i--){ const f=foes[i];
+        const d = Math.hypot(ship.x-f.x, ship.y-f.y) || 1;
+        const want = f.kind==='shooter' ? 210 : 0;
+        const spd = f.kind==='tank' ? 52 : f.kind==='shooter' ? 96 : 118 + wave*4;
+        if(d > want + 8){ f.x += (ship.x-f.x)/d*spd*dt; f.y += (ship.y-f.y)/d*spd*dt; }
+        else if(f.kind==='shooter' && d < want - 20){ f.x -= (ship.x-f.x)/d*spd*.6*dt; f.y -= (ship.y-f.y)/d*spd*.6*dt; }
+        f.ang = Math.atan2(ship.y-f.y, ship.x-f.x);
+        f.fireT -= dt;
+        if(f.kind==='shooter' && f.fireT <= 0 && d < 330){ f.fireT = R(1.8, 2.6);
+          ebullets.push({ x:f.x, y:f.y, vx:(ship.x-f.x)/d*265, vy:(ship.y-f.y)/d*265 }); }
+        let dead = false;
+        for(let j=bullets.length-1;j>=0;j--){ if(hit(bullets[j].x,bullets[j].y,4, f.x,f.y, f.kind==='tank' ? 26 : 16)){ bullets.splice(j,1); f.hp--;
+          if(f.hp<=0){ foes.splice(i,1); const pts = f.kind==='tank' ? 250 : f.kind==='shooter' ? 120 : 70; score += pts;
+            Snd.boom(); boom(f.x, f.y, '#e0509a', f.kind==='tank' ? 26 : 15, 230); floatText(f.x, f.y, '+'+pts, '#ffd76a'); dead = true; } break; } }
+        if(dead) continue;
+        if(hit(f.x,f.y, f.kind==='tank' ? 24 : 15, ship.x,ship.y,19)){ foes.splice(i,1); boom(f.x,f.y,'#ff8a5c',16,220); damage(f.kind==='tank' ? 20 : 13); } }
+    },
+    draw(){
+      stars.draw();
+      // arena bounds
+      ctx.strokeStyle = 'rgba(245,197,66,.4)'; ctx.lineWidth = 2; ctx.strokeRect(14, 14, W-28, H-28);
+      ctx.strokeStyle = 'rgba(245,197,66,.12)'; ctx.strokeRect(22, 22, W-44, H-44);
+      for(const f of foes){
+        if(f.kind === 'tank') drawSaucer(f.x, f.y, 27, t);
+        else drawDart(f.x, f.y, f.ang || 0, f.kind==='shooter' ? .95 : 1, f.kind==='shooter' ? '#c084fc' : '#e0509a');
+      }
+      for(const b of bullets) drawBullet(b.x, b.y, '#ffd76a');
+      for(const b of ebullets) drawBullet(b.x, b.y, '#ff5d7a');
+      // aim line to current target
+      const tgt = nearest();
+      if(tgt && api.firing()){ ctx.strokeStyle = 'rgba(255,215,106,.3)'; ctx.setLineDash([4,7]);
+        ctx.beginPath(); ctx.moveTo(ship.x, ship.y); ctx.lineTo(tgt.x, tgt.y); ctx.stroke(); ctx.setLineDash([]); }
+      ctx.globalAlpha = hurtCd > .14 ? .4 : 1;
+      drawCarrier(ship.x, ship.y, ship.ang, 1, t);
+      ctx.globalAlpha = 1;
+    }
+  };
+}
+
+/* ================================================================
+   THE FLEET — registry & hub
+   ================================================================ */
+const GAMES = [
+  { id:'storm', num:'Mission 01', title:'Solar Storm Run', make:gameStorm,
+    tag:'Side-Scroll Gauntlet', hullLabel:'Hull', extraLabel:'Distance',
+    plot:'A solar superstorm is swallowing the fleet lanes. Your carrier runs the burning corridor alone — ride the edge of the storm, blast the alien pickets and big rocks in your path, and do not get caught in a flare wall.',
+    how:'Move: WASD / Arrows or drag · Fire: Space or hold the screen · Stay out of the red flare band when it fires.',
+    hint:'WASD / Arrows to fly · Space to fire · Drag works on touch. Dodge the flare walls!' },
+  { id:'titan', num:'Mission 02', title:'Titan Shield', make:gameTitan,
+    tag:'Colony Defense', hullLabel:'Carrier Hull', extraLabel:'Wave · Dome',
+    plot:'Titan Colony — 40,000 souls under one glass dome — is under attack. Your carrier is the only shield it has. Eight waves of alien divers are coming for the dome. Hold the line.',
+    how:'Move: Left / Right or slide with your finger · Fire: Space or hold. Aliens that reach the dome damage it — guard the dome AND your hull.',
+    hint:'Slide left / right · Space to fire upward · Protect the dome at all costs.' },
+  { id:'rockbreaker', num:'Mission 03', title:'Rockbreaker Prime', make:gameRockbreaker,
+    tag:'Physics Asteroid Field', hullLabel:'Carriers', extraLabel:'Field',
+    plot:'A shattered planet\'s debris field is drifting into the shipping lanes. Take the carrier in with real drift physics, split the big rocks down to gravel, and watch for hunter saucers that shoot back.',
+    how:'Rotate: Left / Right · Thrust: Up · Fire: Space. On touch, drag to steer and thrust toward your finger. Big rocks split into smaller, faster rocks.',
+    hint:'Left/Right rotate · Up thrusts · Space fires · You drift — plan your turns.' },
+  { id:'nebula', num:'Mission 04', title:'Nebula Rescue', make:gameNebula,
+    tag:'Rescue Mission', hullLabel:'Hull', extraLabel:'Pods',
+    plot:'Six escape pods from the liner Meridian drift silent in the Violet Nebula — and alien hunters are combing the same clouds. The nebula slows your carrier to a crawl. Get every pod home.',
+    how:'Move: WASD / Arrows or drag · Fire: Space (shoots the way you face). Fly over a pod to tractor it in. Clouds slow you down — plan your routes.',
+    hint:'Fly over pods to rescue them · Nebula clouds slow you · Hunters shoot back.' },
+  { id:'void', num:'Mission 05', title:'Void Ambush', make:gameVoid,
+    tag:'Formation Assault', hullLabel:'Hull', extraLabel:'Wave',
+    plot:'The void lane looked empty. It was a trap. Alien fighters dive in drilled formations — line sweeps, sine columns, V-wedges — ten waves deep. Break every formation and reopen the lane.',
+    how:'Move: WASD / Arrows or drag · Fire: Space or hold. Grab gold power cores from wreckage for 14 seconds of triple spread fire.',
+    hint:'Full movement · Space to fire · Gold cores = spread fire. Clear 10 waves.' },
+  { id:'dreadnought', num:'Mission 06', title:'Dreadnought Siege', make:gameDreadnought,
+    tag:'Boss Battle', hullLabel:'Hull', extraLabel:'Boss',
+    plot:'It blotted out a moon: the alien dreadnought K\'tharr, a mothership with a grudge and a drone bay. One carrier against a capital ship. Chip the beast down through all three of its rage phases.',
+    how:'Move: WASD / Arrows or drag · Fire: Space or hold. Drones sometimes drop green hull repairs. The core pulses faster as the boss weakens.',
+    hint:'Dodge the spreads · Kill drones for repairs · Three phases — it gets angrier.' },
+  { id:'gates', num:'Mission 07', title:'Meteor Gate Run', make:gameGates,
+    tag:'Timed Slalom', hullLabel:'Hull', extraLabel:'Gate · Clock',
+    plot:'Twenty ancient gates mark the only safe channel through the meteor belt — and the channel is collapsing. Every gate cleared buys seconds. Every rock in the gap is a problem with your name on it.',
+    how:'Move: WASD / Arrows or drag · Fire: Space to blast rocks out of the gaps. Clear a gate: +2.5 seconds. Hit a pillar and it costs hull.',
+    hint:'Thread the gold gaps · Blast blocking rocks · The clock never stops.' },
+  { id:'forge', num:'Mission 08', title:'Star Forge Wardens', make:gameForge,
+    tag:'Lane Defense', hullLabel:'Carrier Hull', extraLabel:'Kills · Forge',
+    plot:'The Star Forge forges the fleet\'s hulls — lose it and the war ends in a generation. Raiders are marching down all five approach lanes. One carrier, five lanes, fifty-five raiders. Hold.',
+    how:'Switch lanes: Up / Down or tap a lane · Your guns fire on their own — your job is being in the right lane. Armored saucers take four hits.',
+    hint:'Up/Down switches lanes · Guns auto-fire · Nothing crosses the gold line.' },
+  { id:'horizon', num:'Mission 09', title:'Event Horizon', make:gameHorizon,
+    tag:'Gravity Survival', hullLabel:'Hull', extraLabel:'Jump Charge',
+    plot:'A rogue black hole woke up hungry in the middle of the sector, and your carrier is inside its reach. Gravity never stops pulling. Scoop energy cells to charge the jump drive — 100% and you tear free. Fall in, and nothing comes back.',
+    how:'Thrust: WASD / Arrows or drag against the pull · Fire: Space. Cells charge the drive +13%. Debris and scavengers fall inward just like you.',
+    hint:'Fight the pull constantly · Grab cyan cells · 100% charge = escape.' },
+  { id:'laststand', num:'Mission 10', title:'Last Stand Arena', make:gameLastStand,
+    tag:'Arena Survival', hullLabel:'Hull', extraLabel:'Wave',
+    plot:'The fleet is gone. The retreat is covered. What\'s left is you, one carrier, and an arena with enemies coming off every wall — chasers, snipers, and armored tanks, eight waves deep. Make the stand count.',
+    how:'Move: WASD / Arrows or drag · Hold Fire and your turrets auto-aim the nearest enemy. Each cleared wave repairs +10 hull.',
+    hint:'You fly, turrets auto-aim · Hold fire · Survive all 8 waves.' }
+];
+
+/* build hub cards */
+const grid = el('grid');
+for(const g of GAMES){
+  const card = document.createElement('article');
+  card.className = 'card';
+  const num = document.createElement('div'); num.className = 'num'; num.textContent = g.num;
+  const h = document.createElement('h2'); h.textContent = g.title;
+  const tag = document.createElement('div'); tag.className = 'tag'; tag.textContent = g.tag;
+  const p = document.createElement('p'); p.textContent = g.plot;
+  const btn = document.createElement('button');
+  btn.className = 'play'; btn.type = 'button'; btn.textContent = '▶ Play ' + g.title;
+  btn.addEventListener('click', ()=> startGame(g.id));
+  card.append(num, h, tag, p, btn);
+  grid.appendChild(card);
+}
+</script>
+</body>
+</html>
