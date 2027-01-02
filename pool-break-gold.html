@@ -353,7 +353,7 @@
     }
 
     /* ================= Physics ================= */
-    var FRICTION = 0.988, STOPV = 0.045;
+    var FRICTION = 0.988, STOPV = 0.10;   // generous stop threshold: nearly-still balls count as stopped
     function stepPhysics(){
       var i, j, b;
       for(i=0;i<balls.length;i++){
@@ -432,6 +432,7 @@
       cue.potted = false;
       shotPotted = []; shotScratch = false; shotHitBall = false;
       shotActive = true; moving = true;
+      shotStartMs = performance.now(); slowSinceMs = 0;
       shotsTaken[current]++;
       sfx.cue();
       refreshHUD();
@@ -736,15 +737,40 @@
     }
 
     /* ================= Main loop ================= */
-    var lastResolveCheck = false;
+    // Settle detection: once every ball is creeping below NEARSTOP speed,
+    // give them a short grace window to truly stop on their own; if they
+    // haven't after GRACE_MS (or the shot has run past HARD_CAP_MS with all
+    // balls slow), snap them to a stop so the turn passes within seconds,
+    // never leaving the player staring at a dead table for 10–15s.
+    var NEARSTOP = 0.28, GRACE_MS = 700, HARD_CAP_MS = 3500;
+    var shotStartMs = 0, slowSinceMs = 0;
+    function maxBallSpeed(){
+      var m = 0;
+      for(var i=0;i<balls.length;i++){ var b = balls[i];
+        if(!b.potted){ var s = Math.hypot(b.vx, b.vy); if(s > m) m = s; } }
+      return m;
+    }
+    function finishShot(){
+      moving = false;
+      balls.forEach(function(b){ b.vx = 0; b.vy = 0; });
+      resolveTurn();
+      refreshHUD();
+    }
     function loop(){
       if(moving){
         for(var s=0;s<2;s++) stepPhysics();
+        var now = performance.now();
         if(!anyMoving()){
-          moving = false;
-          balls.forEach(function(b){ b.vx = 0; b.vy = 0; });
-          resolveTurn();
-          refreshHUD();
+          finishShot();
+        } else {
+          var ms = maxBallSpeed();
+          if(ms < NEARSTOP){
+            if(!slowSinceMs) slowSinceMs = now;
+            if(now - slowSinceMs >= GRACE_MS) finishShot();
+          } else {
+            slowSinceMs = 0;
+            if(now - shotStartMs >= HARD_CAP_MS && ms < NEARSTOP * 2.2) finishShot();
+          }
         }
       }
       draw();

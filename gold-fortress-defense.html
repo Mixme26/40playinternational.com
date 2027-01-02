@@ -142,7 +142,7 @@ var TYPES={
 };
 var KEYS=Object.keys(TYPES);
 
-var S={gold:200,lives:20,wave:0,score:0,playing:false,over:false,paused:false,speed:1,selType:'arrow',selPlot:null,enemies:[],towers:[],shots:[],parts:[],floats:[],spawnQ:[],spawnT:0,waveActive:false,shake:0};
+var S={gold:200,lives:20,wave:0,score:0,time:0,playing:false,over:false,paused:false,speed:1,selType:'arrow',selPlot:null,enemies:[],towers:[],shots:[],parts:[],floats:[],spawnQ:[],spawnT:0,waveActive:false,shake:0};
 var TOTAL_WAVES=15;
 
 // Audio
@@ -176,11 +176,11 @@ function waveComp(w){
   q.sort(function(){return Math.random()-0.5;});return q.concat(boss);
 }
 var ESTATS={
- raider:{hp:42,speed:52,reward:9,dmg:1,r:15,emoji:'🥷',color:'#d8d8d8'},
- runner:{hp:28,speed:96,reward:11,dmg:1,r:13,emoji:'🏃',color:'#ffe36e'},
- brute:{hp:170,speed:34,reward:22,dmg:3,r:20,emoji:'🛡️',color:'#ff8a5c'},
- shield:{hp:95,speed:44,reward:18,dmg:2,r:17,emoji:'⛨',color:'#9ad1ff',armor:0.45},
- boss:{hp:950,speed:26,reward:180,dmg:10,r:28,emoji:'👹',color:'#ff4d6d'}
+ raider:{hp:42,speed:68,reward:9,dmg:1,r:15,emoji:'🥷',color:'#d8d8d8'},
+ runner:{hp:28,speed:118,reward:11,dmg:1,r:13,emoji:'🏃',color:'#ffe36e'},
+ brute:{hp:170,speed:46,reward:22,dmg:3,r:20,emoji:'🛡️',color:'#ff8a5c'},
+ shield:{hp:95,speed:58,reward:18,dmg:2,r:17,emoji:'⛨',color:'#9ad1ff',armor:0.45},
+ boss:{hp:950,speed:34,reward:180,dmg:10,r:28,emoji:'👹',color:'#ff4d6d'}
 };
 function spawnWave(){
   if(S.waveActive||S.over)return;
@@ -234,19 +234,34 @@ function damage(e,amt,tw){
   if(e.hp<=0&&!e.dead){e.dead=true;S.gold+=e.reward;S.score+=e.reward*2+(S.wave*5);floatTxt(e.x,e.y-18,'+'+e.reward+'g');burst(e.x,e.y,e.color,e.kind==='boss'?34:12);sDie();if(e.kind==='boss'){S.shake=14;toast('👹 BOSS DOWN! +'+e.reward+'g');}}
 }
 
-var last=0;
+var last=0,acc=0,STEP=1/120;
 function loop(ts){
-  requestAnimationFrame(loop);var dt=Math.min(0.033,(ts-last)/1000||0.016);last=ts;
-  if(S.playing&&!S.paused&&!S.over){var steps=S.speed;for(var s=0;s<steps;s++)update(dt);}
+  requestAnimationFrame(loop);
+  if(!last)last=ts;
+  // Fixed-timestep accumulator: game time advances in steady 1/120s steps no
+  // matter the frame rate. The old code clamped each frame's dt to 0.033s, so
+  // any frame slower than ~30fps (typical on phones, and right after a
+  // pause/resume while the browser ramps back up) silently threw away real
+  // time and everything crawled in slow motion. Real elapsed time is now
+  // banked and spent in full; the 0.25s frame cap only guards against a
+  // huge hitch (e.g. tab switch), and leftover sub-step time carries over.
+  var frame=Math.min(0.25,(ts-last)/1000);if(frame<0)frame=0;last=ts;
+  if(S.playing&&!S.paused&&!S.over){
+    acc+=frame*S.speed;
+    var n=0;
+    while(acc>=STEP&&n<60){update(STEP);acc-=STEP;n++;}
+    if(n>=60)acc=0;
+  }else{acc=0;}
   draw();
 }
 function update(dt){
+  S.time+=dt;
   // spawn
   if(S.spawnQ.length){S.spawnT-=dt;if(S.spawnT<=0){spawnOne(S.spawnQ.shift());S.spawnT=S.wave>=10?0.55:0.8;}}
   else if(S.waveActive&&S.enemies.length===0){S.waveActive=false;var bonus=20+S.wave*4;S.gold+=bonus;toast('✅ Wave cleared! Bonus +'+bonus+'g');sGold();if(S.wave>=TOTAL_WAVES){win();}hud();}
   var PL=pathLen();
   S.enemies.forEach(function(e){
-    var fac=(performance.now()<e.slowUntil)?e.slowFac:1;e.dist+=e.speed*fac*dt;var p=posAt(e.dist);e.x=p[0];e.y=p[1];
+    var fac=(S.time<e.slowUntil)?e.slowFac:1;e.dist+=e.speed*fac*dt;var p=posAt(e.dist);e.x=p[0];e.y=p[1];
     if(e.dist>=PL&&!e.dead){e.dead=true;e.leaked=true;S.lives-=e.dmg;S.shake=Math.max(S.shake,6);sLeak();floatTxt(790,420,'-'+e.dmg+' ❤️','#ff6b6b');if(S.lives<=0){S.lives=0;lose();}hud();}
   });
   S.enemies=S.enemies.filter(function(e){return !e.dead;});
@@ -267,7 +282,7 @@ function update(dt){
     var dx=sh.tx.x-sh.x,dy=sh.tx.y-sh.y,d=Math.hypot(dx,dy);
     if(d<14){sh.dead=true;
       if(sh.splash){S.enemies.slice().forEach(function(e){if(Math.hypot(e.x-sh.tx.x,e.y-sh.tx.y)<=sh.splash)damage(e,sh.dmg,sh);});burst(sh.tx.x,sh.tx.y,'#ff9f2e',14);S.shake=Math.max(S.shake,3);}
-      else{damage(sh.tx,sh.dmg,sh);if(sh.slow){sh.tx.slowUntil=performance.now()+sh.slowDur*1000;sh.tx.slowFac=1-sh.slow;}burst(sh.tx.x,sh.tx.y,sh.color,4);}
+      else{damage(sh.tx,sh.dmg,sh);if(sh.slow){sh.tx.slowUntil=S.time+sh.slowDur;sh.tx.slowFac=1-sh.slow;}burst(sh.tx.x,sh.tx.y,sh.color,4);}
       sHit();
     }else{sh.x+=dx/d*sh.sp*dt;sh.y+=dy/d*sh.sp*dt;}
   });
@@ -315,7 +330,7 @@ function draw(){
   });
   // enemies
   S.enemies.forEach(function(e){
-    var frozen=performance.now()<e.slowUntil;
+    var frozen=S.time<e.slowUntil;
     ctx.fillStyle=frozen?'rgba(126,231,255,0.25)':hexA(e.color,0.18);ctx.beginPath();ctx.arc(e.x,e.y,e.r+4,0,7);ctx.fill();
     ctx.font=(e.r+10)+'px serif';ctx.fillText(e.emoji,e.x,e.y+e.r*0.45);
     // hp bar
@@ -337,7 +352,7 @@ function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,
 function hexA(hex,a){var n=parseInt(hex.slice(1),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
 
 function reset(){
-  S.gold=200;S.lives=20;S.wave=0;S.score=0;S.enemies=[];S.towers=[];S.shots=[];S.parts=[];S.floats=[];S.spawnQ=[];S.waveActive=false;S.over=false;S.paused=false;S.speed=1;
+  S.gold=200;S.lives=20;S.wave=0;S.score=0;S.time=0;acc=0;S.enemies=[];S.towers=[];S.shots=[];S.parts=[];S.floats=[];S.spawnQ=[];S.waveActive=false;S.over=false;S.paused=false;S.speed=1;
   plots.forEach(function(p){p.tower=null;});hidePanel();hud();
   document.getElementById('speedBtn').textContent='⏩ Speed: 1×';document.getElementById('pauseBtn').textContent='⏸ Pause';
 }

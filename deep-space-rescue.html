@@ -185,6 +185,32 @@
         background: #04060d; touch-action: none; user-select: none; -webkit-user-select: none;
       }
       .stage canvas { display: block; width: 100%; height: auto; }
+
+      /* ---------- On-screen steering pad (touch + mouse) ---------- */
+      .pad {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 12px; margin-top: 12px;
+      }
+      .pad-cluster { display: flex; gap: 12px; align-items: center; }
+      .pad-label {
+        font-family: "Orbitron", sans-serif; font-size: .72rem; font-weight: 700;
+        letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim);
+        text-align: center; flex: 1;
+      }
+      .padbtn {
+        width: 64px; height: 64px; border-radius: 16px; cursor: pointer;
+        border: 2px solid var(--gold); background: var(--panel); color: var(--gold);
+        font-size: 1.55rem; line-height: 1; display: flex; align-items: center; justify-content: center;
+        box-shadow: var(--card-shadow); touch-action: none; user-select: none; -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent; padding: 0;
+      }
+      .padbtn.on, .padbtn:active {
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold)); color: #14100a;
+      }
+      @media (max-width: 560px) {
+        .padbtn { width: 60px; height: 60px; font-size: 1.4rem; }
+        .pad-label { display: none; }
+      }
       .brief {
         margin-top: 12px; border: 1px solid var(--panel-line); background: var(--panel);
         border-radius: 12px; padding: 12px 16px; font-size: 1rem; font-weight: 600; color: var(--ink-dim); line-height: 1.5;
@@ -209,7 +235,7 @@
             <div class="stat"><b id="statScore">0</b><span>Total fleet score</span></div>
           </div>
           <div class="howto">
-            <span><b>Fly:</b> drag on the game screen, or <kbd>W A S D</kbd> / <kbd>← ↑ ↓ →</kbd></span>
+            <span><b>Fly:</b> use the on-screen steering arrows under the game screen, drag on the screen, or <kbd>W A S D</kbd> / <kbd>← ↑ ↓ →</kbd></span>
             <span><b>Guns:</b> fire automatically — your job is flying</span>
             <span><b>Pause:</b> <kbd>P</kbd> &nbsp;<b>Quit:</b> <kbd>Esc</kbd></span>
           </div>
@@ -235,6 +261,17 @@
           <canvas id="cv" width="960" height="600"></canvas>
           <div class="stage-ad" id="stageAd">
             <button class="watch-ad" id="btnWatchAdOver" type="button">▶ Watch Ad</button>
+          </div>
+        </div>
+        <div class="pad" id="pad" aria-label="On-screen steering controls">
+          <div class="pad-cluster">
+            <button class="padbtn" type="button" data-dir="left" aria-label="Steer left">◀</button>
+            <button class="padbtn" type="button" data-dir="right" aria-label="Steer right">▶</button>
+          </div>
+          <div class="pad-label">Steer</div>
+          <div class="pad-cluster">
+            <button class="padbtn" type="button" data-dir="up" aria-label="Steer up">▲</button>
+            <button class="padbtn" type="button" data-dir="down" aria-label="Steer down">▼</button>
           </div>
         </div>
         <div class="brief"><b>Mission briefing</b><span id="gBrief"></span></div>
@@ -345,15 +382,41 @@
       if (e.key === "Escape") exitGame();
     });
     window.addEventListener("keyup", function (e) { keys[e.key.toLowerCase()] = false; });
+    /* On-screen steering pad: held directions from the touch buttons.
+       Read together with the keyboard in keyDir(), so both work at once. */
+    var pad = { left: false, right: false, up: false, down: false };
     function keyDir() {
       var x = 0, y = 0;
-      if (keys["a"] || keys["arrowleft"]) x -= 1;
-      if (keys["d"] || keys["arrowright"]) x += 1;
-      if (keys["w"] || keys["arrowup"]) y -= 1;
-      if (keys["s"] || keys["arrowdown"]) y += 1;
+      if (keys["a"] || keys["arrowleft"] || pad.left) x -= 1;
+      if (keys["d"] || keys["arrowright"] || pad.right) x += 1;
+      if (keys["w"] || keys["arrowup"] || pad.up) y -= 1;
+      if (keys["s"] || keys["arrowdown"] || pad.down) y += 1;
       if (x && y) { x *= 0.7071; y *= 0.7071; }
       return { x: x, y: y };
     }
+    (function wirePad() {
+      var btns = document.querySelectorAll(".padbtn");
+      function releaseAll() {
+        pad.left = pad.right = pad.up = pad.down = false;
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove("on");
+      }
+      for (var i = 0; i < btns.length; i++) {
+        (function (btn) {
+          var dir = btn.getAttribute("data-dir");
+          btn.addEventListener("pointerdown", function (e) {
+            e.preventDefault();
+            pad[dir] = true; btn.classList.add("on"); audio();
+            if (btn.setPointerCapture && e.pointerId !== undefined) { try { btn.setPointerCapture(e.pointerId); } catch (err) {} }
+          });
+          function off(e) { if (e) e.preventDefault(); pad[dir] = false; btn.classList.remove("on"); }
+          btn.addEventListener("pointerup", off);
+          btn.addEventListener("pointercancel", off);
+          btn.addEventListener("lostpointercapture", function () { pad[dir] = false; btn.classList.remove("on"); });
+          btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+        })(btns[i]);
+      }
+      window.addEventListener("blur", releaseAll);
+    })();
 
     /* ---------------- Shared art ---------------- */
     var starLayers = [[], [], []];
@@ -1515,6 +1578,7 @@
       G = newState();
       entry.def.init(G);
       ptr.active = false; ptr.down = false;
+      pad.left = pad.right = pad.up = pad.down = false;
       audio();
       window.scrollTo(0, 0);
     }
